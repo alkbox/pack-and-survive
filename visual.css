@@ -125,3 +125,15 @@ html,body{max-width:100%;overflow-x:hidden}body{background:#211b16;color:#f5e8d1
 /* Lock artwork box dimensions before image load, including tall inventory sprites. */
 .shop-product-art,.museum-case{position:relative;display:block;min-height:0}
 .shop-product-art img,.museum-specimen{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+
+/* Optional reward offers. No interstitials while travelling. */
+.reward-card{border:1px solid #b68b4b;border-radius:12px;background:linear-gradient(145deg,#58401f,#2e2117);padding:14px;margin:14px 0;box-shadow:0 4px 10px #0004}
+.reward-card h3{margin:0 0 7px;font:700 20px/1.2 Georgia,'Times New Roman',serif;color:#ffe8b5}
+.reward-card p{color:#efdbb5;margin:6px 0;font-size:14px}
+.reward-card .reward-status:empty{display:none}
+.reward-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin:7px 7px 0 0;min-height:44px;background:linear-gradient(#64773a,#34491f);border-color:#d6ad66;color:#fff4d2;font-weight:700}
+.reward-button .home-icon{width:24px;height:24px}
+.reward-dialog{width:min(92vw,400px);max-height:90vh;overflow:auto;background:linear-gradient(#4e3620,#2b1d13);border:2px solid #b98d52;border-radius:15px;color:#ffe9c4;padding:20px;box-shadow:0 15px 50px #0009}
+.reward-dialog::backdrop{background:#000b}.reward-dialog h2{font:700 24px/1.2 Georgia,'Times New Roman',serif;margin:0 0 12px}.reward-dialog p{color:#f3ddbc;font-size:15px}
+.reward-dialog-actions{display:grid;gap:8px}.reward-dialog-actions button:first-child{background:linear-gradient(#64773a,#34491f);border-color:#d6ad66}
+@media(max-width:650px){.reward-button{width:100%;margin-right:0}.reward-dialog{padding:16px}}

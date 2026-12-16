@@ -1,5 +1,5 @@
 const pk='alkor.pack.home.v1';const prices=Balance.prices;const costs=Balance.costs;let preparing=false;
-function fresh(){return {coins:0,xp:0,owned:{},seen:{},history:[],paid:{},supplies:{water:2,med:2,battery:1},upgrades:{}}}
+function fresh(){return {coins:0,xp:0,owned:{},seen:{},history:[],paid:{},supplies:{water:2,med:2,battery:1},upgrades:{},adClaims:{tripCoins:{},shopDays:{}}}}
 let profile=fresh();try{const raw=localStorage.getItem(pk);if(raw){const old=JSON.parse(raw);profile={...fresh(),...old,supplies:{...fresh().supplies,...old.supplies},upgrades:{...old.upgrades}}}}catch(e){}
 function store(next){try{localStorage.setItem(pk,JSON.stringify(next));profile=next;return true}catch(e){alert('Не удалось сохранить прогресс.');return false}}
 // Upgrades are stored separately so existing profiles and expeditions remain compatible.
@@ -20,7 +20,8 @@ function emergencyWater(){
  if(profile.coins>=costs.water||gearCharge(profile,'water')!==0)return false;
  const n=JSON.parse(JSON.stringify(profile));n.supplies.water=1;return store(n)
 }
-function settle(s){const id=s.id||'legacy-'+JSON.stringify(s.log);if(profile.paid[id])return profile.paid[id];const n=JSON.parse(JSON.stringify(profile));const early=s.ending==='Досрочное возвращение';const reward={...Balance.rewards[early?"early":"normal"]};n.coins+=reward.coins;n.xp+=reward.xp;const loot=s.bag.filter(p=>C.get(p.id).loot);for(const p of loot){n.owned[p.id]=(n.owned[p.id]||0)+1;n.seen[p.id]=true}for(const id of Object.keys(costs)){if(placed.some(p=>p.id===id))n.supplies[id]=s.bag.find(p=>p.id===id)?.charges||0}n.history.unshift({ending:s.ending,loot:loot.map(p=>p.id),log:s.log.slice(),reward});n.paid[id]=reward;return store(n)?reward:null}
+function tripKey(s){return s.id||'legacy-'+JSON.stringify(s.log)}
+function settle(s){const id=tripKey(s);if(profile.paid[id])return profile.paid[id];const n=JSON.parse(JSON.stringify(profile));const early=s.ending==='Досрочное возвращение';const reward={...Balance.rewards[early?"early":"normal"]};n.coins+=reward.coins;n.xp+=reward.xp;const loot=s.bag.filter(p=>C.get(p.id).loot);for(const p of loot){n.owned[p.id]=(n.owned[p.id]||0)+1;n.seen[p.id]=true}for(const id of Object.keys(costs)){if(placed.some(p=>p.id===id))n.supplies[id]=s.bag.find(p=>p.id===id)?.charges||0}n.history.unshift({tripId:id,ending:s.ending,loot:loot.map(p=>p.id),log:s.log.slice(),reward});n.paid[id]=reward;return store(n)?reward:null}
 function drawHome(view='hub'){
  const h=$('home');h.replaceChildren();h.dataset.view=view;
  function add(tag,t='',parent=h,cls=''){const e=document.createElement(tag);e.textContent=t;if(cls)e.className=cls;parent.append(e);return e}
@@ -112,6 +113,26 @@ function drawHome(view='hub'){
    const m=add('progress','',body,'shop-stock-meter');m.max=max;m.value=current;m.setAttribute('aria-label','Текущий запас');
   }
   if(profile.coins<costs.water&&gearCharge(profile,'water')===0)button('Бесплатный базовый запас воды',()=>{if(emergencyWater())refresh('Получена одна порция воды.')},panel,false,'shop-free');
+  if(typeof RewardAds!=='undefined'&&RewardAds.available()){
+   const box=add('section','',panel,'reward-card');
+   add('h3',RewardAds.isTest()?'Тест видео: пополнение запаса':'Бесплатное пополнение',box);
+   const desc=add('p','Полный запас одного расходника за подтверждённый просмотр, один раз в день.',box);
+   const day=RewardAds.dayKey();
+   if(RewardAds.shopClaimed(profile,day))add('p','Сегодня награда уже получена.',box,'reward-status');
+   else{
+    const eligible=Object.keys(costs).filter(id=>gearCharge(profile,id)<gearCapacity(profile,id));
+    if(!eligible.length)add('p','Все запасы полны. Предложение появится, когда потратишь расходники.',box,'reward-status');
+    else for(const id of eligible){
+     const b=button('Пополнить: '+C.get(id).name,async()=>{
+      if(b.disabled)return;b.disabled=true;
+      const result=await RewardAds.request('shop_supply:'+id,()=>{
+       const n=RewardAds.grantSupply(profile,id,gearCapacity(profile,id),RewardAds.dayKey());return !!n&&store(n)
+      });
+      if($('home').dataset.view==='shop')refresh(RewardAds.messages[result]);
+     },box,false,'reward-button');icon('video',b);
+    }
+   }
+  }
   add('h2','Постоянные улучшения',panel);
   add('p','Больше зарядов в том же объёме чемодана. Улучшение покупается один раз.',panel,'shop-intro');
   grid=add('div','',panel,'shop-grid');
@@ -127,6 +148,6 @@ function drawHome(view='hub'){
  const panel=add('div','',h,'home-section-panel');
  if(view==='journal'){
   if(!profile.history.length)add('p','Здесь появятся записи после первой экспедиции.',panel);
-  for(const t of profile.history){const d=add('details','',panel,'home-data-row');add('summary',t.ending+' · '+t.reward.coins+' монет',d);add('p',t.log.join(' → '),d)}
+  for(const t of profile.history){const d=add('details','',panel,'home-data-row');add('summary',t.ending+' · '+(t.reward.coins+(t.adBonus||0))+' монет',d);add('p',t.log.join(' → '),d);if(t.adBonus)add('p','Бонус за видео: +'+t.adBonus+' монет',d)}
  }
 }
