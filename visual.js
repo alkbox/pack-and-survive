@@ -1,5 +1,5 @@
 const assetVersion='020a2inv';
-function itemSrc(id){return 'assets/items/'+id+'.png?v='+assetVersion}
+function itemSrc(id){return 'assets/items/'+id+(['binoculars','telescope','pickaxe','provisions','idol','vase','ancient_key','astrolabe'].includes(id)?'.webp':'.png')+'?v='+assetVersion}
 function decoratePiece(e,p,i,preview=false){
  e.replaceChildren();
  const img=document.createElement('img');img.src=itemSrc(i.id);img.alt='';img.draggable=false;img.className='item-art';
@@ -10,7 +10,12 @@ function decoratePiece(e,p,i,preview=false){
  const name=i.name+(p.charges!=null?' · '+p.charges+' зарядов':'');e.setAttribute('aria-label',name);e.title=name;
 }
 function decorateStock(e,i){const img=document.createElement('img');img.src=itemSrc(i.id);img.alt='';img.draggable=false;e.prepend(img)}
-function frameBoard(board){
- if(board.parentElement?.classList.contains('suitcase-frame'))return;
- const frame=document.createElement('div');frame.className='suitcase-frame';board.parentNode.insertBefore(frame,board);frame.append(board);
+function frameBoard(board,size={w:4,h:5}){
+ let frame=board.parentElement;
+ if(!frame?.classList.contains('suitcase-frame')){
+  frame=document.createElement('div');frame.className='suitcase-frame';board.parentNode.insertBefore(frame,board);frame.append(board);
+ }
+ frame.classList.toggle('expanded-bag',size.w!==4||size.h!==5);
+ board.style.gridTemplateColumns='repeat('+size.w+',1fr)';board.style.gridTemplateRows='repeat('+size.h+',1fr)';
+ board.style.aspectRatio=size.w+'/'+size.h;board.setAttribute('aria-label','Чемодан '+size.w+' на '+size.h);
 }

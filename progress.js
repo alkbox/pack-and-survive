@@ -1,9 +1,17 @@
 const pk='alkor.pack.home.v1';const prices=Balance.prices;const costs=Balance.costs;let preparing=false;
-function fresh(){return {coins:0,xp:0,owned:{},seen:{},history:[],paid:{},supplies:{water:2,med:2,battery:1},upgrades:{},adClaims:{tripCoins:{},shopDays:{}}}}
+function fresh(){return {coins:0,xp:0,owned:{},seen:{},history:[],paid:{},supplies:{water:2,med:2,battery:1,provisions:0},upgrades:{},gear:{},bags:[0],activeBag:0,adClaims:{tripCoins:{},shopDays:{}}}}
 let profile=fresh();try{const raw=localStorage.getItem(pk);if(raw){const old=JSON.parse(raw);profile={...fresh(),...old,supplies:{...fresh().supplies,...old.supplies},upgrades:{...old.upgrades}}}}catch(e){}
 function store(next){try{localStorage.setItem(pk,JSON.stringify(next));profile=next;return true}catch(e){alert('Не удалось сохранить прогресс.');return false}}
 // Upgrades are stored separately so existing profiles and expeditions remain compatible.
-function gearCapacity(data,id){const base=C.get(id)?.charges;return data.upgrades?.[id]&&Balance.upgrades[id]?Balance.upgrades[id].capacity:base}
+function upgradeLevel(data,id){return Number(data.upgrades?.[id]||0)}
+function nextUpgrade(data,id){const first=Balance.upgrades[id];if(!first)return null;return [first,...Balance.levels[id]][upgradeLevel(data,id)]||null}
+function gearCapacity(data,id){const base=C.get(id)?.charges;const level=upgradeLevel(data,id);return level&&Balance.upgrades[id]?[Balance.upgrades[id],...Balance.levels[id]][level-1]?.capacity??base:base}
+function activeBag(){return Balance.bags[profile.activeBag]||Balance.bags[0]}
+function gearOwned(id){return !Balance.gear[id]||!!profile.gear?.[id]}
+function completedTrips(){return profile.history.filter(t=>t.ending!=='Досрочное возвращение').length}
+function purchaseGear(id){const g=Balance.gear[id];if(!g||gearOwned(id)||profile.coins<g.price)return false;const n=JSON.parse(JSON.stringify(profile));n.coins-=g.price;n.gear[id]=true;return store(n)}
+function purchaseBag(i){const b=Balance.bags[i];if(!b||profile.bags.includes(i)||!profile.bags.includes(i-1)||completedTrips()<b.trips||profile.coins<b.price)return false;const n=JSON.parse(JSON.stringify(profile));n.coins-=b.price;n.bags.push(i);return store(n)}
+function selectBag(i){if(!profile.bags.includes(i)||!Balance.bags[i])return false;const n=JSON.parse(JSON.stringify(profile));n.activeBag=i;if(!store(n))return false;let retained=[];for(const p of placed)if(C.valid(retained,p,activeBag()))retained=C.put(retained,p,activeBag());placed=retained;save();return true}
 function gearCharge(data,id){return data.supplies[id]??gearCapacity(data,id)}
 function purchaseSupply(id){
  const cost=costs[id],max=gearCapacity(profile,id);
@@ -11,8 +19,8 @@ function purchaseSupply(id){
  const n=JSON.parse(JSON.stringify(profile));n.coins-=cost;n.supplies[id]=max;return store(n)
 }
 function purchaseUpgrade(id){
- const u=Balance.upgrades[id];if(!u||profile.upgrades?.[id]||profile.coins<u.price)return false;
- const n=JSON.parse(JSON.stringify(profile));n.upgrades={...n.upgrades,[id]:true};n.coins-=u.price;
+ const u=nextUpgrade(profile,id);if(!u||profile.coins<u.price)return false;
+ const n=JSON.parse(JSON.stringify(profile));n.upgrades={...n.upgrades,[id]:upgradeLevel(profile,id)+1};n.coins-=u.price;
  if(Object.hasOwn(costs,id))n.supplies[id]=u.capacity;
  return store(n)
 }
@@ -40,6 +48,7 @@ function drawHome(view='hub'){
   const img=add('img','',pic);img.src='assets/backgrounds/home_portrait.webp';img.alt='Кабинет путешественника с картой и видом на тропический остров';img.fetchPriority='high';
   const head=add('div','',hero,'home-hero-head');add('h1','Дом путешественника',head);stats(head);
   const action=add('div','',hero,'home-action');
+  add('p',activeBag().name+' · '+activeBag().w*activeBag().h+' клеток',action,'bag-current');
   const start=button('Собрать чемодан →',()=>{preparing=true;placed=placed.filter(p=>profile.supplies[p.id]!==0);save();render();drawTrip()},action,false,'home-start');
   start.title='Подготовиться к экспедиции';
   const nav=add('nav','',h,'home-nav');nav.setAttribute('aria-label','Разделы дома');
@@ -65,7 +74,7 @@ function drawHome(view='hub'){
   add('span',`В витрине ${collected}/${C.loot.length}`,progress);
   const meter=add('progress','',info,'museum-meter');meter.max=C.loot.length;meter.value=discovered;meter.setAttribute('aria-label','Открытые экспонаты');
   const grid=add('div','',gallery,'museum-grid');
-  const frames={coin:['common','Обычная находка'],ring:['green','Необычная находка'],shell:['green','Необычная находка'],crystal:['purple','Эпическая находка'],odd_compass:['gold','Сюжетная находка'],map:['gold','Сюжетная находка']};
+  const frames={...Balance.lootInfo,coin:['common','Обычная находка'],ring:['green','Необычная находка'],shell:['green','Необычная находка'],crystal:['purple','Эпическая находка'],odd_compass:['gold','Сюжетная находка'],map:['gold','Сюжетная находка']};
   for(const i of C.loot){
    const count=profile.owned[i.id]||0,known=!!profile.seen[i.id]||count>0;
    const card=add('article','',grid,'museum-card '+(!known?'is-locked':count?'is-owned':'is-archived'));
@@ -76,6 +85,7 @@ function drawHome(view='hub'){
    if(known&&count)add('span','×'+count,frame,'museum-count');
    add('h3',known?i.name:'Неизвестная находка',card);
    add('p',!known?'Не обнаружено':count?frames[i.id]?.[1]||'Находка':'Обнаружено ранее · в архиве',card,'museum-state');
+   if(known&&Balance.lootInfo[i.id])add('p',Balance.lootInfo[i.id][2],card,'museum-note');
    if(known&&count&&prices[i.id]){
     const price=prices[i.id];
     const sell=button('Продать за '+price,()=>{if((profile.owned[i.id]||0)>0)change(n=>{n.owned[i.id]--;n.seen[i.id]=true;n.coins+=price})},card,false,'museum-sell');
@@ -97,7 +107,7 @@ function drawHome(view='hub'){
   function product(id,title,info,price,disabled,fn,notice,upgrade=false){
    const card=add('article','',grid,'shop-card'+(upgrade?' shop-upgrade':''));
    const frame=add('div','',card,'shop-product-art');
-   const art=add('img','',frame);art.src=itemSrc(id);art.alt='';art.draggable=false;
+   const art=add('img','',frame);art.src=id==='bag'?'assets/ui/bag.png':itemSrc(id);art.alt='';art.draggable=false;
    const body=add('div','',card,'shop-product-copy');add('h3',title,body);add('p',info,body,'shop-product-info');
    if(notice)add('p',notice,body,'shop-product-notice');
    const action=button('',fn,card,disabled,'shop-buy');
@@ -120,7 +130,7 @@ function drawHome(view='hub'){
    const day=RewardAds.dayKey();
    if(RewardAds.shopClaimed(profile,day))add('p','Сегодня награда уже получена.',box,'reward-status');
    else{
-    const eligible=Object.keys(costs).filter(id=>gearCharge(profile,id)<gearCapacity(profile,id));
+    const eligible=Object.keys(costs).filter(id=>id!=='provisions'&&gearCharge(profile,id)<gearCapacity(profile,id));
     if(!eligible.length)add('p','Все запасы полны. Предложение появится, когда потратишь расходники.',box,'reward-status');
     else for(const id of eligible){
      const b=button('Пополнить: '+C.get(id).name,async()=>{
@@ -134,11 +144,25 @@ function drawHome(view='hub'){
    }
   }
   add('h2','Постоянные улучшения',panel);
-  add('p','Больше зарядов в том же объёме чемодана. Улучшение покупается один раз.',panel,'shop-intro');
+  add('p','Больше зарядов в том же объёме чемодана. Каждый уровень покупается последовательно.',panel,'shop-intro');
   grid=add('div','',panel,'shop-grid');
-  for(const [id,u] of Object.entries(Balance.upgrades)){
-   const bought=!!profile.upgrades?.[id];
-   product(id,u.name,u.description,bought?null:u.price,bought||profile.coins<u.price,()=>{if(purchaseUpgrade(id))refresh(u.name+': улучшение куплено.')},bought?'Действует в каждой экспедиции':profile.coins<u.price?'Недостаточно монет':id==='torch'?'Новый запас при выходе':'Запас сразу пополнится',true);
+  for(const [id,base] of Object.entries(Balance.upgrades)){
+   const u=nextUpgrade(profile,id),lvl=upgradeLevel(profile,id),max=1+Balance.levels[id].length;
+   product(id,base.name,'Уровень '+(lvl+1)+'/'+(max+1)+' · '+gearCapacity(profile,id)+' зарядов'+(u?' → '+u.capacity:''),u?.price??null,!u||profile.coins<u.price,()=>{if(purchaseUpgrade(id))refresh(base.name+': улучшение куплено.')},!u?'Максимальный уровень':profile.coins<u.price?'Недостаточно монет':'Новый запас при выходе',true);
+  }
+  add('h2','Новое снаряжение',panel);grid=add('div','',panel,'shop-grid');
+  for(const [id,g] of Object.entries(Balance.gear)){
+   const bought=gearOwned(id),i=C.get(id);
+   product(id,i.name,i.w+'×'+i.h+' · '+g.description,bought?null:g.price,bought||profile.coins<g.price,()=>{if(purchaseGear(id))refresh(i.name+' доступен на складе.')},bought?'На складе':profile.coins<g.price?'Недостаточно монет':'Открывает новые маршруты',true);
+  }
+  add('h2','Чемоданы',panel);add('p','Больше места — редкая привилегия. Требуются успешные поездки и предыдущий чемодан.',panel,'shop-intro');grid=add('div','',panel,'shop-grid');
+  for(const [i,b] of Balance.bags.entries()){
+   const bought=profile.bags.includes(i),active=profile.activeBag===i,locked=completedTrips()<b.trips||!profile.bags.includes(i-1);
+   const card=add('article','',grid,'shop-card shop-upgrade');
+   const frame=add('div','',card,'shop-product-art');icon('bag',frame);
+   const body=add('div','',card,'shop-product-copy');add('h3',b.name,body);add('p',b.w+'×'+b.h+' · '+b.w*b.h+' клеток',body,'shop-product-info');
+   add('p',bought?(active?'Используется':'В коллекции'):'Успешные поездки: '+completedTrips()+'/'+b.trips+(!profile.bags.includes(i-1)?' · нужен предыдущий чемодан':''),body,'shop-product-notice');
+   button(bought?(active?'Выбран':'Выбрать'):'Купить за '+b.price,()=>{if(bought){if(selectBag(i))refresh('Чемодан выбран. Не поместившиеся вещи возвращены на склад.')}else if(purchaseBag(i))refresh('Чемодан куплен. Его можно выбрать.')},card,active||(!bought&&(locked||profile.coins<b.price)),'shop-buy');
   }
   return;
  }

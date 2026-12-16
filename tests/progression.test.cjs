@@ -1,0 +1,34 @@
+const assert=require('node:assert/strict'),fs=require('fs'),vm=require('vm');
+const C=require('../inventory.js').Core,Balance=require('../balance.js').Balance,Exp=require('../expedition.js').Exp;
+let saved=JSON.stringify({coins:100000,xp:0,upgrades:{torch:true},history:[],supplies:{water:2,med:2,battery:1}});
+const ctx=vm.createContext({C,Balance,Exp,localStorage:{getItem:()=>saved,setItem:(k,v)=>saved=v},alert:()=>{},placed:[],save:()=>{}});
+vm.runInContext(fs.readFileSync(require.resolve('../progress.js'),'utf8'),ctx);
+const r=s=>vm.runInContext(s,ctx);
+assert.equal(r('gearCapacity(profile,"torch")'),7);
+assert.equal(r('purchaseBag(1)'),false);
+r('profile.history=Array.from({length:5},()=>({ending:"Успешное возвращение"}))');
+assert.equal(r('purchaseBag(2)'),false);
+assert.equal(r('purchaseBag(1)'),true);
+assert.equal(r('profile.coins'),97500);
+assert.equal(r('purchaseBag(1)'),false);
+assert.equal(r('selectBag(1)'),true);
+assert.equal(r('activeBag().h'),6);
+assert.equal(r('gearOwned("binoculars")'),false);
+assert.equal(r('purchaseGear("binoculars")'),true);
+assert.equal(r('purchaseGear("binoculars")'),false);
+assert.equal(r('gearOwned("binoculars")'),true);
+for(const cap of [9,12,15]){assert.equal(r('purchaseUpgrade("torch")'),true);assert.equal(r('gearCapacity(profile,"torch")'),cap)}
+assert.equal(r('purchaseUpgrade("torch")'),false);
+const p={id:'coin',x:3,y:5,r:0},size=Balance.bags[1];
+assert(!C.valid([],p));assert(C.valid([],p,size));assert.deepEqual(C.restore(JSON.stringify({version:1,placed:[p]}),size),[p]);
+r('placed=[{id:"coin",x:3,y:5,r:0}];selectBag(0)');assert.equal(r('placed.length'),0);
+const gear=[{id:'binoculars',x:0,y:0,r:0},{id:'torch',x:2,y:0,r:0},{id:'telescope',x:3,y:0,r:0},{id:'provisions',x:0,y:2,r:0}];
+const s=Exp.start(gear,C,1,{torch:15},size);
+assert.equal(s.size.h,6);assert(Exp.choose(s,3));assert.equal(s.pending,'Ключ хранителя');
+s.bag=C.put(s.bag,{id:'ancient_key',x:1,y:3,r:0,charges:null},s.size);s.pending=null;
+assert(Exp.choose(s,0));assert(Exp.choose(s,3));assert.equal(s.pending,'Ритуальный сосуд');s.pending=null;
+assert(Exp.choose(s,1));assert(Exp.choose(s,0));assert.equal(s.pending,'Звёздная астролябия');
+s.energy=50;s.hp=80;assert(Exp.use(s,'provisions'));assert.equal(s.energy,70);assert.equal(s.hp,90);assert(!Exp.has(s,'provisions'));
+for(const [id,b] of Balance.bags.entries())assert.equal(b.w*b.h,[20,24,30,36,42,48][id]);
+for(const [,node] of Object.entries(Exp.nodes))for(const [,next,,,id,loot] of node[2]){assert(Exp.nodes[next]);if(id)assert(C.get(id));if(loot)assert(C.loot.some(l=>l.name===loot))}
+console.log('PASS: bag price/gating/selection, dynamic dimensions, legacy upgrades, level progression, gear gate, secret route/loot, provisions, route integrity');
