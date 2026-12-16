@@ -121,3 +121,7 @@ html,body{max-width:100%;overflow-x:hidden}body{background:#211b16;color:#f5e8d1
 .shop-free{margin:12px auto 0;display:block;background:linear-gradient(#607441,#34491f);border-color:#c39b57}
 @media(min-width:651px){.shop-panel{padding:18px 22px}.shop-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.shop-card{padding:14px 12px}.shop-product-art{width:122px}.shop-buy .home-icon{width:26px;height:25px}}
 @media(max-width:360px){.shop-panel{padding:9px}.shop-grid{gap:7px}.shop-card{padding:8px 4px}.shop-buy .home-icon{width:17px}}
+
+/* Lock artwork box dimensions before image load, including tall inventory sprites. */
+.shop-product-art,.museum-case{position:relative;display:block;min-height:0}
+.shop-product-art img,.museum-specimen{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
