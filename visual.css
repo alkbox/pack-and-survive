@@ -58,3 +58,42 @@ html,body{max-width:100%;overflow-x:hidden}body{background:#211b16;color:#f5e8d1
  .home-nav-button{flex-direction:row;gap:12px}
 }
 @media(max-width:360px){.home-hero-head{padding:12px 7px 0}.home-stats{gap:4px}.home-stat{gap:4px;padding:5px 3px}.home-nav{gap:5px;padding:7px}.home-action{padding-bottom:8px}}
+
+/* Museum: separate discovery record and physical collection, not an inventory grid. */
+#home[data-view="museum"]{padding:0;background:#241a12;min-height:0}
+.museum-hero{position:relative;isolation:isolate;min-height:244px;aspect-ratio:1.55;overflow:hidden}
+.museum-scene,.museum-scene img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 34%;z-index:-2}
+.museum-hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#1d130ce6,#21160c5c 46%,transparent 72%,#241a12b3 100%);pointer-events:none}
+.museum-hero-head{padding:12px}
+.museum-back{font-size:14px;padding:8px 13px;min-height:44px;background:#39261bcc;color:#ffe7bd;border-color:#b58a54}
+.museum-hero h1{font:700 clamp(24px,6vw,34px)/1.15 Georgia,'Times New Roman',serif;color:#fff0cd;text-shadow:0 2px 6px #000;margin:10px 0 12px;text-align:center}
+.museum-gallery{padding:12px;background:linear-gradient(145deg,#49321e,#271b12 72%);border-top:1px solid #ad7d45}
+.museum-gallery-head{max-width:600px;margin:0 auto 15px}
+.museum-gallery h2{font:700 clamp(21px,5vw,28px)/1.15 Georgia,'Times New Roman',serif;color:#ffe2ae;text-align:center;margin:5px 0 10px}
+.museum-progress{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;font-size:12px;color:#edce9b}
+.museum-meter{appearance:none;display:block;width:100%;height:12px;border:1px solid #b78a4c;border-radius:10px;overflow:hidden;background:#1f170f;margin-top:7px}
+.museum-meter::-webkit-progress-bar{background:#1f170f}.museum-meter::-webkit-progress-value{background:linear-gradient(#9dbb51,#52732c)}.museum-meter::-moz-progress-bar{background:#83a345}
+.museum-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.museum-card{min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;padding:9px 5px 10px;border:1px solid #91683c;border-radius:11px;background:radial-gradient(ellipse at 50% 25%,#78502a70,transparent 65%),linear-gradient(#432e1f,#2c1e15);box-shadow:0 4px 9px #0004}
+.museum-case{position:relative;width:min(100%,134px);aspect-ratio:1;display:grid;place-items:center;background:url('assets/ui/slot_common.png') center/contain no-repeat;flex-shrink:0}
+.museum-case[data-frame="green"]{background-image:url('assets/ui/slot_green.png')}.museum-case[data-frame="purple"]{background-image:url('assets/ui/slot_purple.png')}.museum-case[data-frame="gold"]{background-image:url('assets/ui/slot_gold.png')}
+.museum-specimen{width:75%;height:75%;object-fit:contain;filter:drop-shadow(0 4px 4px #000a)}
+.is-locked .museum-specimen{width:34%;height:42%;opacity:.8}
+.is-locked .museum-case{filter:saturate(.6) brightness(.77)}
+.is-archived .museum-specimen{opacity:.70;filter:saturate(.55) drop-shadow(0 4px 4px #000a)}
+.museum-count{position:absolute;right:9%;bottom:9%;background:#24180fed;border:1px solid #d5ab73;border-radius:10px;color:#fff0c7;font-size:12px;font-weight:bold;padding:2px 6px}
+.museum-card h3{margin:8px 0 4px;font:700 clamp(14px,3.8vw,18px)/1.2 Georgia,'Times New Roman',serif;color:#ffe5bd;text-align:center;overflow-wrap:anywhere}
+.museum-state,.museum-note{font-size:11px;line-height:1.3;text-align:center;color:#e6cba3;margin:0 0 8px;overflow-wrap:anywhere}
+.museum-note{margin-top:auto;margin-bottom:0}
+.museum-sell{margin-top:auto;min-height:44px;width:100%;max-width:190px;padding:7px 4px;font-size:clamp(12px,3.4vw,14px);font-weight:bold;background:linear-gradient(#64773a,#34491f);border-color:#c39b57;color:#fff3d4}
+@media(min-width:651px){
+ .museum-hero{min-height:280px;max-height:355px;aspect-ratio:2.6}
+ .museum-hero-head{padding:18px 22px}
+ .museum-hero h1{font-size:36px;margin-top:3px}
+ .museum-gallery{padding:18px 22px}
+ .museum-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+ .museum-card{padding:12px 10px}
+ .museum-case{width:130px}
+ .museum-state,.museum-note{font-size:12px}
+}
+@media(max-width:360px){.museum-gallery{padding:9px}.museum-grid{gap:7px}.museum-hero-head{padding:9px}.museum-card{padding:6px 4px}}

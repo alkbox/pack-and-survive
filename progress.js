@@ -29,18 +29,47 @@ function drawHome(view='hub'){
   }
   return;
  }
+ if(view==='museum'){
+  const hero=add('div','',h,'museum-hero'),pic=add('picture','',hero,'museum-scene');
+  const source=add('source','',pic);source.media='(min-width: 651px)';source.srcset='assets/backgrounds/museum_landscape.webp';
+  const img=add('img','',pic);img.src='assets/backgrounds/museum_portrait.webp';img.alt='Золотой зал музея путешественника с витринами';img.fetchPriority='high';
+  const head=add('div','',hero,'museum-hero-head');
+  button('← Дом',()=>{drawHome();h.scrollIntoView({block:'start'})},head,false,'museum-back');
+  add('h1','Музей путешественника',head);stats(head);
+  const discovered=C.loot.filter(i=>profile.seen[i.id]||(profile.owned[i.id]||0)>0).length;
+  const collected=C.loot.filter(i=>(profile.owned[i.id]||0)>0).length;
+  const gallery=add('section','',h,'museum-gallery');
+  const info=add('div','',gallery,'museum-gallery-head');
+  add('h2','Таинственный остров',info);
+  const progress=add('div','',info,'museum-progress');
+  add('span',`Открыто ${discovered}/${C.loot.length}`,progress);
+  add('span',`В витрине ${collected}/${C.loot.length}`,progress);
+  const meter=add('progress','',info,'museum-meter');meter.max=C.loot.length;meter.value=discovered;meter.setAttribute('aria-label','Открытые экспонаты');
+  const grid=add('div','',gallery,'museum-grid');
+  const frames={coin:['common','Обычная находка'],ring:['green','Необычная находка'],shell:['green','Необычная находка'],crystal:['purple','Эпическая находка'],odd_compass:['gold','Сюжетная находка'],map:['gold','Сюжетная находка']};
+  for(const i of C.loot){
+   const count=profile.owned[i.id]||0,known=!!profile.seen[i.id]||count>0;
+   const card=add('article','',grid,'museum-card '+(!known?'is-locked':count?'is-owned':'is-archived'));
+   const frame=add('div','',card,'museum-case');
+   frame.dataset.frame=known?frames[i.id]?.[0]||'common':'common';
+   const specimen=add('img','',frame,'museum-specimen');
+   specimen.src=known?itemSrc(i.id):'assets/ui/lock.png';specimen.alt='';specimen.draggable=false;
+   if(known&&count)add('span','×'+count,frame,'museum-count');
+   add('h3',known?i.name:'Неизвестная находка',card);
+   add('p',!known?'Не обнаружено':count?frames[i.id]?.[1]||'Находка':'Обнаружено ранее · в архиве',card,'museum-state');
+   if(known&&count&&prices[i.id]){
+    const price=prices[i.id];
+    const sell=button('Продать за '+price,()=>{if((profile.owned[i.id]||0)>0)change(n=>{n.owned[i.id]--;n.seen[i.id]=true;n.coins+=price})},card,false,'museum-sell');
+    sell.title='Продать один экземпляр';
+   }else if(known&&count)add('p','Не продаётся',card,'museum-note');
+  }
+  return;
+ }
  const bar=add('div','',h,'home-section-header');button('← Дом',()=>{drawHome();h.scrollIntoView({block:'start'})},bar);
- const titles={museum:'Музей',shop:'Магазин расходников',journal:'Журнал поездок'};
+ const titles={shop:'Магазин расходников',journal:'Журнал поездок'};
  add('h1',titles[view],bar);stats(h);
  const panel=add('div','',h,'home-section-panel');
- if(view==='museum'){
-  add('h2','Витрина',panel);
-  for(const i of C.loot){
-   const count=profile.owned[i.id]||0,row=add('div','',panel,'home-data-row');
-   add('p',`${profile.seen[i.id]?i.name:'Неизвестная находка'} · ${count} шт.${profile.seen[i.id]&&!count?' · обнаружено ранее':''}`,row);
-   if(count&&prices[i.id])button('Продать за '+prices[i.id],()=>change(n=>{n.owned[i.id]--;n.coins+=prices[i.id]}),row);
-  }
- }else if(view==='shop'){
+ if(view==='shop'){
   for(const [id,cost] of Object.entries(costs)){
    const max=C.get(id).charges,row=add('div','',panel,'home-data-row');
    add('p',`${C.get(id).name}: ${profile.supplies[id]}/${max}`,row);
