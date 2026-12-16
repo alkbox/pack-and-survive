@@ -5,12 +5,14 @@ const ctx=vm.createContext({C,Balance,Exp,localStorage:{getItem:()=>saved,setIte
 const run=s=>vm.runInContext(s,ctx);vm.runInContext(fs.readFileSync(require.resolve('../progress.js'),'utf8'),ctx);
 assert(!Exp.canTravel('city',[]));assert.equal(Exp.start([],C,1,{},C.defaultSize,'city',[]).node,'I01');
 const shards=Balance.story.shards;
+function solve(s){while(s.puzzle){const p=s.puzzle;if(p.type==='lock'){for(let i=0;i<3;i++)while(s.puzzle.board[i]!==p.target[i])assert(Exp.puzzleMove(s,'rotate',i));assert(Exp.puzzleMove(s,'submit'))}else if(p.type==='mosaic'){const i=p.board.findIndex((v,i)=>v!==i);const j=p.board.indexOf(i);assert(Exp.puzzleMove(s,'tap',i));assert(Exp.puzzleMove(s,'tap',j))}else{const i=p.board.findIndex(v=>v!==0);assert(Exp.puzzleMove(s,'rotate',i))}}}
+
 const gear=[{id:'shovel',x:0,y:0,r:0},{id:'torch',x:1,y:0,r:0},{id:'rope',x:2,y:0,r:0}];
 const routes=[[1,4],[2,0,4],[0,1,3]];
 for(const [i,route] of routes.entries()){
  const before=JSON.parse(saved);const s=Exp.start(gear,C,1,{},C.defaultSize,'island',Exp.storyKnown(before));s.id='story-'+i;
  for(const j of route){if(s.pending)s.pending=null;assert(Exp.choose(s,j),s.node+' '+j)}
- assert.equal(s.pending,C.get(shards[i]).name);
+ assert.equal(s.pending,null);assert.equal(s.puzzle.id,shards[i]);assert(!Exp.choose(s,0));solve(s);assert.equal(s.pending,C.get(shards[i]).name);
  assert(!Exp.canTravel('city',Exp.storyKnown(before)));
  const p={id:shards[i],x:3,y:0,r:0,charges:null};s.bag=C.put(s.bag,p,s.size);s.pending=null;
  assert(Exp.choose(s,0));assert.equal(s.ending,'Успешное возвращение');
@@ -25,7 +27,7 @@ const known=Exp.storyKnown(JSON.parse(saved));
 const dup=Exp.start(gear,C,2,{},C.defaultSize,'island',known);assert(Exp.choose(dup,1));assert(Exp.choiceBlocked(dup,4));assert(!Exp.choose(dup,4));
 const city=Exp.start(gear,C,3,{},C.defaultSize,'city',known);assert.equal(city.node,'C01');assert(Exp.choose(city,1));assert(Exp.choose(city,0));assert.equal(city.pending,'Каменный идол');city.pending=null;assert(Exp.choose(city,1));assert(Exp.choose(city,0));ctx.s={...city,id:'city-trip'};assert.equal(run('settle(s)').coins,450);
 assert.equal(JSON.parse(saved).history[0].region,'city');
-const drop=Exp.start(gear,C,2,{},C.defaultSize,'island',[]);assert(Exp.choose(drop,1));assert(Exp.choose(drop,4));Exp.finish(drop,true);assert(!drop.bag.some(p=>shards.includes(p.id)));
+const drop=Exp.start(gear,C,2,{},C.defaultSize,'island',[]);assert(Exp.choose(drop,1));assert(Exp.choose(drop,4));assert(drop.puzzle);Exp.finish(drop,true);assert(!drop.bag.some(p=>shards.includes(p.id)));
 assert(shards.every(id=>!Balance.prices[id]));
 assert.equal(Exp.storyKnown(JSON.parse(saved)).length,3);
 console.log('PASS: all three real routes, packed-only settlement, no repeat award, gated city, city route and rewards, legacy profile migration');
