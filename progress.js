@@ -1,5 +1,5 @@
 const pk='alkor.pack.home.v1';const prices=Balance.prices;const costs=Balance.costs;let preparing=false,plannedRegion='island';
-function fresh(){return {coins:0,xp:0,owned:{},seen:{},history:[],paid:{},supplies:{water:2,med:2,battery:1,provisions:0},upgrades:{},gear:{},bags:[0],activeBag:0,adClaims:{tripCoins:{},shopDays:{}}}}
+function fresh(){return {coins:0,xp:0,owned:{},seen:{},history:[],paid:{},supplies:{water:2,med:2,battery:1,provisions:0},upgrades:{},gear:{},bags:[0],activeBag:0,puzzleHints:{},adClaims:{tripCoins:{},shopDays:{}}}}
 let profile=fresh();try{const raw=localStorage.getItem(pk);if(raw){const old=JSON.parse(raw);profile={...fresh(),...old,supplies:{...fresh().supplies,...old.supplies},upgrades:{...old.upgrades}}}}catch(e){}
 function store(next){try{localStorage.setItem(pk,JSON.stringify(next));profile=next;return true}catch(e){alert('Не удалось сохранить прогресс.');return false}}
 // Upgrades are stored separately so existing profiles and expeditions remain compatible.
@@ -28,6 +28,9 @@ function emergencyWater(){
  if(profile.coins>=costs.water||gearCharge(profile,'water')!==0)return false;
  const n=JSON.parse(JSON.stringify(profile));n.supplies.water=1;return store(n)
 }
+function puzzleHintKey(s){return s?.puzzle&&((s.id||('legacy-'+s.seed))+'|'+s.puzzle.id)}
+function hasPuzzleHint(s){const key=puzzleHintKey(s);return !!key&&!!profile.puzzleHints?.[key]}
+function purchasePuzzleHint(s){const key=puzzleHintKey(s);if(!key||s.ending||hasPuzzleHint(s)||profile.coins<Puzzles.hintPrice)return false;const n=JSON.parse(JSON.stringify(profile));n.puzzleHints??={};n.puzzleHints[key]=true;n.coins-=Puzzles.hintPrice;return store(n)}
 function tripKey(s){return s.id||'legacy-'+JSON.stringify(s.log)}
 function settle(s){const id=tripKey(s);if(profile.paid[id])return profile.paid[id];const n=JSON.parse(JSON.stringify(profile));const early=s.ending==='Досрочное возвращение';const region=Balance.story.regions[s.region]?s.region:'island';const reward={...Balance.story.regions[region][early?'early':'normal']};const wasOpen=Exp.canTravel('city',Exp.storyKnown(profile));n.coins+=reward.coins;n.xp+=reward.xp;const loot=s.bag.filter(p=>C.get(p.id).loot);for(const p of loot){n.owned[p.id]=Balance.story.shards.includes(p.id)?1:(n.owned[p.id]||0)+1;n.seen[p.id]=true}for(const id of Object.keys(costs)){if(placed.some(p=>p.id===id))n.supplies[id]=s.bag.find(p=>p.id===id)?.charges||0}if(!wasOpen&&Exp.canTravel('city',Exp.storyKnown(n)))reward.unlocked='city';n.history.unshift({tripId:id,region,ending:s.ending,loot:loot.map(p=>p.id),log:s.log.slice(),reward});n.paid[id]=reward;return store(n)?reward:null}
 function beginPrep(region){if(!Exp.canTravel(region,Exp.storyKnown(profile)))return false;plannedRegion=region;preparing=true;placed=placed.filter(p=>profile.supplies[p.id]!==0);save();render();drawTrip();return true}

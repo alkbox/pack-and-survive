@@ -1,5 +1,5 @@
 function drawPuzzle(s,parent,update){
- const p=s.puzzle,d=Puzzles.definitions[p.id];
+ const p=s.puzzle,d=Puzzles.definitions[p.id],hinted=hasPuzzleHint(s);
  const add=(tag,t,where=parent,cls='')=>{const el=document.createElement(tag);el.textContent=t;el.className=cls;where.append(el);return el};
  const button=(t,fn,where=parent,cls='')=>{const b=add('button',t,where,cls);b.type='button';b.onclick=fn;return b};
  const move=(action,i)=>{if(Exp.puzzleMove(s,action,i))update()};
@@ -14,7 +14,7 @@ function drawPuzzle(s,parent,update){
  }else if(p.type==='mosaic'){
   const board=add('div','',panel,'mosaic-board');
   p.board.forEach((v,i)=>{const b=button('',()=>move('tap',i),board,'mosaic-tile'+(p.selected===i?' tile-selected':''));
-   b.style.backgroundPosition=(v%2*100)+'% '+(Math.floor(v/2)*100)+'%';b.setAttribute('aria-label','Плита '+(i+1));b.setAttribute('aria-pressed',String(p.selected===i));
+   if(hinted&&v===0){b.classList.add('hint-tile');const mark=add('span','✦',b,'puzzle-tile-mark');mark.setAttribute('aria-hidden','true')}b.style.backgroundPosition=(v%2*100)+'% '+(Math.floor(v/2)*100)+'%';b.setAttribute('aria-label','Плита '+(i+1));b.setAttribute('aria-pressed',String(p.selected===i));
   });
   const guide=add('div','',panel,'mosaic-guide');
   const img=add('img','',guide);img.src=itemSrc('seal_complete');img.alt='Образец целой печати';add('small','Образец рисунка',guide);
@@ -31,6 +31,25 @@ function drawPuzzle(s,parent,update){
   add('p','Совпало: '+p.board.filter(v=>v===0).length+'/3',panel,'puzzle-feedback');
  }
  const status=add('p','Ходы: '+p.moves+(p.type==='lock'?' · Попытки: '+p.attempts:''),panel,'puzzle-status');status.setAttribute('role','status');
+ const help=add('section','',panel,'puzzle-help');
+ add('h3','Помощь',help);add('p','Монеты: '+profile.coins,help,'puzzle-status');
+ if(hinted)add('p',Puzzles.coinHint(p),help,'puzzle-hint');
+ else{const buy=button('Подсказка · '+Puzzles.hintPrice+' монет',()=>{if(purchasePuzzleHint(s))update()},help);buy.disabled=profile.coins<Puzzles.hintPrice}
+ if(p.adMessage)add('p',p.adMessage,help,'puzzle-hint');
+ if(RewardAds.available()){
+  const stage=Puzzles.adStage(p),label=stage===0?'Решить часть за видео (1/2)':'Решить полностью за видео (2/2)';
+  const feedback=add('p','',help,'puzzle-status');feedback.setAttribute('role','status');
+  const ad=button((RewardAds.isTest()?'Тест · ':'')+label,async()=>{
+   if(ad.disabled)return;ad.disabled=true;
+   const result=await RewardAds.request('puzzle:'+p.id+':'+stage,()=>{
+    if(trip!==s||s.puzzle!==p)return false;
+    const next=JSON.parse(JSON.stringify(s));
+    if(!Exp.puzzleAd(next,stage)||!persistTrip(next))return false;
+    trip=next;return true
+   });
+   if(result==='granted')drawTrip();else{ad.disabled=false;feedback.textContent=RewardAds.messages[result]}
+  },help,'reward-button');ad.disabled=RewardAds.busy();
+ }else add('small','Видео пока недоступно. Загадку можно решить самостоятельно.',help);
  const controls=add('div','',panel,'puzzle-controls');
  button('Сначала',()=>move('reset'),controls);
  button('Оставить загадку',()=>{if(confirm('Оставить загадку? Осколок останется здесь, но его можно будет найти в следующей экспедиции.')){Exp.abandonPuzzle(s);update()}},controls);
