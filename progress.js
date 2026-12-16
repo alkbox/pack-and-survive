@@ -1,5 +1,5 @@
 const pk='alkor.pack.home.v1';const prices=Balance.prices;const costs=Balance.costs;let preparing=false,plannedRegion='island';
-function fresh(){return {coins:0,xp:0,owned:{},seen:{},history:[],paid:{},supplies:{water:2,med:2,battery:1,provisions:0},upgrades:{},gear:{},bags:[0],activeBag:0,puzzleHints:{},adClaims:{tripCoins:{},shopDays:{}}}}
+function fresh(){return {coins:0,xp:0,owned:{},seen:{},history:[],paid:{},supplies:{water:2,med:2,battery:1,provisions:0},upgrades:{},gear:{},bags:[0],activeBag:0,puzzleHints:{},daily:{count:0,lastDay:null,last:null,reserve:{}},adClaims:{tripCoins:{},shopDays:{}}}}
 let profile=fresh();try{const raw=localStorage.getItem(pk);if(raw){const old=JSON.parse(raw);profile={...fresh(),...old,supplies:{...fresh().supplies,...old.supplies},upgrades:{...old.upgrades}}}}catch(e){}
 function store(next){try{localStorage.setItem(pk,JSON.stringify(next));profile=next;return true}catch(e){alert('Не удалось сохранить прогресс.');return false}}
 // Upgrades are stored separately so existing profiles and expeditions remain compatible.
@@ -34,6 +34,13 @@ function purchasePuzzleHint(s){const key=puzzleHintKey(s);if(!key||s.ending||has
 function tripKey(s){return s.id||'legacy-'+JSON.stringify(s.log)}
 function settle(s){const id=tripKey(s);if(profile.paid[id])return profile.paid[id];const n=JSON.parse(JSON.stringify(profile));const early=s.ending==='Досрочное возвращение';const region=Balance.story.regions[s.region]?s.region:'island';const reward={...Balance.story.regions[region][early?'early':'normal']};const wasOpen=Exp.canTravel('city',Exp.storyKnown(profile));n.coins+=reward.coins;n.xp+=reward.xp;const loot=s.bag.filter(p=>C.get(p.id).loot);for(const p of loot){n.owned[p.id]=Balance.story.shards.includes(p.id)?1:(n.owned[p.id]||0)+1;n.seen[p.id]=true}for(const id of Object.keys(costs)){if(placed.some(p=>p.id===id))n.supplies[id]=s.bag.find(p=>p.id===id)?.charges||0}if(!wasOpen&&Exp.canTravel('city',Exp.storyKnown(n)))reward.unlocked='city';n.history.unshift({tripId:id,region,ending:s.ending,loot:loot.map(p=>p.id),log:s.log.slice(),reward});n.paid[id]=reward;return store(n)?reward:null}
 function beginPrep(region){if(!Exp.canTravel(region,Exp.storyKnown(profile)))return false;plannedRegion=region;preparing=true;placed=placed.filter(p=>profile.supplies[p.id]!==0);save();render();drawTrip();return true}
+function currentDailyProfile(){try{const raw=localStorage.getItem(pk);if(raw){const old=JSON.parse(raw);return {...fresh(),...old,supplies:{...fresh().supplies,...old.supplies},upgrades:{...old.upgrades}}}}catch(e){}return profile}
+function dailyRates(p){return Object.fromEntries(Daily.supplies.map(id=>[id,gearCapacity(p,id)]))}
+function claimDaily(day,video=false){
+ const current=currentDailyProfile();profile=current;const next=video?Daily.double(current,day,dailyRates(current)):Daily.claim(current,day,false,dailyRates(current));
+ return !!next&&store(next)
+}
+function redeemDaily(id){const current=currentDailyProfile();profile=current;const next=Daily.redeem(current,id,gearCapacity(current,id));return !!next&&store(next)}
 function drawHome(view='hub'){
  const h=$('home');h.replaceChildren();h.dataset.view=view;
  function add(tag,t='',parent=h,cls=''){const e=document.createElement(tag);e.textContent=t;if(cls)e.className=cls;parent.append(e);return e}
@@ -59,12 +66,58 @@ function drawHome(view='hub'){
   for(const [id,label] of [['museum','Музей'],['shop','Магазин'],['journal','Журнал']]){
    const b=button('',()=>{drawHome(id);h.scrollIntoView({block:'start'})},nav,false,'home-nav-button');icon(id,b);add('span',label,b);
   }
+  const daily=Daily.status(profile,RewardAds.dayKey());
+  const entry=add('section','',h,'daily-entry');
+  const art=icon('coins',entry);art.className='daily-entry-icon';
+  const desc=add('div','',entry,'daily-entry-copy');
+  add('h2','Ежедневные награды',desc);
+  add('p',daily.available?'День '+(daily.index+1)+' · '+daily.base+' монет ждут тебя':daily.canDouble&&RewardAds.available()?'Награда получена · доступно удвоение':daily.back?'Проверь дату устройства':'Сегодня награда получена',desc);
+  button(daily.available?'Получить':'Календарь',()=>{drawHome('daily');h.scrollIntoView({block:'start'})},entry,false,'daily-entry-button');
   const panel=add('section','',h,'story-panel');
   const known=Exp.storyKnown(profile),open=Exp.canTravel('city',known);
   add('h2','Экспедиции',panel);
   const city=add('article','',panel,'region-card');const image=add('img','',city);image.src='assets/backgrounds/lost_city.webp';image.alt='Руины Затерянного города';
   const copy=add('div','',city,'region-copy');add('h3','Глава II · Затерянный город',copy);add('p',open?'Путь открыт · 450 монет за успешное возвращение':'Собери древнюю печать: '+known.length+'/3',copy);
   button(open?'Собрать чемодан →':'Посмотреть осколки',()=>open?beginPrep('city'):drawHome('museum'),copy,false,'home-start');
+  return;
+ }
+ if(view==='daily'){
+  profile=currentDailyProfile();
+  const bar=add('div','',h,'home-section-header');button('← Дом',()=>{drawHome();h.scrollIntoView({block:'start'})},bar);
+  add('h1','Ежедневные награды',bar);stats(h);
+  const day=RewardAds.dayKey(),state=Daily.status(profile,day),panel=add('section','',h,'daily-panel');
+  add('h2','Календарь путешественника',panel);add('p','Заходи каждый день. Пропуски не обнуляют прогресс.',panel,'daily-intro');
+  const calendar=add('div','',panel,'daily-calendar');
+  Daily.rewards.forEach((value,i)=>{
+   const completed=i<state.completed,active=i===state.index&&!state.today&&!state.back;
+   const cell=add('article','',calendar,'daily-day'+(i===6?' daily-final':'')+(completed?' daily-done':'')+(active?' daily-active':''));
+   add('span','День '+(i+1),cell,'daily-day-label');
+   icon('coins',cell);add('strong',String(value),cell,'daily-amount');
+   if(i===6)add('small','+ случайный расходник',cell);
+   add('span',completed?'✓ Получено':active?'Доступно':'Позже',cell,'daily-day-state');
+  });
+  const box=add('section','',panel,'daily-claim');const feedback=add('p','',box,'reward-status');feedback.setAttribute('role','status');
+  function refresh(msg){if(h.dataset.view!=='daily')return;drawHome('daily');const target=h.querySelector('.reward-status');if(target)target.textContent=msg}
+  if(state.back){add('p','Дата устройства раньше последней награды. Проверь настройки даты.',box);return}
+  if(state.today){
+   const rec=state.receipt;add('h3','Сегодня получено: '+rec.coins+' монет',box);
+   if(rec.supply)add('p','Бонус дня 7: '+C.get(rec.supply).name+' +1'+(rec.reserved?' · в запасе, забери в магазине':''),box);
+   if(rec.doubled)add('p','Награда удвоена. Следующая доступна завтра.',box);
+   else add('p','Следующая награда завтра.',box);
+  }else{
+   add('h3','Сегодня: '+state.base+' монет',box);
+   if(state.index===6)add('p','И один случайный расходник. Если запас полный, бонус останется в резерве.',box);
+   const get=button('Получить '+state.base+' монет',()=>{if(claimDaily(day))refresh('Награда получена.');else refresh('Награда уже получена или недоступна.')},box,false,'daily-primary');
+  }
+  if(RewardAds.available()&&(state.available||state.canDouble)){
+   const ad=button((RewardAds.isTest()?'Тест · ':'')+(state.today?'Удвоить: +'+state.base+' монет':'Получить '+state.base*2+' монет за видео'),async()=>{
+    if(ad.disabled)return;ad.disabled=true;
+    const result=await RewardAds.request('daily_coins:'+day,()=>claimDaily(day,true));
+    refresh(RewardAds.messages[result]);
+   },box,RewardAds.busy(),'reward-button');
+  }else if(!state.today||state.canDouble)add('small','Удвоение станет доступно при подключении рекламного сервиса.',box);
+  const reserved=Daily.supplies.reduce((sum,id)=>sum+(state.reserve[id]||0),0);
+  if(reserved){add('p','В резерве: '+reserved+' расходников.',box);button('Забрать в магазине →',()=>drawHome('shop'),box,false,'daily-entry-button')}
   return;
  }
  if(view==='museum'){
@@ -134,6 +187,17 @@ function drawHome(view='hub'){
    if(price!==null){icon('coins',action);add('span',(upgrade?'Купить за ':'Пополнить за ')+price,action)}
    else add('span',upgrade?'Улучшено':'Запас полон',action);
    return body;
+  }
+  if(typeof Daily!=='undefined'){
+   const reserve=Daily.read(profile).reserve;
+   if(Daily.supplies.some(id=>(reserve[id]||0)>0)){
+    const gifts=add('section','',panel,'reward-card');
+    add('h3','Резерв ежедневных наград',gifts);add('p','Бесплатные порции расходников. Забери их, когда освободится место в запасе.',gifts);
+    for(const id of Daily.supplies)if(reserve[id]>0){
+     const full=gearCharge(profile,id)>=gearCapacity(profile,id);
+     button(C.get(id).name+' · '+reserve[id]+(full?' (запас полон)':' · забрать +1'),()=>{if(redeemDaily(id))refresh('Расходник получен.')},gifts,full,'reward-button')
+    }
+   }
   }
   add('h2','Расходники',panel);
   let grid=add('div','',panel,'shop-grid');
