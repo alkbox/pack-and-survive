@@ -1,5 +1,5 @@
 const assetVersion='020a2inv';
-function itemSrc(id){return 'assets/items/'+id+(['binoculars','telescope','pickaxe','provisions','idol','vase','ancient_key','astrolabe'].includes(id)?'.webp':'.png')+'?v='+assetVersion}
+function itemSrc(id){return 'assets/items/'+id+(['seal_complete','seal_sun','seal_moon','seal_star','binoculars','telescope','pickaxe','provisions','idol','vase','ancient_key','astrolabe'].includes(id)?'.webp':'.png')+'?v='+assetVersion}
 function decoratePiece(e,p,i,preview=false){
  e.replaceChildren();
  const img=document.createElement('img');img.src=itemSrc(i.id);img.alt='';img.draggable=false;img.className='item-art';
