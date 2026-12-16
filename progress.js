@@ -1,7 +1,25 @@
 const pk='alkor.pack.home.v1';const prices=Balance.prices;const costs=Balance.costs;let preparing=false;
-function fresh(){return {coins:0,xp:0,owned:{},seen:{},history:[],paid:{},supplies:{water:2,med:2,battery:1}}}
-let profile=fresh();try{const raw=localStorage.getItem(pk);if(raw)profile=JSON.parse(raw)}catch(e){}
+function fresh(){return {coins:0,xp:0,owned:{},seen:{},history:[],paid:{},supplies:{water:2,med:2,battery:1},upgrades:{}}}
+let profile=fresh();try{const raw=localStorage.getItem(pk);if(raw){const old=JSON.parse(raw);profile={...fresh(),...old,supplies:{...fresh().supplies,...old.supplies},upgrades:{...old.upgrades}}}}catch(e){}
 function store(next){try{localStorage.setItem(pk,JSON.stringify(next));profile=next;return true}catch(e){alert('Не удалось сохранить прогресс.');return false}}
+// Upgrades are stored separately so existing profiles and expeditions remain compatible.
+function gearCapacity(data,id){const base=C.get(id)?.charges;return data.upgrades?.[id]&&Balance.upgrades[id]?Balance.upgrades[id].capacity:base}
+function gearCharge(data,id){return data.supplies[id]??gearCapacity(data,id)}
+function purchaseSupply(id){
+ const cost=costs[id],max=gearCapacity(profile,id);
+ if(!Number.isFinite(cost)||profile.coins<cost||gearCharge(profile,id)>=max)return false;
+ const n=JSON.parse(JSON.stringify(profile));n.coins-=cost;n.supplies[id]=max;return store(n)
+}
+function purchaseUpgrade(id){
+ const u=Balance.upgrades[id];if(!u||profile.upgrades?.[id]||profile.coins<u.price)return false;
+ const n=JSON.parse(JSON.stringify(profile));n.upgrades={...n.upgrades,[id]:true};n.coins-=u.price;
+ if(Object.hasOwn(costs,id))n.supplies[id]=u.capacity;
+ return store(n)
+}
+function emergencyWater(){
+ if(profile.coins>=costs.water||gearCharge(profile,'water')!==0)return false;
+ const n=JSON.parse(JSON.stringify(profile));n.supplies.water=1;return store(n)
+}
 function settle(s){const id=s.id||'legacy-'+JSON.stringify(s.log);if(profile.paid[id])return profile.paid[id];const n=JSON.parse(JSON.stringify(profile));const early=s.ending==='Досрочное возвращение';const reward={...Balance.rewards[early?"early":"normal"]};n.coins+=reward.coins;n.xp+=reward.xp;const loot=s.bag.filter(p=>C.get(p.id).loot);for(const p of loot){n.owned[p.id]=(n.owned[p.id]||0)+1;n.seen[p.id]=true}for(const id of Object.keys(costs)){if(placed.some(p=>p.id===id))n.supplies[id]=s.bag.find(p=>p.id===id)?.charges||0}n.history.unshift({ending:s.ending,loot:loot.map(p=>p.id),log:s.log.slice(),reward});n.paid[id]=reward;return store(n)?reward:null}
 function drawHome(view='hub'){
  const h=$('home');h.replaceChildren();h.dataset.view=view;
@@ -65,18 +83,49 @@ function drawHome(view='hub'){
   }
   return;
  }
+ if(view==='shop'){
+  const hero=add('div','',h,'museum-hero shop-hero'),pic=add('picture','',hero,'museum-scene');
+  const source=add('source','',pic);source.media='(min-width: 651px)';source.srcset='assets/backgrounds/shop_landscape.webp';
+  const img=add('img','',pic);img.src='assets/backgrounds/shop_portrait.webp';img.alt='Лавка с походным снаряжением и глобусом';img.fetchPriority='high';
+  const head=add('div','',hero,'museum-hero-head');
+  button('← Дом',()=>{drawHome();h.scrollIntoView({block:'start'})},head,false,'museum-back');
+  add('h1','Лавка путешественника',head);stats(head);
+  const panel=add('section','',h,'shop-panel');
+  const status=add('p','',panel,'shop-status');status.setAttribute('role','status');
+  function refresh(message){drawHome('shop');const feedback=$('home').querySelector('.shop-status');if(feedback)feedback.textContent=message}
+  function product(id,title,info,price,disabled,fn,notice,upgrade=false){
+   const card=add('article','',grid,'shop-card'+(upgrade?' shop-upgrade':''));
+   const frame=add('div','',card,'shop-product-art');
+   const art=add('img','',frame);art.src=itemSrc(id);art.alt='';art.draggable=false;
+   const body=add('div','',card,'shop-product-copy');add('h3',title,body);add('p',info,body,'shop-product-info');
+   if(notice)add('p',notice,body,'shop-product-notice');
+   const action=button('',fn,card,disabled,'shop-buy');
+   if(price!==null){icon('coins',action);add('span',(upgrade?'Купить за ':'Пополнить за ')+price,action)}
+   else add('span',upgrade?'Улучшено':'Запас полон',action);
+   return body;
+  }
+  add('h2','Расходники',panel);
+  let grid=add('div','',panel,'shop-grid');
+  for(const [id,cost] of Object.entries(costs)){
+   const max=gearCapacity(profile,id),current=gearCharge(profile,id),full=current>=max;
+   const body=product(id,C.get(id).name,`Запас: ${current}/${max}`,cost,full||profile.coins<cost,()=>{if(purchaseSupply(id))refresh(C.get(id).name+': запас пополнен.')},full?'Запас полон':profile.coins<cost?'Недостаточно монет':'');
+   const m=add('progress','',body,'shop-stock-meter');m.max=max;m.value=current;m.setAttribute('aria-label','Текущий запас');
+  }
+  if(profile.coins<costs.water&&gearCharge(profile,'water')===0)button('Бесплатный базовый запас воды',()=>{if(emergencyWater())refresh('Получена одна порция воды.')},panel,false,'shop-free');
+  add('h2','Постоянные улучшения',panel);
+  add('p','Больше зарядов в том же объёме чемодана. Улучшение покупается один раз.',panel,'shop-intro');
+  grid=add('div','',panel,'shop-grid');
+  for(const [id,u] of Object.entries(Balance.upgrades)){
+   const bought=!!profile.upgrades?.[id];
+   product(id,u.name,u.description,bought?null:u.price,bought||profile.coins<u.price,()=>{if(purchaseUpgrade(id))refresh(u.name+': улучшение куплено.')},bought?'Действует в каждой экспедиции':profile.coins<u.price?'Недостаточно монет':id==='torch'?'Новый запас при выходе':'Запас сразу пополнится',true);
+  }
+  return;
+ }
  const bar=add('div','',h,'home-section-header');button('← Дом',()=>{drawHome();h.scrollIntoView({block:'start'})},bar);
- const titles={shop:'Магазин расходников',journal:'Журнал поездок'};
+ const titles={journal:'Журнал поездок'};
  add('h1',titles[view],bar);stats(h);
  const panel=add('div','',h,'home-section-panel');
- if(view==='shop'){
-  for(const [id,cost] of Object.entries(costs)){
-   const max=C.get(id).charges,row=add('div','',panel,'home-data-row');
-   add('p',`${C.get(id).name}: ${profile.supplies[id]}/${max}`,row);
-   button('Пополнить за '+cost,()=>change(n=>{n.coins-=cost;n.supplies[id]=max}),row,profile.coins<cost||profile.supplies[id]>=max);
-  }
-  if(profile.coins<30&&profile.supplies.water===0)button('Бесплатный базовый запас воды',()=>change(n=>{n.supplies.water=1}),panel);
- }else if(view==='journal'){
+ if(view==='journal'){
   if(!profile.history.length)add('p','Здесь появятся записи после первой экспедиции.',panel);
   for(const t of profile.history){const d=add('details','',panel,'home-data-row');add('summary',t.ending+' · '+t.reward.coins+' монет',d);add('p',t.log.join(' → '),d)}
  }
