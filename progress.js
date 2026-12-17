@@ -67,6 +67,7 @@ function drawHome(view='hub'){
   const pic=add('picture','',hero,'home-scene');
   const source=add('source','',pic);source.media='(min-width: 651px)';source.srcset='assets/backgrounds/home_landscape.webp';
   const img=add('img','',pic);img.src='assets/backgrounds/home_portrait.webp';img.alt='Кабинет путешественника с картой и видом на тропический остров';img.fetchPriority='high';
+  if(typeof sceneAtmosphere==='function')sceneAtmosphere(hero,'dust');
   const head=add('div','',hero,'home-hero-head');add('h1','Дом путешественника',head);stats(head);
   const action=add('div','',hero,'home-action');
   const bagMeta=add('div','',action,'home-bag-meta');icon('bag',bagMeta);add('p',activeBag().name+' · '+activeBag().w*activeBag().h+' клеток',bagMeta,'bag-current');
@@ -141,6 +142,7 @@ function drawHome(view='hub'){
   const hero=add('div','',h,'museum-hero'),pic=add('picture','',hero,'museum-scene');
   const source=add('source','',pic);source.media='(min-width: 651px)';source.srcset='assets/backgrounds/museum_landscape.webp';
   const img=add('img','',pic);img.src='assets/backgrounds/museum_portrait.webp';img.alt='Золотой зал музея путешественника с витринами';img.fetchPriority='high';
+  if(typeof sceneAtmosphere==='function')sceneAtmosphere(hero,'dust');
   const head=add('div','',hero,'museum-hero-head');
   button('← Дом',()=>{drawHome();h.scrollIntoView({block:'start'})},head,false,'museum-back');
   add('h1','Музей путешественника',head);stats(head);
@@ -245,6 +247,7 @@ function drawHome(view='hub'){
   const hero=add('div','',h,'museum-hero shop-hero'),pic=add('picture','',hero,'museum-scene');
   const source=add('source','',pic);source.media='(min-width: 651px)';source.srcset='assets/backgrounds/shop_landscape.webp';
   const img=add('img','',pic);img.src='assets/backgrounds/shop_portrait.webp';img.alt='Лавка с походным снаряжением и глобусом';img.fetchPriority='high';
+  if(typeof sceneAtmosphere==='function')sceneAtmosphere(hero,'dust');
   const head=add('div','',hero,'museum-hero-head');
   button('← Дом',()=>{drawHome();h.scrollIntoView({block:'start'})},head,false,'museum-back');
   add('h1','Лавка путешественника',head);stats(head);

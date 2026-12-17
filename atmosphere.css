@@ -1,0 +1,19 @@
+/* Decorative atmosphere, independent of game state, hit testing and layout. */
+.scene-atmosphere{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.scene-atmosphere::before{content:"";position:absolute;inset:-10%;opacity:.35;background:radial-gradient(ellipse at 38% 12%,#ffe4a280,transparent 58%);animation:scene-breathe 9s ease-in-out infinite alternate}
+.scene-atmosphere>span{position:absolute;left:var(--x);top:var(--y);width:var(--size);height:var(--size);border-radius:50%;background:#ffdf91;box-shadow:0 0 6px 2px #ffc96777;opacity:0;animation:scene-drift var(--duration) var(--delay) ease-in-out infinite}
+.scene-atmosphere[data-kind="coast"]::before{inset:35% -30% -15% 0;background:repeating-linear-gradient(169deg,transparent 0 22px,#e7ffff14 25px,#e7ffff55 27px,transparent 32px 55px);animation:scene-water 9s ease-in-out infinite}
+.scene-atmosphere[data-kind="coast"]>span{background:#e8ffff;box-shadow:0 0 5px 2px #d4ffff70;animation-name:scene-twinkle}
+.scene-atmosphere[data-kind="jungle"]::before{background:linear-gradient(122deg,transparent 23%,#ffe4a52e 30%,transparent 42%,#c9ef9a25 49%,transparent 57%);animation:scene-breathe 11s ease-in-out infinite alternate}
+.scene-atmosphere[data-kind="jungle"]>span{background:#d7ff88;box-shadow:0 0 7px 2px #bde76b99}
+.scene-atmosphere[data-kind="crystal"]::before{background:radial-gradient(ellipse at 75% 55%,#a1faff38,transparent 55%),radial-gradient(ellipse at 20% 65%,#ad7dff55,transparent 60%);animation:scene-breathe 6s ease-in-out infinite alternate}
+.scene-atmosphere[data-kind="crystal"]>span{background:#a9fbff;box-shadow:0 0 8px 3px #77deff88;animation-name:scene-twinkle}
+.scene-atmosphere[data-kind="stars"]::before{background:radial-gradient(ellipse at 50% 15%,#d1dfff55,transparent 60%)}
+.scene-atmosphere[data-kind="stars"]>span{background:#fff;box-shadow:0 0 5px 2px #b9d1ff99;animation-name:scene-twinkle}
+.scene-atmosphere[data-kind="camp"]::before{background:radial-gradient(ellipse at 50% 94%,#ffa44c66,transparent 52%);animation:scene-breathe 3s ease-in-out infinite alternate}
+@keyframes scene-breathe{from{opacity:.15;transform:translateX(-1%)}to{opacity:.55;transform:translateX(1%)}}
+@keyframes scene-water{0%,100%{opacity:.15;transform:translateX(-2%)}50%{opacity:.5;transform:translateX(2%)}}
+@keyframes scene-drift{0%{opacity:0;transform:translate(0,12px)}30%{opacity:.65}75%{opacity:.45}100%{opacity:0;transform:translate(16px,-24px)}}
+@keyframes scene-twinkle{0%,100%{opacity:0;transform:scale(.6)}50%{opacity:.8;transform:scale(1.1)}}
+.reduce-game-motion .scene-atmosphere{display:none}
+@media(prefers-reduced-motion:reduce){.scene-atmosphere{display:none}}

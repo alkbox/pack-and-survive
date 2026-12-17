@@ -51,3 +51,16 @@ function packingThumb(parent,id,r){
  const wrap=document.createElement('span');wrap.className='packing-thumb-shape';wrap.style.aspectRatio=w+'/'+h;wrap.style.width=(w/Math.max(w,h)*80)+'%';wrap.style.height=(h/Math.max(w,h)*80)+'%';
  decoratePiece(wrap,{id,r},i,true);wrap.removeAttribute('aria-label');wrap.removeAttribute('title');parent.append(wrap);
 }
+
+// Decorative only: one light layer and a handful of particles, never a click target.
+function sceneAtmosphere(hero,kind){
+ if(!kind)return;
+ const layer=document.createElement('div');layer.className='scene-atmosphere';layer.dataset.kind=kind;layer.setAttribute('aria-hidden','true');
+ const points=[[16,32,3,8,-2],[34,63,2,11,-7],[48,24,3,9,-4],[65,48,2,12,-8],[82,31,3,7,-1],[88,70,2,10,-5]];
+ for(const [x,y,size,duration,delay] of points){
+  const speck=document.createElement('span');
+  for(const [k,v] of Object.entries({x:x+'%',y:y+'%',size:size+'px',duration:duration+'s',delay:delay+'s'}))speck.style.setProperty('--'+k,v);
+  layer.append(speck);
+ }
+ hero.append(layer);
+}

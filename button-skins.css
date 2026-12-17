@@ -1,0 +1,38 @@
+/* Alpha 29 — four illustrated action plates. 9-slice scaling keeps the brass rim intact. */
+main #depart:not(:disabled),
+main :is(button.home-start,.shop-free,.collection-claim,.daily-primary,.daily-entry-button,.guide-action,.exp-ended [data-guide="return"],.exp-find [data-guide="pack"]):not(:disabled),
+main #journey .puzzle-panel .puzzle-primary:not(:disabled),
+.game-modal #game-modal-accept:not(:disabled),
+.reward-dialog .reward-dialog-actions button:first-child:not(:disabled){
+ --action-art:url('assets/ui/buttons/green.webp');
+}
+main :is(.shop-buy,.museum-sell,.region-locked .home-start):not(:disabled),
+main #journey .puzzle-panel .puzzle-hint-button:not(:disabled){
+ --action-art:url('assets/ui/buttons/amber.webp');
+}
+main .reward-button:not(:disabled),main #journey .puzzle-panel .puzzle-ad-button:not(:disabled){
+ --action-art:url('assets/ui/buttons/teal.webp');
+}
+main #prep #reset:not(:disabled),
+main :is(.exp-retreat,.exp-discard):not(:disabled),
+main #journey .puzzle-panel .puzzle-controls .exp-discard:not(:disabled),
+.game-modal[data-tone="danger"] #game-modal-accept:not(:disabled){
+ --action-art:url('assets/ui/buttons/red.webp');
+}
+/* Deliberately excludes grid cells, routing cards, compact rotation controls and disabled actions. */
+main #depart:not(:disabled), main #prep #reset:not(:disabled),
+main :is(button.home-start,.shop-buy,.shop-free,.collection-claim,.daily-primary,.daily-entry-button,.guide-action,.exp-ended [data-guide="return"],.exp-find [data-guide="pack"],.museum-sell,.reward-button,.exp-retreat,.exp-discard):not(:disabled),
+main #journey .puzzle-panel :is(.puzzle-primary,.puzzle-hint-button,.puzzle-ad-button,.exp-discard):not(:disabled),
+.game-modal #game-modal-accept:not(:disabled),
+.reward-dialog .reward-dialog-actions button:first-child:not(:disabled){
+ background:linear-gradient(#72512e,#38251a)!important;
+ border-color:transparent!important;
+ border-image-source:var(--action-art);
+ border-image-slice:26% 10% fill;
+ border-image-width:12px 15px;
+ border-image-repeat:stretch;
+ border-radius:12px;
+ box-shadow:none!important;
+ color:#fff6e3;
+ text-shadow:0 1px 3px #000,0 1px 1px #000;
+}

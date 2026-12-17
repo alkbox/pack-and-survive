@@ -6,6 +6,7 @@ function picture(parent,src,alt,cls){const img=add('img','',parent);img.src=src;
 const situation=JourneyView.situation(s);
 const hero=add('header','',j);hero.className='exp-hero'+(situation?' exp-hero-situation':'');
 picture(hero,JourneyView.scene(s.node,s.region,s.ending)+'?v=020a27events','','exp-hero-art');
+if(!situation&&typeof sceneAtmosphere==='function')sceneAtmosphere(hero,JourneyView.atmosphere(s.node,s.region,s.ending));
 if(situation){const weather=add('div','',hero);weather.className='weather-layer weather-'+situation.effect;weather.setAttribute('aria-hidden','true');const key=(s.id||s.seed)+':situation:'+s.node;if(!presented.has(key)){presented.add(key);GameFeel.pulse(weather,'weather-enter');GameAudio.play('weather')}}
 const title=add('div','',hero);title.className='exp-title';add('small',region.name,title);add('h1',s.ending||(s.puzzle?'Древний тайник':situation?.title||Exp.nodes[s.node][0]),title);
 if(situation){const caption=add('p',situation.description,title);caption.className='exp-situation-caption'}
