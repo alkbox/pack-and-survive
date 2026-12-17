@@ -3,8 +3,44 @@
  const regionNames={city:'lost_city',caves:'crystal_caves',temple:'star_temple'};
  function scene(node,region,ending){
   if(ending)return 'assets/scenes/camp.webp';
+  if(node==='I03')return 'assets/events/rain.webp';
   if(regionNames[region])return 'assets/backgrounds/'+regionNames[region]+'.webp';
   return 'assets/scenes/'+(sceneNames[node]||'beach')+'.webp';
+ }
+ // The presentation catalog contains no balancing values; the effect is read from the actual saved transition.
+ const eventArt={
+  island_heat:['Палящий зной','Жаркий воздух и солнце отнимают силы.','heat','heat'],
+  heat:['Жара','Обжигающее солнце замедлило путь.','heat','heat'],
+  island_thorns:['Колючие заросли','Острые ветви задели тебя на тропе.','thorns','impact'],
+  scratch:['Колючие кусты','Ты задел острые колючки.','thorns','impact'],
+  island_stones:['Сыпучие камни','Камни осыпались под ногами.','rockfall','impact'],
+  rest:['Тенистая поляна','Удалось передохнуть в прохладной тени.','rest','glow'],
+  breeze:['Попутный ветер','Прохладный ветер помог продолжить путь.','breeze','glow'],
+  calm:['Спокойный переход','На этом участке ничего не помешало движению.','rest','none'],
+  cave_glow:['Сияние кристаллов','Свет кристаллов придал сил.','assets/backgrounds/crystal_caves.webp','glow'],
+  cave_dust:['Пыль в тоннеле','Густая пыль затруднила переход.','assets/scenes/cave.webp','dust'],
+  cave_water:['Прохладный источник','Удалось освежиться у подземного источника.','assets/backgrounds/crystal_caves.webp','glow'],
+  cave_slip:['Скользкие камни','На влажном камне ты поскользнулся.','assets/scenes/cave.webp','impact'],
+  cave_echo:['Эхо подземелья','Путь свободен.','assets/scenes/cave.webp','none'],
+  temple_lantern:['Тёплый свет ламп','Тёплый свет помог восстановить силы.','assets/scenes/shrine.webp','glow'],
+  temple_wind:['Холодный ветер','Холодный ветер пронизывает храм.','assets/backgrounds/star_temple.webp','wind'],
+  temple_rest:['Укрытие под колоннами','Удалось немного отдохнуть под колоннами.','assets/backgrounds/star_temple.webp','glow'],
+  temple_steps:['Осыпавшиеся ступени','Каменные ступени осыпались под ногами.','assets/backgrounds/star_temple.webp','impact'],
+  temple_stars:['Мерцание созвездий','Над храмом мерцают звёзды.','assets/backgrounds/star_temple.webp','none']
+ };
+ function situation(s){return !s.ending&&s.node==='I03'?{title:'Тропический ливень',description:'Начался сильный дождь. Выбери, как продолжить путь.',art:'assets/events/rain.webp',effect:'rain'}:null}
+ function eventCard(s,B){
+  if(s.ending)return null;
+  const list=[...B.events,...B.survival.events],lastId=s.events?.at(-1);
+  let record=s.lastEvent;
+  // Old saves had only an event ID and a log. Only show it if it is the latest recorded action; do not guess actual deltas.
+  if(record===undefined&&lastId){const old=list.find(e=>e.id===lastId);if(old&&s.log?.at(-1)===old.text)record={id:lastId,node:s.node,seq:s.events.length,legacy:true}}
+  if(!record||record.node!==s.node||record.id!==lastId)return null;
+  const definition=list.find(e=>e.id===record.id);if(!definition)return null;
+  const [title,description,art,effect]=eventArt[record.id]||[definition.text,'Последствия отражены в шкалах.',scene(s.node,s.region,false),'none'];
+  const deltas=record.legacy?[]:[['energy',record.energy],['hp',record.hp]].filter(([,n])=>Number.isFinite(n)&&n!==0);
+  const tone=deltas.some(([,n])=>n<0)?'danger':deltas.some(([,n])=>n>0)?'gain':'neutral';
+  return {key:(s.id||s.seed)+':'+record.seq+':'+record.id,title,description,art:art.startsWith('assets/')?art:'assets/events/'+art+'.webp',effect,deltas,tone,legacy:!!record.legacy};
  }
  function route(s,i,Exp){
   const [label,next,,,tool,loot]=Exp.nodes[s.node][2][i];
@@ -25,6 +61,6 @@
   ['thermos','+45 энергии',s.energy===100],['bandage','+20 здоровья',s.hp===100],
   ['battery','Зарядить фонарик',!s.bag.some(p=>p.id==='torch'&&p.charges<Exp.torchLimit(s))]
  ].filter(([id])=>Exp.has(s,id))}
- const JourneyView={scene,route,used,supplies};
+ const JourneyView={scene,route,used,supplies,situation,eventCard};
  if(typeof module==='object')module.exports={JourneyView};else root.JourneyView=JourneyView;
 })(typeof globalThis!=='undefined'?globalThis:this);

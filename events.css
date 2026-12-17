@@ -1,0 +1,60 @@
+/* Alpha 27: the story is visible before a route is chosen. Event images never obscure controls. */
+.exp-hero.exp-hero-situation{height:clamp(235px,36vw,360px);min-height:235px;isolation:isolate;border-color:#c5b28a}
+.exp-hero-situation::after{background:linear-gradient(0deg,#121a20f2 0%,#111b24a1 31%,#111b2400 72%)}
+.exp-hero-situation .exp-hero-art{object-position:center 55%}
+.exp-hero-situation .exp-title{position:relative;z-index:2;padding:20px}
+.exp-situation-caption{color:#f4e8d1;margin:7px 0 0;font:500 15px/1.4 system-ui;text-shadow:0 1px 5px #000b;max-width:60ch}
+.weather-layer{position:absolute;inset:0;pointer-events:none;z-index:0;opacity:.3}
+.weather-rain{background:repeating-linear-gradient(105deg,transparent 0 23px,#e6f4ff4d 24px,#e6f4ff00 26px,transparent 27px 48px);background-size:140px 150px;mask-image:linear-gradient(#000 0%,#0007 65%,transparent)}
+.weather-enter{animation:weather-rain 1.7s linear both}
+@keyframes weather-rain{0%{background-position:0 0;opacity:0}15%{opacity:.55}85%{opacity:.5}100%{background-position:-85px 450px;opacity:.3}}
+.exp-incident{background:linear-gradient(135deg,#59422c,#302115);border:1px solid #d5ab70;border-radius:14px;overflow:hidden;isolation:isolate;box-shadow:0 5px 13px #0005;min-width:0}
+.exp-incident.incident-danger{border-color:#d69576;background:linear-gradient(135deg,#603b2c,#38251d)}
+.exp-incident.incident-gain{border-color:#b4cf7c;background:linear-gradient(135deg,#495e32,#2c3925)}
+.incident-visual{position:relative;width:100%;height:clamp(180px,23vw,245px);overflow:hidden;background:#37281b}
+.incident-art{display:block;width:100%;height:100%;object-fit:cover;object-position:center 52%}
+.incident-visual::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#130d0680,transparent 50%);pointer-events:none}
+.incident-copy{padding:12px 14px 14px;display:grid;gap:7px}
+.exp-main .incident-copy h2{margin:0;color:#ffebc5;font:700 clamp(20px,3vw,26px)/1.15 Georgia,serif}
+.incident-copy p{margin:0;line-height:1.45;font-size:14px;color:#f5dec2}
+.incident-deltas{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.incident-chip{display:inline-flex;align-items:center;gap:5px;border:1px solid #d9a573;padding:5px 8px;min-height:34px;border-radius:8px;background:#523129;color:#ffe0cc;box-shadow:inset 0 1px 0 #fff2}
+.incident-chip.gain{background:#324825;border-color:#a1c16d;color:#e3ffc0}
+.incident-icon{width:24px;height:24px;object-fit:contain;filter:drop-shadow(0 1px 1px #0007)}
+.incident-chip strong{font:800 17px/1 system-ui;font-variant-numeric:tabular-nums}
+.incident-chip span{font-size:12px;line-height:1.2}
+.incident-neutral-note{font-size:12px;color:#f0d7b4}
+.incident-effect{position:absolute;inset:0;pointer-events:none;opacity:0}
+.incident-effect.effect-heat{background:radial-gradient(ellipse at 70% 0%,#fff5b4ac,transparent 70%)}
+.incident-effect.effect-glow{background:radial-gradient(ellipse at 50% 40%,#fff3b164,transparent 75%)}
+.incident-effect.effect-impact{background:linear-gradient(145deg,#c744292f,#ff824b60)}
+.incident-effect.effect-dust{background:radial-gradient(ellipse at 20% 60%,#e0c498a0,transparent 65%)}
+.incident-effect.effect-wind{background:repeating-linear-gradient(170deg,transparent 0 80px,#c7e1fb50 84px,transparent 90px 125px)}
+.incident-reveal{animation:incident-enter .45s cubic-bezier(.18,.75,.22,1) both}
+.incident-effect-live{animation:incident-flash .9s ease-out both}
+.incident-danger .effect-impact.incident-effect-live{animation:incident-flash .65s ease-out both}
+@keyframes incident-enter{from{opacity:.5;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@keyframes incident-flash{0%,100%{opacity:0}23%{opacity:.8}60%{opacity:.34}}
+/* Short successful placement feedback; transforms do not change cell geometry. */
+.piece-settle{animation:piece-land .26s cubic-bezier(.17,.8,.25,1) both;transform-origin:center}
+@keyframes piece-land{0%{transform:scale(.88);filter:brightness(1.22)}65%{transform:scale(1.035)}100%{transform:scale(1);filter:none}}
+.home-stat{position:relative}
+.coin-burst{position:absolute;pointer-events:none;inset:0;z-index:6;overflow:visible}
+.coin-burst img{position:absolute;width:22px;height:22px;object-fit:contain;left:45%;top:20%;opacity:0;animation:coin-fly .56s var(--coin-delay,0ms) cubic-bezier(.2,.8,.45,1) both}
+@keyframes coin-fly{0%{transform:translate(var(--coin-x),26px) scale(.5);opacity:0}20%{opacity:1}55%{transform:translate(var(--coin-x),-20px) scale(1.1);opacity:1}100%{transform:translate(-18px,0) scale(.45);opacity:0}}
+.reward-reveal .exp-reward-icon{animation:reward-icon-pop .46s .08s cubic-bezier(.2,.8,.3,1) both}
+@keyframes reward-icon-pop{0%{transform:scale(.65);opacity:.5}65%{transform:scale(1.13);filter:brightness(1.3)}100%{transform:scale(1);opacity:1}}
+@media(max-width:700px){.exp-hero.exp-hero-situation{height:clamp(210px,63vw,280px);min-height:210px}.exp-hero-situation .exp-title{padding:14px}.exp-situation-caption{font-size:14px}.incident-visual{height:clamp(165px,53vw,235px)}.incident-copy{padding:10px 12px 12px}.incident-copy p{font-size:13px}.incident-chip{min-height:32px;padding:4px 7px}}
+.reduce-game-motion .incident-reveal,.reduce-game-motion .incident-effect-live,.reduce-game-motion .weather-enter,.reduce-game-motion .piece-settle,.reduce-game-motion .coin-burst img,.reduce-game-motion .reward-reveal .exp-reward-icon{animation:none}
+@media(prefers-reduced-motion:reduce){.incident-reveal,.incident-effect-live,.weather-enter,.piece-settle,.coin-burst img,.reward-reveal .exp-reward-icon{animation:none}}
+/* On desktop the large rain scene occupies the right side, keeping the text and original art sharp. */
+@media(min-width:701px){
+ .exp-hero-situation .exp-hero-art{left:auto;width:63%;object-position:center 46%}
+ .exp-hero-situation{background:#18252d}
+ .exp-hero-situation::after{background:linear-gradient(90deg,#18252d 0%,#18252d 29%,#18252dd9 39%,#18252d00 66%),linear-gradient(0deg,#121a20bb 0%,transparent 63%)}
+ .exp-hero-situation .exp-title{max-width:48%;align-self:center;padding:24px}
+ .exp-hero-situation .weather-layer{left:37%}
+}
+
+.incident-visual.art-heat .incident-art{object-position:center 25%}
+.incident-visual.art-wind .incident-art{object-position:center 35%}
