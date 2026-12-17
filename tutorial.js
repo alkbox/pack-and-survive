@@ -18,7 +18,7 @@ function step(s,c){
   const items=c.placed||[],selected=c.selected,packed=items.some(p=>p.id===selected);
   if(!items.length&&!selected)return make(2,'Выбери инструмент','Нажми на лопату на складе. Она поможет откопать сокровище у корабля.','stock:shovel');
   if(!items.length&&selected&&!s.rotated)return make(2,'Попробуй поворот','Поверни выбранный предмет на 90°. Его форма изменится, как в настоящем чемодане.','rotate');
-  if(selected&&!packed)return make(2,'Уложи предмет','Нажми на свободную клетку или перетащи вещь. Предмет должен полностью поместиться.','cell');
+  if(selected&&!packed)return make(2,'Уложи предмет','Нажми любую подсвеченную клетку или перетащи вещь. Предмет сам займёт подходящее положение.','cell');
   if(items.length<2)return make(2,'Возьми ещё одну вещь','Вода восстанавливает энергию, а фонарик открывает тёмные проходы. Возьми одну из них, оставив место для находок.',items.some(p=>p.id==='water')||!c.available?.includes('water')?'stock:torch':'stock:water');
   return make(3,'Оставь место для находок','Не заполняй чемодан до краёв: артефакты занимают клетки. Когда готов — отправляйся на остров.','depart');
  }
