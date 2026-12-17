@@ -1,5 +1,5 @@
-const pk='alkor.pack.home.v1';const prices=Balance.prices;const costs=Balance.costs;let preparing=false,plannedRegion='island',museumRegion='all',museumRarity='all';
-function fresh(){return {coins:0,xp:0,owned:{},seen:{},history:[],paid:{},supplies:{water:2,med:2,battery:1,provisions:0},upgrades:{},gear:{},bags:[0],activeBag:0,puzzleHints:{},daily:{count:0,lastDay:null,last:null,reserve:{}},adClaims:{tripCoins:{},shopDays:{}}}}
+const pk='alkor.pack.home.v1';const prices=Balance.prices;const costs=Balance.costs;let preparing=false,plannedRegion='island',museumRegion='all',museumRarity='all',museumTab='exhibits';
+function fresh(){return {coins:0,xp:0,owned:{},seen:{},collections:{},history:[],paid:{},supplies:{water:2,med:2,battery:1,provisions:0},upgrades:{},gear:{},bags:[0],activeBag:0,puzzleHints:{},daily:{count:0,lastDay:null,last:null,reserve:{}},adClaims:{tripCoins:{},shopDays:{}}}}
 let profile=fresh();try{const raw=localStorage.getItem(pk);if(raw){const old=JSON.parse(raw);profile={...fresh(),...old,supplies:{...fresh().supplies,...old.supplies},upgrades:{...old.upgrades}}}}catch(e){}
 function store(next){try{localStorage.setItem(pk,JSON.stringify(next));profile=next;return true}catch(e){alert('Не удалось сохранить прогресс.');return false}}
 // Upgrades are stored separately so existing profiles and expeditions remain compatible.
@@ -36,6 +36,14 @@ function tripKey(s){return s.id||'legacy-'+JSON.stringify(s.log)}
 function settle(s){const id=tripKey(s);if(profile.paid[id])return profile.paid[id];const n=JSON.parse(JSON.stringify(profile));const early=s.ending==='Досрочное возвращение';const region=Balance.story.regions[s.region]?s.region:'island';const reward=Exp.reward(s);const wasOpen=Exp.canTravel('city',Exp.storyKnown(profile));n.coins+=reward.coins;n.xp+=reward.xp;const loot=s.bag.filter(p=>C.get(p.id).loot);for(const id of s.discovered||[])if(C.get(id)?.loot)n.seen[id]=true;for(const p of loot){n.owned[p.id]=Balance.story.shards.includes(p.id)?1:(n.owned[p.id]||0)+1;n.seen[p.id]=true}for(const id of Object.keys(costs)){if(placed.some(p=>p.id===id))n.supplies[id]=s.bag.find(p=>p.id===id)?.charges||0}if(!wasOpen&&Exp.canTravel('city',Exp.storyKnown(n)))reward.unlocked='city';n.history.unshift({tripId:id,region,ending:s.ending,loot:loot.map(p=>p.id),log:s.log.slice(),reward});n.paid[id]=reward;return store(n)?reward:null}
 function beginPrep(region){if(!Exp.canTravel(region,Exp.storyKnown(profile)))return false;plannedRegion=region;preparing=true;placed=placed.filter(p=>profile.supplies[p.id]!==0);save();render();drawTrip();return true}
 function currentDailyProfile(){try{const raw=localStorage.getItem(pk);if(raw){const old=JSON.parse(raw);return {...fresh(),...old,supplies:{...fresh().supplies,...old.supplies},upgrades:{...old.upgrades}}}}catch(e){}return profile}
+function claimCollection(id){
+ const current=currentDailyProfile();profile=current;const next=Collections.claim(current,id);
+ return !!next&&store(next);
+}
+function sellExhibit(id,allowLast=false){
+ const current=currentDailyProfile();profile=current;const next=Collections.sell(current,id,prices,allowLast);
+ return !!next&&store(next);
+}
 function dailyRates(p){return Object.fromEntries(Daily.supplies.map(id=>[id,gearCapacity(p,id)]))}
 function claimDaily(day,video=false){
  const current=currentDailyProfile();profile=current;const next=video?Daily.double(current,day,dailyRates(current)):Daily.claim(current,day,false,dailyRates(current));
@@ -65,7 +73,8 @@ function drawHome(view='hub'){
   start.title='Подготовиться к экспедиции';
   const nav=add('nav','',h,'home-nav');nav.setAttribute('aria-label','Разделы дома');
   for(const [id,label] of [['museum','Музей'],['shop','Магазин'],['journal','Журнал']]){
-   const b=button('',()=>{drawHome(id);h.scrollIntoView({block:'start'})},nav,false,'home-nav-button');icon(id,b);add('span',label,b);
+   const b=button('',()=>{if(id==='museum'&&Collections.summary(profile).ready)museumTab='collections';drawHome(id);h.scrollIntoView({block:'start'})},nav,false,'home-nav-button');icon(id,b);add('span',label,b);
+   if(id==='museum'){const count=Collections.summary(profile).ready;if(count)add('small','Наград: '+count,b,'museum-nav-ready')}
   }
   const daily=Daily.status(profile,RewardAds.dayKey());
   const entry=add('section','',h,'daily-entry');
@@ -137,6 +146,36 @@ function drawHome(view='hub'){
   add('span',`Открыто ${discovered}/${C.loot.length}`,progress);
   add('span',`В витрине ${collected}/${C.loot.length}`,progress);
   const meter=add('progress','',info,'museum-meter');meter.max=C.loot.length;meter.value=discovered;meter.setAttribute('aria-label','Открытые экспонаты');
+  const summary=Collections.summary(profile),tabs=add('nav','',gallery,'museum-tabs');tabs.setAttribute('aria-label','Разделы музея');
+  for(const [id,title] of [['exhibits','Экспонаты'],['collections','Коллекции · '+summary.claimed+'/'+summary.total+(summary.ready?' · '+summary.ready+' нагр.':'')]]){
+   const b=button(title,()=>{museumTab=id;drawHome('museum')},tabs,false,'museum-tab'+(museumTab===id?' active':''));b.setAttribute('aria-pressed',String(museumTab===id));
+  }
+  if(museumTab==='collections'){
+   add('p','Привези все предметы из набора и получи награду. После получения один экземпляр каждого предмета закрепляется в музее; лишние можно продавать.',gallery,'collection-intro');
+   const feedback=add('p','',gallery,'collection-feedback');feedback.setAttribute('role','status');
+   const sets=add('div','',gallery,'collection-grid');
+   for(const d of Collections.definitions){
+    const st=Collections.status(profile,d.id),card=add('article','',sets,'collection-card'+(st.claimed?' claimed':st.ready?' ready':''));
+    const top=add('div','',card,'collection-card-head');const title=add('div','',top);
+    add('h3',d.name,title);add('small',d.region+' · '+d.hint,title);
+    add('strong',st.owned.length+'/'+st.total,top,'collection-progress');
+    const bar=add('progress','',card,'museum-meter');bar.max=st.total;bar.value=st.owned.length;bar.setAttribute('aria-label',d.name+' — собранные предметы');
+    const items=add('div','',card,'collection-items');items.style.setProperty('--count',String(st.total));
+    for(const id of d.items){
+     const have=st.owned.includes(id),slot=add('div','',items,'collection-slot'+(have?' has-item':' missing-item'));
+     const art=add('img','',slot);art.src=itemSrc(id);art.alt='';art.draggable=false;
+     add('span',C.get(id).name,slot);
+     add('small',have?'✓ В музее':profile.seen[id]?'Найди снова':'Не найден',slot,'collection-slot-state');
+    }
+    const footer=add('div','',card,'collection-footer'),reward=add('div','',footer,'collection-reward');
+    icon('coins',reward);add('strong',String(d.coins),reward);add('small','+'+d.xp+' опыта',reward);
+    const b=button(st.claimed?'✓ Награда получена':st.ready?'Забрать награду':'Собери весь набор',()=>{
+     const success=claimCollection(d.id);drawHome('museum');const target=$('home').querySelector('.collection-feedback');if(target)target.textContent=success?'Награда получена: +'+d.coins+' монет и '+d.xp+' опыта.':'Награда уже получена или набор неполный.';
+    },footer,!st.ready,'collection-claim');
+    if(st.claimed)add('p','Экспонаты закреплены. Дубликаты можно продать.',card,'collection-locked-note');
+   }
+   return;
+  }
   const story=add('section','',gallery,'story-panel');const known=Exp.storyKnown(profile),open=Exp.canTravel('city',known);
   add('h2','Древняя печать',story);add('p',open?'Печать восстановлена! Открыт Затерянный город.':'Привези домой три разных осколка, чтобы открыть Затерянный город.',story);
   const track=add('progress','',story,'museum-meter');track.max=3;track.value=known.length;track.setAttribute('aria-label','Осколки печати');add('p',known.length+'/3 осколка',story);
@@ -171,10 +210,15 @@ function drawHome(view='hub'){
    add('p',!known?'Не обнаружено':count?frameInfo[1]:'Обнаружено · не в витрине',card,'museum-state');
    if(known&&Balance.lootInfo[i.id])add('p',Balance.lootInfo[i.id][2],card,'museum-note');
    if(known&&count&&prices[i.id]){
-    const price=prices[i.id];
-    const sell=button('Продать за '+price,()=>{if((profile.owned[i.id]||0)>0)change(n=>{n.owned[i.id]--;n.seen[i.id]=true;n.coins+=price})},card,false,'museum-sell');
-    sell.title='Продать один экземпляр';
-   }else if(known&&count)add('p','Не продаётся',card,'museum-note');
+    const sale=Collections.saleInfo(profile,i.id,prices),set=Collections.byId[sale.setId];
+    if(set)add('p',sale.reserved?'Закреплён в коллекции «'+set.name+'»':'Коллекция: '+set.name,card,'museum-note');
+    const sell=button(sale.allowed?'Продать за '+sale.amount:'В коллекции',()=>{
+     const last=Collections.saleInfo(currentDailyProfile(),i.id,prices).last;
+     if(last&&!confirm('Это последний экземпляр. Продажа отдалит завершение коллекции. Продать?'))return;
+     if(sellExhibit(i.id,last))drawHome('museum');
+    },card,!sale.allowed,'museum-sell');
+    sell.title=sale.allowed?'Продать один экземпляр':'Один экземпляр закреплён в музее';
+   }else if(known&&count){add('p','Не продаётся',card,'museum-note');const set=Collections.byId[Collections.byItem[i.id]];if(set)add('p','Коллекция: '+set.name,card,'museum-note')}
   }
   return;
  }
