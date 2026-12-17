@@ -95,15 +95,15 @@ function drawHome(view='hub'){
   const panel=add('section','',h,'story-panel');
   const known=Exp.storyKnown(profile),open=Exp.canTravel('city',known);
   add('h2','Экспедиции',panel);
-  const city=add('article','',panel,'region-card'+(open?'':' region-locked'));const image=add('img','',city);image.src='assets/backgrounds/lost_city.webp?v=020a24ux';image.alt='Руины Затерянного города';
+  const city=add('article','',panel,'region-card'+(open?'':' region-locked'));const image=add('img','',city);image.loading='lazy';image.decoding='async';image.src='assets/backgrounds/lost_city.webp?v=020a24ux';image.alt='Руины Затерянного города';
   const copy=add('div','',city,'region-copy');add('h3','Глава II · Затерянный город',copy);add('p',open?'Путь открыт · сложнее маршрут, ценнее награда':'Собери древнюю печать: '+Balance.story.shards.filter(id=>known.includes(id)).length+'/3',copy);
   button(open?'Собрать чемодан →':'Посмотреть осколки',()=>{if(open)beginPrep('city');else{museumTab='exhibits';drawHome('museum')}},copy,false,'home-start');
   const caveOpen=Exp.canTravel('caves',known),mapCount=Balance.story.mapFragments.filter(id=>known.includes(id)).length;
-  const cave=add('article','',panel,'region-card'+(caveOpen?'':' region-locked'));const caveArt=add('img','',cave);caveArt.src='assets/backgrounds/crystal_caves.webp';caveArt.alt='Кристальные пещеры';
+  const cave=add('article','',panel,'region-card'+(caveOpen?'':' region-locked'));const caveArt=add('img','',cave);caveArt.loading='lazy';caveArt.decoding='async';caveArt.src='assets/backgrounds/crystal_caves.webp';caveArt.alt='Кристальные пещеры';
   const caveCopy=add('div','',cave,'region-copy');add('h3','Глава III · Кристальные пещеры',caveCopy);
   add('p',caveOpen?'Путь открыт · переходы на 35% дороже по энергии':open?'Собери карту города: '+mapCount+'/4':'Сначала открой Затерянный город',caveCopy);
   button(caveOpen?'Собрать чемодан →':'Посмотреть карту',()=>{if(caveOpen)beginPrep('caves');else{museumTab='exhibits';drawHome('museum')}},caveCopy,false,'home-start');
-  const templeOpen=Exp.canTravel('temple',known),temple=add('article','',panel,'region-card'+(templeOpen?'':' region-locked')),templeArt=add('img','',temple);templeArt.src='assets/backgrounds/star_temple.webp';templeArt.alt='Храм звёзд под ночным небом';const templeCopy=add('div','',temple,'region-copy');add('h3','Глава IV · Храм звёзд',templeCopy);add('p',templeOpen?'Путь открыт · переходы на 50% дороже по энергии':'Привези Астральное ядро из Кристальных пещер',templeCopy);button(templeOpen?'Собрать чемодан →':'Посмотреть артефакт',()=>{if(templeOpen)beginPrep('temple');else{museumTab='exhibits';drawHome('museum')}},templeCopy,false,'home-start');
+  const templeOpen=Exp.canTravel('temple',known),temple=add('article','',panel,'region-card'+(templeOpen?'':' region-locked')),templeArt=add('img','',temple);templeArt.loading='lazy';templeArt.decoding='async';templeArt.src='assets/backgrounds/star_temple.webp';templeArt.alt='Храм звёзд под ночным небом';const templeCopy=add('div','',temple,'region-copy');add('h3','Глава IV · Храм звёзд',templeCopy);add('p',templeOpen?'Путь открыт · переходы на 50% дороже по энергии':'Привези Астральное ядро из Кристальных пещер',templeCopy);button(templeOpen?'Собрать чемодан →':'Посмотреть артефакт',()=>{if(templeOpen)beginPrep('temple');else{museumTab='exhibits';drawHome('museum')}},templeCopy,false,'home-start');
   return;
  }
  if(view==='daily'){
@@ -179,7 +179,7 @@ function drawHome(view='hub'){
     const items=add('div','',card,'collection-items');items.style.setProperty('--count',String(st.total));
     for(const id of d.items){
      const have=st.owned.includes(id),slot=add('div','',items,'collection-slot'+(have?' has-item':' missing-item'));
-     const art=add('img','',slot);art.src=itemSrc(id);art.alt='';art.draggable=false;
+     const art=add('img','',slot);art.loading='lazy';art.decoding='async';art.src=itemSrc(id);art.alt='';art.draggable=false;
      add('span',C.get(id).name,slot);
      add('small',have?'✓ В музее':profile.seen[id]?'Найди снова':'Не найден',slot,'collection-slot-state');
     }
@@ -198,22 +198,22 @@ function drawHome(view='hub'){
   const slots=add('div','',story,'story-shards');
   for(const [index,id] of Balance.story.shards.entries()){
    const got=known.includes(id),slot=add('div','',slots,'story-shard'+(got?' has-shard':''));
-   const art=add('img','',slot);art.src=got?itemSrc(id):'assets/ui/hud/lock.webp';art.alt='';
+   const art=add('img','',slot);art.loading='lazy';art.decoding='async';art.src=got?itemSrc(id):'assets/ui/hud/lock.webp';art.alt='';
    add('strong',C.get(id).name.split(': ')[1],slot);add('small',got?'Привезён':Balance.story.clues[index],slot);
   }
-  if(open){const art=add('img','',story,'story-seal');art.src=itemSrc('seal_complete');art.alt='Восстановленная печать';button('В Затерянный город →',()=>beginPrep('city'),story,false,'home-start')}
+  if(open){const art=add('img','',story,'story-seal');art.loading='lazy';art.decoding='async';art.src=itemSrc('seal_complete');art.alt='Восстановленная печать';button('В Затерянный город →',()=>beginPrep('city'),story,false,'home-start')}
   const mapPanel=add('section','',gallery,'story-panel'),mapOpen=Exp.canTravel('caves',known),mapCount=Balance.story.mapFragments.filter(id=>known.includes(id)).length;
   add('h2','Древняя карта подземелий',mapPanel);
   add('p',mapOpen?'Карта восстановлена! Открыты Кристальные пещеры.':open?'Найди четыре части карты в городе и привези их домой.':'Открой Затерянный город, чтобы начать поиски карты.',mapPanel);
   const mapMeter=add('progress','',mapPanel,'museum-meter');mapMeter.max=4;mapMeter.value=mapCount;mapMeter.setAttribute('aria-label','Части карты');
   add('p',mapCount+'/4 части карты',mapPanel);const fragments=add('div','',mapPanel,'story-shards map-fragments');
   for(const [index,id] of Balance.story.mapFragments.entries()){
-   const got=known.includes(id),slot=add('div','',fragments,'story-shard'+(got?' has-shard':''));const art=add('img','',slot);art.src=got?itemSrc(id):'assets/ui/hud/lock.webp';art.alt='';
+   const got=known.includes(id),slot=add('div','',fragments,'story-shard'+(got?' has-shard':''));const art=add('img','',slot);art.loading='lazy';art.decoding='async';art.src=got?itemSrc(id):'assets/ui/hud/lock.webp';art.alt='';
    add('strong',C.get(id).name.split(': ')[1],slot);add('small',got?'Привезён':Balance.story.mapClues[index],slot);
   }
-  if(mapOpen){const art=add('img','',mapPanel,'story-seal');art.src=itemSrc('map_complete');art.alt='Собранная карта';button('В Кристальные пещеры →',()=>beginPrep('caves'),mapPanel,false,'home-start')}
+  if(mapOpen){const art=add('img','',mapPanel,'story-seal');art.loading='lazy';art.decoding='async';art.src=itemSrc('map_complete');art.alt='Собранная карта';button('В Кристальные пещеры →',()=>beginPrep('caves'),mapPanel,false,'home-start')}
   if(mapOpen){const core=add('section','',gallery,'story-panel');add('h2','Астральный механизм',core);const got=known.includes('astral_core');add('p',got?'Астральное ядро найдено. Странный компас указал путь к Храму звёзд.':'Найди зал механизма в пещерах. Зажги девять кристаллов и привези ядро домой.',core);if(got){const img=add('img','',core,'story-seal');img.src=itemSrc('astral_core');img.alt='Астральное ядро';if(Exp.canTravel('temple',known))button('В Храм звёзд →',()=>beginPrep('temple'),core,false,'home-start')}}
-  if(Exp.canTravel('temple',known)){const temple=add('section','',gallery,'story-panel');add('h2','Небесный навигатор',temple);const got=known.includes('star_navigator');add('p',got?'Навигатор показал неизвестное созвездие. Компас ожил. История продолжится.':'Восстанови порядок созвездий в центральном святилище и привези навигатор домой.',temple);if(got){const art=add('img','',temple,'story-seal');art.src=itemSrc('star_navigator');art.alt='Звёздный навигатор'}}
+  if(Exp.canTravel('temple',known)){const temple=add('section','',gallery,'story-panel');add('h2','Небесный навигатор',temple);const got=known.includes('star_navigator');add('p',got?'Навигатор показал неизвестное созвездие. Компас ожил. История продолжится.':'Восстанови порядок созвездий в центральном святилище и привези навигатор домой.',temple);if(got){const art=add('img','',temple,'story-seal');art.loading='lazy';art.decoding='async';art.src=itemSrc('star_navigator');art.alt='Звёздный навигатор'}}
   const filters=add('div','',gallery,'museum-filters');
   function filterRow(label,values,current,set){
    const row=add('div','',filters,'museum-filter-row');add('span',label,row);
@@ -232,7 +232,7 @@ function drawHome(view='hub'){
    const frame=add('div','',card,'museum-case');
    frame.dataset.frame=known?frameInfo[0]:'common';
    const specimen=add('img','',frame,'museum-specimen');
-   specimen.src=known?itemSrc(i.id):'assets/ui/hud/lock.webp';specimen.alt='';specimen.draggable=false;
+   specimen.loading='lazy';specimen.decoding='async';specimen.src=known?itemSrc(i.id):'assets/ui/hud/lock.webp';specimen.alt='';specimen.draggable=false;
    if(known&&count)add('span','×'+count,frame,'museum-count');
    add('h3',known?i.name:'Неизвестная находка',card);
    add('p',!known?'Не обнаружено':count?frameInfo[1]:'Обнаружено · не в витрине',card,'museum-state');
@@ -270,7 +270,7 @@ function drawHome(view='hub'){
   function product(id,title,info,price,disabled,fn,notice,upgrade=false){
    const card=add('article','',grid,'shop-card'+(upgrade?' shop-upgrade':''));
    const frame=add('div','',card,'shop-product-art');
-   const art=add('img','',frame);art.src=id==='bag'?'assets/ui/bag.png':itemSrc(id);art.alt='';art.draggable=false;
+   const art=add('img','',frame);art.loading='lazy';art.decoding='async';art.src=id==='bag'?'assets/ui/bag.png':itemSrc(id);art.alt='';art.draggable=false;
    const body=add('div','',card,'shop-product-copy');add('h3',title,body);add('p',info,body,'shop-product-info');
    if(notice)add('p',notice,body,'shop-product-notice');
    const action=button('',fn,card,disabled,'shop-buy');

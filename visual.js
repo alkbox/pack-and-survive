@@ -9,7 +9,7 @@ function decoratePiece(e,p,i,preview=false){
  if(!preview&&p.charges!=null){const badge=document.createElement('span');badge.className='item-charge';badge.textContent=p.charges;e.append(badge)}
  const name=i.name+(p.charges!=null?' · '+p.charges+' зарядов':'');e.setAttribute('aria-label',name);e.title=name;
 }
-function decorateStock(e,i){const img=document.createElement('img');img.src=itemSrc(i.id);img.alt='';img.draggable=false;e.prepend(img)}
+function decorateStock(e,i){const img=document.createElement('img');img.loading='lazy';img.decoding='async';img.src=itemSrc(i.id);img.alt='';img.draggable=false;e.prepend(img)}
 function frameBoard(board,size={w:4,h:5}){
  let frame=board.parentElement;
  if(!frame?.classList.contains('suitcase-frame')){
@@ -23,8 +23,11 @@ function frameBoard(board,size={w:4,h:5}){
 // Shared placement UI, used for both preparation and expedition. No inventory mutations here.
 function clearPackingPreview(board){board.querySelector('.smart-placement-preview')?.remove()}
 function paintPackingPreview(board,p,size,bad=false){
- clearPackingPreview(board);if(!p)return;
- const e=document.createElement('div');e.className='preview smart-placement-preview'+(bad?' bad':'');e.setAttribute('aria-hidden','true');
+ if(!p){clearPackingPreview(board);return;}
+ const key=[p.id,p.x,p.y,p.r,size.w,size.h,bad].join(':');
+ if(board.querySelector('.smart-placement-preview')?.dataset.previewKey===key)return;
+ clearPackingPreview(board);
+ const e=document.createElement('div');e.className='preview smart-placement-preview'+(bad?' bad':'');e.setAttribute('aria-hidden','true');e.dataset.previewKey=key;
  decoratePiece(e,p,Core.get(p.id),true);e.removeAttribute('aria-label');e.removeAttribute('title');
  position(e,p.x,p.y,...Core.dims(p.id,p.r),size);board.append(e);
 }
@@ -35,12 +38,13 @@ function packingCell(board,cell,list,id,r,x,y,size){
  if(p){
   cell.setAttribute('aria-label','Разместить '+Core.get(id).name+' · клетка '+(x+1)+', '+(y+1));
   const preview=()=>paintPackingPreview(board,p,size);
-  cell.onpointerenter=preview;cell.onfocus=preview;cell.onpointerleave=()=>clearPackingPreview(board);cell.onblur=()=>clearPackingPreview(board);
+  cell.onpointerenter=ev=>{if(!MobileUI.isTouch(ev.pointerType))preview()};cell.onfocus=preview;cell.onpointerleave=()=>clearPackingPreview(board);cell.onblur=()=>clearPackingPreview(board);
  }
  return p;
 }
 function packingPointer(board,event,size){
  const rect=board.getBoundingClientRect();
+ if(!board.clientWidth||!board.clientHeight)return {x:-1,y:-1,inside:false};
  const x=Math.floor((event.clientX-rect.left-board.clientLeft)/(board.clientWidth/size.w));
  const y=Math.floor((event.clientY-rect.top-board.clientTop)/(board.clientHeight/size.h));
  return {x,y,inside:x>=0&&y>=0&&x<size.w&&y<size.h};

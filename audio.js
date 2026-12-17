@@ -59,12 +59,17 @@ function createEngine(env){
   reward:[[523,.17,.13,'triangle',0],[659,.2,.11,'sine',.11],[784,.24,.13,'sine',.21],[1047,.4,.10,'triangle',.32]],
   purchase:[[900,.07,.12,'sine',0],[1200,.12,.08,'sine',.07]],
   heal:[[330,.17,.10,'sine',0],[494,.22,.11,'sine',.08]],
+  drink:[[280,.08,.065,'sine',0],[390,.10,.08,'sine',.075],[470,.13,.06,'triangle',.13]],
+  eat:[[190,.075,.09,'triangle',0],[240,.075,.075,'triangle',.09],[330,.11,.07,'sine',.17]],
+  repair:[[260,.07,.07,'triangle',0],[640,.06,.10,'triangle',.08],[780,.11,.085,'sine',.16]],
+  packed:[[190,.075,.16,'triangle',0],[523,.15,.10,'sine',.06],[659,.19,.09,'triangle',.15]],
+  discard:[[250,.10,.08,'triangle',0],[135,.13,.07,'sine',.065]],
   travel:[[196,.13,.06,'triangle',0],[294,.19,.08,'sine',.08]],
   puzzle:[[480,.08,.08,'triangle',0]],
   hazard:[[140,.16,.12,'triangle',0],[90,.25,.075,'sine',.04]],
   weather:[[190,.24,.055,'sine',0],[128,.35,.04,'triangle',.10]],
  };
- const textures={click:[.035,1700,.10],select:[.045,850,.09],place:[.105,520,.19],rotate:[.09,1150,.14],open:[.19,580,.17],purchase:[.12,3500,.08],travel:[.18,600,.08],error:[.10,350,.05],weather:[.28,720,.06],hazard:[.24,240,.12]};
+ const textures={drink:[.16,950,.08],eat:[.16,420,.13],repair:[.13,2200,.09],packed:[.11,650,.16],discard:[.12,450,.10],click:[.035,1700,.10],select:[.045,850,.09],place:[.105,520,.19],rotate:[.09,1150,.14],open:[.19,580,.17],purchase:[.12,3500,.08],travel:[.18,600,.08],error:[.10,350,.05],weather:[.28,720,.06],hazard:[.24,240,.12]};
  function texture(name){
   const cfg=textures[name];if(!cfg||!ctx.createBuffer||!ctx.createBiquadFilter)return;
   if(!noiseBuffer){noiseBuffer=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*.32),ctx.sampleRate);const data=noiseBuffer.getChannelData(0);let seed=918273;for(let i=0;i<data.length;i++){seed=(Math.imul(seed,1664525)+1013904223)|0;data[i]=(seed>>>0)/2147483648-1}}
