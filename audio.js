@@ -78,6 +78,7 @@ if(dialog&&open){open.onclick=()=>{paint();dialog.showModal()};document.getEleme
  for(const id of ['music','sound','motion'])document.getElementById('setting-'+id).onchange=e=>{audio.set({[id]:e.target.checked});paint()};
  for(const id of ['musicVolume','soundVolume'])document.getElementById('setting-'+id).oninput=e=>{audio.set({[id]:Number(e.target.value)});document.getElementById('value-'+id).textContent=e.target.value+'%'};
  document.getElementById('settings-reset').onclick=()=>{audio.set(defaults);paint()};
+ document.getElementById('settings-guide').onclick=()=>{dialog.close();GuideUI.restart()};
  document.getElementById('settings-preview').onclick=()=>{void audio.unlock().then(()=>audio.play('reward'))};paint()
 }
 })(typeof module==='object'?module.exports:window);

@@ -189,3 +189,11 @@ html,body{max-width:100%;overflow-x:hidden}body{background:#211b16;color:#f5e8d1
 @keyframes alkor-reward{0%{opacity:.5;transform:scale(.97);box-shadow:0 0 0 #e7c77b00}55%{opacity:1;transform:scale(1.015);box-shadow:0 0 24px #e7c77b66}100%{transform:scale(1);box-shadow:0 0 0 #e7c77b00}}
 button:not(:disabled){transition:filter .14s,box-shadow .14s}button:not(:disabled):active{filter:brightness(.86)}.reduce-game-motion *, .reduce-game-motion *::before,.reduce-game-motion *::after{animation-duration:0s!important;transition-duration:0s!important;scroll-behavior:auto!important}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0s!important;transition-duration:0s!important;scroll-behavior:auto!important}}
 @media(max-width:480px){.game-topbar small{font-size:10px;letter-spacing:0}.game-topbar button{font-size:12px;padding:7px 10px}.game-settings{padding:16px}}
+
+/* Contextual, optional tutorial: never covers the board or blocks route choices. */
+.guide-panel{position:relative;margin:0 0 16px;padding:14px 16px 15px;border:1px solid #c09a5a;border-left:4px solid #e4ba70;border-radius:12px;background:linear-gradient(125deg,#4a361e,#2c2218);box-shadow:0 5px 17px #0005;color:#f9e3b9;text-align:left}
+.guide-top{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#dfbd82;font-size:12px;font-weight:600;letter-spacing:.04em}
+.guide-panel h2{margin:5px 0 6px;font:700 22px Georgia,serif;color:#fbe2aa}.guide-panel p{margin:0 0 8px;line-height:1.45;color:#ead5b1;font-size:14px}
+.guide-panel button{min-height:44px;font-size:13px;border-radius:8px;cursor:pointer}.guide-skip{border:0;background:transparent;color:#d5c09c;padding:4px 8px}.guide-action{background:#a87938;color:#fff4d8;border:1px solid #d5ab64;padding:9px 18px;font-weight:700}
+.guide-target{outline:3px solid #f4cd76!important;outline-offset:2px!important;box-shadow:0 0 0 3px #20160a,0 0 14px #f6c66277!important;scroll-margin:20px}.cell.guide-target{outline-offset:-3px!important;box-shadow:inset 0 0 14px #edc46b50!important}.settings-actions #settings-guide{grid-column:1/-1}
+@media(max-width:480px){.guide-panel{padding:10px 12px}.guide-panel h2{font-size:19px}.guide-panel p{font-size:13px}.guide-top{font-size:11px}}

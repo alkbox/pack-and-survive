@@ -52,9 +52,9 @@ function claimDaily(day,video=false){
 }
 function redeemDaily(id){const current=currentDailyProfile();profile=current;const next=Daily.redeem(current,id,gearCapacity(current,id));return !!next&&store(next)}
 function drawHome(view='hub'){
- const h=$('home');h.replaceChildren();h.dataset.view=view;if(typeof GameAudio!=='undefined'){GameAudio.scene('home');GameFeel.screen(h,'home:'+view)}
+ const h=$('home');h.replaceChildren();h.dataset.view=view;if(typeof GuideUI!=='undefined')GuideUI.home(h,view);if(typeof GameAudio!=='undefined'){GameAudio.scene('home');GameFeel.screen(h,'home:'+view)}
  function add(tag,t='',parent=h,cls=''){const e=document.createElement(tag);e.textContent=t;if(cls)e.className=cls;parent.append(e);return e}
- function button(t,fn,parent=h,disabled=false,cls=''){const b=add('button',t,parent,cls);b.type='button';b.onclick=fn;b.disabled=disabled;return b}
+ function button(t,fn,parent=h,disabled=false,cls=''){const b=add('button',t,parent,cls);b.type='button';b.onclick=fn;b.disabled=disabled;if(t==='← Дом')b.dataset.guide='back';return b}
  function icon(id,parent){const img=add('img','',parent,'home-icon');img.src='assets/ui/'+id+'.png';img.alt='';img.draggable=false;return img}
  function change(fn){const n=JSON.parse(JSON.stringify(profile));fn(n);if(store(n))drawHome(view)}
  function stats(parent){const bar=add('div','',parent,'home-stats');
@@ -71,10 +71,10 @@ function drawHome(view='hub'){
   const action=add('div','',hero,'home-action');
   add('p',activeBag().name+' · '+activeBag().w*activeBag().h+' клеток',action,'bag-current');
   const start=button('Собрать чемодан →',()=>beginPrep('island'),action,false,'home-start');
-  start.title='Подготовиться к экспедиции';
+  start.title='Подготовиться к экспедиции';start.dataset.guide='start';
   const nav=add('nav','',h,'home-nav');nav.setAttribute('aria-label','Разделы дома');
   for(const [id,label] of [['museum','Музей'],['shop','Магазин'],['journal','Журнал']]){
-   const b=button('',()=>{if(id==='museum'&&Collections.summary(profile).ready)museumTab='collections';drawHome(id);h.scrollIntoView({block:'start'})},nav,false,'home-nav-button');icon(id,b);add('span',label,b);
+   const b=button('',()=>{if(id==='museum'&&Collections.summary(profile).ready)museumTab='collections';drawHome(id);h.scrollIntoView({block:'start'})},nav,false,'home-nav-button');icon(id,b);add('span',label,b);b.dataset.guide=id;
    if(id==='museum'){const count=Collections.summary(profile).ready;if(count)add('small','Наград: '+count,b,'museum-nav-ready')}
   }
   const daily=Daily.status(profile,RewardAds.dayKey());
