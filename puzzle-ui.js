@@ -68,5 +68,6 @@ function drawPuzzle(s,parent,update){
  }else add('small','Видео пока недоступно. Загадку можно решить самостоятельно.',help);
  const controls=add('div','',panel,'puzzle-controls');
  button('Сначала',()=>move('reset'),controls);
- button('Оставить загадку',()=>{if(confirm('Оставить загадку? Находка останется здесь, но её можно будет найти в следующей экспедиции.')){Exp.abandonPuzzle(s);update()}},controls);
+ button('Оставить загадку',()=>{const leave=()=>{if(s.ending||s.puzzle!==p)return;Exp.abandonPuzzle(s);update()};const message='Находка останется здесь. Её можно будет найти в следующей экспедиции.';if(typeof GameUI!=='undefined')GameUI.ask(message,leave,{title:'Оставить загадку?',accept:'Оставить',danger:true});else if(confirm(message))leave()},controls,'exp-discard');
 }
+

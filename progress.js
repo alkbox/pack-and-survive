@@ -1,7 +1,7 @@
 const pk='alkor.pack.home.v1';const prices=Balance.prices;const costs=Balance.costs;let preparing=false,plannedRegion='island',museumRegion='all',museumRarity='all',museumTab='exhibits',shopTab='all';
 function fresh(){return {coins:0,xp:0,owned:{},seen:{},collections:{},history:[],paid:{},supplies:{water:2,med:2,battery:1,provisions:0,thermos:0,bandage:0,repair_kit:0},upgrades:{},gear:{},bags:[0],activeBag:0,puzzleHints:{},daily:{count:0,lastDay:null,last:null,reserve:{}},adClaims:{tripCoins:{},shopDays:{}}}}
 let profile=fresh();try{const raw=localStorage.getItem(pk);if(raw){const old=JSON.parse(raw);profile={...fresh(),...old,supplies:{...fresh().supplies,...old.supplies},upgrades:{...old.upgrades}}}}catch(e){}
-function store(next){try{localStorage.setItem(pk,JSON.stringify(next));const delta=next.coins-profile.coins;profile=next;if(typeof GameAudio!=='undefined'&&delta)GameFeel.money(delta);return true}catch(e){alert('Не удалось сохранить прогресс.');return false}}
+function store(next){try{localStorage.setItem(pk,JSON.stringify(next));const delta=next.coins-profile.coins;profile=next;if(typeof GameAudio!=='undefined'&&delta)GameFeel.money(delta);return true}catch(e){if(typeof GameUI!=='undefined')GameUI.notice('Не удалось сохранить прогресс. Проверь доступ к хранилищу браузера.',{title:'Ошибка сохранения',danger:true});else alert('Не удалось сохранить прогресс.');return false}}
 // Upgrades are stored separately so existing profiles and expeditions remain compatible.
 function upgradeLevel(data,id){return Number(data.upgrades?.[id]||0)}
 function nextUpgrade(data,id){const first=Balance.upgrades[id];if(!first)return null;return [first,...Balance.levels[id]][upgradeLevel(data,id)]||null}
@@ -233,8 +233,8 @@ function drawHome(view='hub'){
     if(set)add('p',sale.reserved?'Закреплён в коллекции «'+set.name+'»':'Коллекция: '+set.name,card,'museum-note');
     const sell=button(sale.allowed?'Продать за '+sale.amount:'В коллекции',()=>{
      const last=Collections.saleInfo(currentDailyProfile(),i.id,prices).last;
-     if(last&&!confirm('Это последний экземпляр. Продажа отдалит завершение коллекции. Продать?'))return;
-     if(sellExhibit(i.id,last))drawHome('museum');
+     const sellNow=()=>{if(sellExhibit(i.id,last))drawHome('museum')};
+     if(last){const message='Это последний экземпляр. Продажа отдалит завершение коллекции.';if(typeof GameUI!=='undefined')GameUI.ask(message,sellNow,{title:'Продать экспонат?',accept:'Продать',danger:true});else if(confirm(message+' Продать?'))sellNow()}else sellNow();
     },card,!sale.allowed,'museum-sell');
     sell.title=sale.allowed?'Продать один экземпляр':'Один экземпляр закреплён в музее';
    }else if(known&&count){add('p','Не продаётся',card,'museum-note');const set=Collections.byId[Collections.byItem[i.id]];if(set)add('p','Коллекция: '+set.name,card,'museum-note')}
