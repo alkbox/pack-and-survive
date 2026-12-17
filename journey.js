@@ -55,7 +55,32 @@ if(event){
  if(!event.deltas.length)add('span',event.legacy?'Последствия уже учтены':'Без изменения ресурсов',deltas).className='incident-neutral-note';
  if(!presented.has(event.key)){presented.add(event.key);GameFeel.pulse(card,'incident-reveal');GameFeel.pulse(effect,'incident-effect-live');if(event.tone!=='neutral')GameAudio.play(event.tone==='danger'?'hazard':'heal')}
 }
-const choices=add('div','',main);choices.className='choices exp-choices';if(!s.ending){if(s.puzzle){choices.dataset.guide='puzzle';drawPuzzle(s,choices,update)}else if(s.pending){const item=C.loot.find(i=>i.name===s.pending);choices.classList.add('exp-find','rarity-'+LootCatalog.tier(item.id));add('h2',item.name,choices);const reveal=add('div','',choices);reveal.className='celebration-find-stage';const found=add('img','',reveal);found.src=itemSrc(item.id);found.alt=item.name;found.className='found-art';const findKey=(s.id||s.seed)+':find:'+s.pending+':'+s.log.length,tier=LootCatalog.tier(item.id);if(!presented.has(findKey)){GameAudio.play(['legendary','story'].includes(tier)?'unlock':['rare','epic'].includes(tier)?'rare':'find');if(typeof GameCelebration!=='undefined')GameCelebration.find(reveal,findKey,tier,presented);else presented.add(findKey)}const rarity=add('p',LootCatalog.info(item.id)[1]+' · '+(Balance.prices[item.id]?'Цена продажи: '+Balance.prices[item.id]+' монет':'Не продаётся'),choices);rarity.className='loot-rarity rarity-'+LootCatalog.tier(item.id);add('p',`${item.w}×${item.h} клетки. Освободи место или оставь находку.`,choices);btn('Упаковать находку',()=>{select(item.id);if(matchMedia('(max-width: 700px)').matches)document.querySelector('.exp-side')?.scrollIntoView({block:'start'})},choices).dataset.guide='pack';btn('Оставить находку',()=>{const name=s.pending,leave=()=>{if(trip!==s||s.pending!==name||s.ending)return;s.log.push('Оставлено: '+name);s.pending=null;pick=null;update()};GameUI.ask('«'+name+'» останется здесь и не попадёт в музей.',leave,{title:'Оставить находку?',accept:'Оставить',danger:true})},choices).classList.add('exp-discard') }else {
+const opportunity=EncounterCore.current(s);
+if(opportunity&&s.encounter.status!=='skipped'&&(s.encounter.status==='resolved'||(!s.pending&&!s.puzzle))){
+ const record=s.encounter,card=add('section','',main);card.className='exp-opportunity '+(record.status==='resolved'?'opportunity-resolved':'');
+ const visual=add('div','',card);visual.className='opportunity-art';picture(visual,opportunity.art,'','opportunity-picture');
+ const copy=add('div','',card);copy.className='opportunity-copy';
+ add('small',record.status==='resolved'?'Решение принято':'Необязательное событие',copy).className='opportunity-kicker';
+ add('h2',opportunity.title,copy);
+ add('p',record.status==='resolved'?record.label:opportunity.description,copy);
+ function chips(parent,o){
+  const line=add('span','',parent);line.className='opportunity-chips';
+  for(const [type,value] of [['energy',o.energy],['hp',o.hp]])if(value){const chip=add('span','',line);chip.className='incident-chip '+(value>0?'gain':'loss');picture(chip,'assets/ui/hud/'+(type==='hp'?'heart':'energy')+'.webp','','incident-icon');add('strong',(value>0?'+':'−')+Math.abs(value),chip);add('span',type==='hp'?'здоровья':'энергии',chip)}
+  if(o.tool){const chip=add('span','',line);chip.className='opportunity-tool';picture(chip,itemSrc(o.tool),'','opportunity-icon');add('span',C.get(o.tool).name+((o.consumes||o.consumed)?' · −1 заряд':''),chip)}
+  if(o.loot){const chip=add('span','',line);chip.className='opportunity-loot';picture(chip,itemSrc(o.loot),'','opportunity-icon');add('span',C.get(o.loot).name,chip)}
+ }
+ if(record.status==='resolved')chips(copy,record);
+ else{
+  const actions=add('div','',copy);actions.className='opportunity-actions';
+  const resolve=index=>{if(Exp.resolveEncounter(s,index)){if(index!==-1&&!s.encounter.loot)GameAudio.play('heal');pick=null;update()}};
+  for(const opt of Exp.encounterOptions(s)){
+   const button=btn('',()=>resolve(opt.index),actions,!!opt.reason);button.className='opportunity-choice';
+   add('strong',opt.label,button);chips(button,opt);if(opt.reason)add('small',opt.reason,button).className='opportunity-reason';
+  }
+  btn('Пройти мимо',()=>resolve(-1),actions).className='opportunity-skip';
+ }
+}
+const choices=add('div','',main);choices.className='choices exp-choices';if(!s.ending){if(s.puzzle){choices.dataset.guide='puzzle';drawPuzzle(s,choices,update)}else if(s.pending){const item=C.loot.find(i=>i.name===s.pending);choices.classList.add('exp-find','rarity-'+LootCatalog.tier(item.id));add('h2',item.name,choices);const reveal=add('div','',choices);reveal.className='celebration-find-stage';const found=add('img','',reveal);found.src=itemSrc(item.id);found.alt=item.name;found.className='found-art';const findKey=(s.id||s.seed)+':find:'+s.pending+':'+s.log.length,tier=LootCatalog.tier(item.id);if(!presented.has(findKey)){GameAudio.play(['legendary','story'].includes(tier)?'unlock':['rare','epic'].includes(tier)?'rare':'find');if(typeof GameCelebration!=='undefined')GameCelebration.find(reveal,findKey,tier,presented);else presented.add(findKey)}const rarity=add('p',LootCatalog.info(item.id)[1]+' · '+(Balance.prices[item.id]?'Цена продажи: '+Balance.prices[item.id]+' монет':'Не продаётся'),choices);rarity.className='loot-rarity rarity-'+LootCatalog.tier(item.id);const bonus=discoveryPreview(s,item.id);if(bonus)add('p','Первый экземпляр · +'+bonus+' монет за успешную доставку',choices).className='discovery-preview';add('p',`${item.w}×${item.h} клетки. Освободи место или оставь находку.`,choices);btn('Упаковать находку',()=>{select(item.id);if(matchMedia('(max-width: 700px)').matches)document.querySelector('.exp-side')?.scrollIntoView({block:'start'})},choices).dataset.guide='pack';btn('Оставить находку',()=>{const name=s.pending,leave=()=>{if(trip!==s||s.pending!==name||s.ending)return;s.log.push('Оставлено: '+name);s.pending=null;pick=null;update()};GameUI.ask('«'+name+'» останется здесь и не попадёт в музей.',leave,{title:'Оставить находку?',accept:'Оставить',danger:true})},choices).classList.add('exp-discard') }else {
  const routes=Exp.nodes[s.node][2].map((_,i)=>JourneyView.route(s,i,Exp));
  choices.classList.add('exp-route-picker');
  const ready=routes.filter(r=>!r.reason),locked=routes.filter(r=>r.reason);
@@ -71,16 +96,16 @@ const choices=add('div','',main);choices.className='choices exp-choices';if(!s.e
   const list=add('div','',group);list.className='exp-locked-list';
   for(const route of locked)drawRoute(route,list);
  }
- function drawRoute({index:i,label,tool:id,energy:e,damage:h,reason,art,position,returning},parent){
+ function drawRoute({index:i,label,tool:id,energy:e,damage:h,reason,art,position,returning,secret},parent){
   const button=btn('',()=>{if(Exp.choose(s,i)){GameAudio.play('travel');pick=null;update();if(matchMedia('(max-width: 700px)').matches)j.scrollIntoView({block:'start'})}},parent,!!reason);
-  button.className='exp-choice '+(reason?'exp-route-locked':'exp-route-card');button.dataset.guide='choice:'+i;
+  button.className='exp-choice '+(reason?'exp-route-locked':'exp-route-card')+(secret?' exp-route-secret':'');button.dataset.guide='choice:'+i;
   if(!reason){
    const media=add('span','',button);media.className='exp-route-media';
    const image=picture(media,art+'?v=020a24ux','','exp-route-art');image.style.objectPosition=position;image.draggable=false;
    if(id){const token=add('span','',media);token.className='exp-route-token';picture(token,itemSrc(id),'','exp-route-tool-art')}
    const arrow=add('span',returning?'↩':'→',media);arrow.className='exp-route-arrow';arrow.setAttribute('aria-hidden','true');
   }else picture(button,id?itemSrc(id):'assets/ui/hud/lock.webp','','exp-locked-art');
-  const copy=add('span','',button);copy.className='exp-choice-copy';add('strong',label,copy);
+  const copy=add('span','',button);copy.className='exp-choice-copy';if(secret)add('small','Секретный путь',copy).className='secret-route-label';add('strong',label,copy);
   if(id||reason){const req=add('small',[id?C.get(id).name:'',reason].filter(Boolean).join(' · '),copy);req.className='exp-route-requirement'}
   const costs=add('span','',button);costs.className='exp-costs';
   const ec=add('span','',costs);ec.className='exp-energy-cost';ec.title='Энергия';picture(ec,'assets/ui/hud/energy.webp','','hud-cost-icon');ec.append(document.createTextNode(e?'−'+e:'0'));
@@ -151,7 +176,7 @@ if(artifacts.length){const slots=add('div','',gallery);slots.className='exp-arti
 const journal=add('details','',j);journal.className='exp-journal';add('summary','Журнал решений · '+s.log.length,journal);for(const l of s.log)add('p',l,journal);
 if(s.ending){const firstSettlement=!profile.paid[tripKey(s)];const reward=settle(s);const receipt=add('section','',main);receipt.className='exp-receipt';main.prepend(receipt);const rewardLine=add('div','',receipt);if(reward){for(const [value,label,icon] of [[reward.coins,'Монеты','coins'],[reward.xp,'Опыт','trophy']]){const stat=add('div','',rewardLine);picture(stat,'assets/ui/hud/'+icon+'.webp','', 'exp-reward-icon');add('strong','+'+value,stat);add('small',label,stat)}}else add('p','Не удалось сохранить награду.',rewardLine);if(reward){rewardLine.className='trip-reward-line';if(typeof GameCelebration!=='undefined')GameCelebration.receipt(receipt,rewardLine,reward,{fresh:firstSettlement,itemSrc,nameOf:id=>C.get(id)?.name||id})}
  if(s.ending==='Экспедиция провалена'){add('h2','Спасательная эвакуация',receipt);add('p','Награда за маршрут не начисляется. Постоянное снаряжение и сюжетные находки сохранены.',receipt);if(s.lostLoot?.length)add('p','Потеряно: '+s.lostLoot.map(id=>C.get(id).name).join(', '),receipt)}
- if(reward?.base!==undefined){add('p',reward.qualified?'Результативная поездка · засчитана для улучшения чемодана':s.ending==='Досрочное возвращение'||s.ending==='Эвакуация'?'Монеты за маршрут не начислены, упакованные находки сохранены.':s.ending==='Экспедиция провалена'?'Поездка не засчитана для улучшения чемодана.':'Короткий маршрут · не засчитан для улучшения чемодана.',receipt);if(reward.coins)add('p','Маршрут '+reward.base+' · Исследование +'+reward.exploration+' · Находки +'+reward.finds,receipt);}
+ if(reward?.base!==undefined){add('p',reward.qualified?'Результативная поездка · засчитана для улучшения чемодана':s.ending==='Досрочное возвращение'||s.ending==='Эвакуация'?'Монеты за маршрут не начислены, упакованные находки сохранены.':s.ending==='Экспедиция провалена'?'Поездка не засчитана для улучшения чемодана.':'Короткий маршрут · не засчитан для улучшения чемодана.',receipt);if(reward.coins)add('p','Маршрут '+reward.base+' · Исследование +'+reward.exploration+' · Находки +'+reward.finds+(reward.discovery?' · Новые экспонаты +'+reward.discovery:''),receipt);}
  if(Collections.summary(profile).ready)add('p','В музее доступно наград за коллекции: '+Collections.summary(profile).ready+'.',receipt);
  if(reward?.unlocked==='caves'&&!reward.storyProgress?.some(x=>x.id==='caves'))add('h2','Древняя карта восстановлена! Открыты Кристальные пещеры.',receipt);
  if(reward?.astralCore&&!reward.storyProgress?.some(x=>x.id==='temple'))add('h2','Астральное ядро привезено! Открыт Храм звёзд.',receipt);
@@ -175,4 +200,4 @@ if(s.ending){const firstSettlement=!profile.paid[tripKey(s)];const reward=settle
  }
  if(!amount&&reward?.qualified!==false&&RewardAds.available()&&RewardAds.tripBonusCount(profile)>=RewardAds.dailyTripLimit&&reward?.coins>0)add('p','Сегодня использованы все три удвоения награды за экспедицию.',main);
  btn('Вернуться домой',()=>{if(!settle(s))return;GuideUI.mark('returned');trip=null;lastHud=null;presented.clear();placedPulse=null;pick=null;preparing=false;persistTrip();drawTrip()},main).dataset.guide='return'};GuideUI.trip(j,s,pick,C,Exp)}
-$('depart').onclick=()=>{GuideUI.mark('departed');trip=Exp.start(placed,C,undefined,Object.fromEntries(Object.keys(Balance.upgrades).map(id=>[id,gearCapacity(profile,id)])),activeBag(),plannedRegion,Exp.storyKnown(profile));trip.id=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);trip.bag=trip.bag.map(p=>({...p,charges:gearCharge(profile,p.id)})).filter(p=>p.charges!==0);pick=null;persistTrip();drawTrip()};window.addEventListener('keydown',e=>{if(!trip||trip.ending||e.repeat||e.target?.closest?.('input,textarea,select,dialog')||document.querySelector('dialog[open]'))return;if(e.key.toLowerCase()==='r'||e.key.toLowerCase()==='к'){const button=document.querySelector('[data-trip-rotate]');if(button&&!button.disabled){e.preventDefault();button.click()}}});GuideUI.init(profile,trip);drawTrip();
+$('depart').onclick=()=>{GuideUI.mark('departed');trip=Exp.start(placed,C,undefined,Object.fromEntries(Object.keys(Balance.upgrades).map(id=>[id,gearCapacity(profile,id)])),activeBag(),plannedRegion,Exp.storyKnown(profile));if(GuideUI.get?.()?.status==='active')trip.encounterVersion=0;trip.id=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);trip.bag=trip.bag.map(p=>({...p,charges:gearCharge(profile,p.id)})).filter(p=>p.charges!==0);pick=null;persistTrip();drawTrip()};window.addEventListener('keydown',e=>{if(!trip||trip.ending||e.repeat||e.target?.closest?.('input,textarea,select,dialog')||document.querySelector('dialog[open]'))return;if(e.key.toLowerCase()==='r'||e.key.toLowerCase()==='к'){const button=document.querySelector('[data-trip-rotate]');if(button&&!button.disabled){e.preventDefault();button.click()}}});GuideUI.init(profile,trip);drawTrip();

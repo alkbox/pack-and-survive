@@ -1,9 +1,11 @@
 (function(root){
  const sceneNames={I01:'beach',I02:'jungle',I03:'jungle',I04:'ruins',I05:'shrine',I06:'shore',I07:'market',I08:'cave',I09:'camp',I10:'camp',I11:'jungle',I12:'shrine',I13:'cave',I14:'ruins'};
  const regionNames={city:'lost_city',caves:'crystal_caves',temple:'star_temple'};
+ const secretScenes={I15:'assets/scenes/shore.webp',I16:'assets/scenes/ruins.webp',C07:'assets/scenes/market.webp',C08:'assets/scenes/shrine.webp',V08:'assets/backgrounds/crystal_caves.webp',V09:'assets/scenes/cave.webp',T08:'assets/scenes/shrine.webp',T09:'assets/backgrounds/star_temple.webp'};
  function scene(node,region,ending){
   if(ending)return 'assets/scenes/camp.webp';
   if(node==='I03')return 'assets/events/rain.webp';
+  if(secretScenes[node])return secretScenes[node];
   if(regionNames[region])return 'assets/backgrounds/'+regionNames[region]+'.webp';
   return 'assets/scenes/'+(sceneNames[node]||'beach')+'.webp';
  }
@@ -13,7 +15,7 @@
   if(region==='city')return 'dust';
   if(region==='caves')return 'crystal';
   if(region==='temple')return 'stars';
-  if(['I01','I06'].includes(node))return 'coast';
+  if(['I01','I06','I15'].includes(node))return 'coast';
   if(['I02','I11'].includes(node))return 'jungle';
   if(['I08','I13'].includes(node))return 'crystal';
   if(['I09','I10'].includes(node))return 'camp';
@@ -25,7 +27,7 @@
   if(region==='city')return 'ruins';
   if(region==='caves')return 'cave';
   if(region==='temple')return 'temple';
-  if(['I01','I06'].includes(node))return 'coast';
+  if(['I01','I06','I15'].includes(node))return 'coast';
   if(['I02','I11'].includes(node))return 'jungle';
   if(['I08','I13'].includes(node))return 'cave';
   if(['I09','I10'].includes(node))return 'camp';
@@ -67,16 +69,16 @@
   return {key:(s.id||s.seed)+':'+record.seq+':'+record.id,title,description,art:art.startsWith('assets/')?art:'assets/events/'+art+'.webp',effect,deltas,tone,legacy:!!record.legacy};
  }
  function route(s,i,Exp){
-  const [label,next,,,tool,loot]=Exp.nodes[s.node][2][i];
+  const [label,next,,,tool,loot,kind]=Exp.nodes[s.node][2][i];
   const energy=Exp.choiceCost(s,i),damage=Exp.choiceDamage(s,i);
   const reason=Exp.choiceBlocked(s,i)?'Уже собрано':tool&&!Exp.has(s,tool)?'Нет предмета':Exp.exhausted(s)?'Энергия исчерпана':s.energy<energy?'Недостаточно энергии':'';
   const returning=next==='I10'||['I09','C06','V07','T07'].includes(next)&&!loot&&!tool;
   // A local action is illustrated by its current scene, not by the reward or a future discovery.
   const island=!s.region||s.region==='island';
-  const location=returning?'I09':s.node==='I01'?next:island&&(tool||loot)?s.node:next;
+  const location=returning?'I09':kind==='secret'?next:s.node==='I01'?next:island&&(tool||loot)?s.node:next;
   const art=returning?'assets/scenes/camp.webp':scene(location,s.region,false);
   const position=['50% 50%','76% 48%','24% 54%','62% 72%','38% 30%','90% 50%'][i%6];
-  return {index:i,label,tool,energy,damage,reason,art,position,returning};
+  return {index:i,label,tool,energy,damage,reason,art,position,returning,secret:kind==='secret'};
  }
  function used(s,C){return s.bag.reduce((n,p)=>{const [w,h]=C.dims(p.id,p.r);return n+w*h},0)}
  function supplies(s,Exp){return [

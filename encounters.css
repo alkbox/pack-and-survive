@@ -1,0 +1,23 @@
+/* Optional encounters, with costs and rewards visible before commitment. */
+.exp-opportunity{margin:12px 0;border:1px solid #d5b274;border-radius:14px;overflow:hidden;background:radial-gradient(ellipse at 70% 0%,#665138,#31251b 75%);box-shadow:0 4px 12px #160e0950}
+.opportunity-art{position:relative;height:clamp(115px,30vw,175px);overflow:hidden;background:#342c22}
+.opportunity-picture{width:100%;height:100%;object-fit:cover;display:block}
+.opportunity-copy{padding:12px;display:grid;gap:8px;min-width:0}
+.opportunity-kicker{color:#efcc88;font-size:12px;font-weight:700}
+.opportunity-copy h2{margin:0;color:#ffe1a5;font:700 clamp(20px,4.6vw,27px)/1.2 Georgia,serif}
+.opportunity-copy p{margin:0;color:#ead7b7;line-height:1.4;font-size:14px}
+.opportunity-actions{display:grid;gap:8px}
+main #journey button.opportunity-choice{display:grid;gap:6px;min-height:60px;padding:10px;text-align:left;background:linear-gradient(140deg,#5b5334,#393521);border-color:#b9a875;border-radius:10px;color:#fff4d8;box-shadow:inset 0 1px 0 #fef3bb30,0 3px 6px #0005}
+main #journey button.opportunity-choice:not(:disabled):hover{background:linear-gradient(140deg,#716341,#47452b)}
+main #journey button.opportunity-choice:disabled{background:#40392f;border-color:#85765f;opacity:.72}
+.opportunity-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.opportunity-chips:empty{display:none}
+.opportunity-tool,.opportunity-loot{display:inline-flex;align-items:center;gap:5px;border:1px solid #ab9466;border-radius:8px;padding:4px 7px;background:#30261c;color:#f5e2be;font-size:12px;line-height:1.25}
+.opportunity-loot{border-color:#caa35a;color:#ffdfa0}
+.opportunity-icon{width:25px;height:25px;object-fit:contain;flex:none}
+.opportunity-reason{font-size:12px;color:#d4be9e}
+main #journey button.opportunity-skip{min-height:44px;background:transparent;box-shadow:none;border:1px solid #98794d;color:#e5cda9;text-align:center}
+.opportunity-resolved{border-color:#a6bc75;background:linear-gradient(140deg,#40482d,#2e2f20)}
+.opportunity-resolved .opportunity-kicker{color:#cae2a1}
+.opportunity-resolved .opportunity-art{height:83px}
+@media(min-width:850px){.exp-opportunity:not(.opportunity-resolved){display:grid;grid-template-columns:minmax(105px,30%) minmax(0,1fr)}.exp-opportunity:not(.opportunity-resolved) .opportunity-art{height:100%;min-height:180px}}

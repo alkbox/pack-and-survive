@@ -46,3 +46,8 @@ button.exp-route-locked:disabled{display:flex;gap:8px;padding:8px;min-height:48p
 .exp-route-locked .exp-costs{gap:3px}
 @media(max-width:700px){.exp-route-media{height:clamp(82px,24vw,133px)}.exp-route-card .exp-choice-copy{padding:8px 8px 5px}.exp-route-card .exp-costs{padding:0 8px 8px}.exp-route-card .exp-choice-copy strong{font-size:13px}.exp-route-token{width:42px;height:42px}}
 @media(max-width:350px){.exp-route-grid{grid-template-columns:minmax(0,1fr)}.exp-route-media{height:92px}}
+
+/* Secret branches are visible as tool-gated optional exploration, distinct from main routes. */
+button.exp-route-secret.exp-route-card{border-color:#e4c371;background:linear-gradient(145deg,#665333,#34291d)}
+.secret-route-label{font-size:11px;font-weight:700;color:#eac67b;line-height:1.2}
+button.exp-route-secret.exp-route-locked{border-color:#9c845b}

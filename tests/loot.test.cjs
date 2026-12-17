@@ -1,9 +1,9 @@
 const assert=require('node:assert/strict'),fs=require('fs'),vm=require('vm');
 const LC=require('../loot-catalog.js').LootCatalog,C=require('../inventory.js').Core,Balance=require('../balance.js').Balance,Exp=require('../expedition.js').Exp;
-assert.equal(C.loot.length,53);assert.equal(new Set(C.loot.map(x=>x.id)).size,53);
-assert.equal(LC.entries.length,34);
+assert.equal(C.loot.length,61);assert.equal(new Set(C.loot.map(x=>x.id)).size,61);
+assert.equal(LC.entries.length,42);
 for(const [pool,items] of Object.entries(LC.pools)){
- assert.equal(items.length,["cavern","temple"].includes(pool)?5:4);let start=0,total=items.reduce((s,e)=>s+e.weight,0);
+ assert.equal(items.length,pool.endsWith("_secret")?2:["cavern","temple"].includes(pool)?5:4);let start=0,total=items.reduce((s,e)=>s+e.weight,0);
  for(const e of items){
   assert.equal(LC.draw(pool,(start+e.weight/2)/total).id,e.id);start+=e.weight;
   assert.equal(C.get(e.id).w,e.w);assert.equal(C.get(e.id).h,e.h);
@@ -36,4 +36,4 @@ let saved=JSON.stringify({coins:0,owned:{},seen:{},paid:{},history:[]});const ct
 vm.runInContext(fs.readFileSync(require.resolve('../progress.js'),'utf8'),ctx);const run=s=>vm.runInContext(s,ctx);
 const item=sample.bag.find(p=>LC.byId[p.id]);assert(item);sample.id='loot-test';run('settle(s)');assert.equal(JSON.parse(saved).owned[item.id],1);assert(JSON.parse(saved).seen[item.id]);run('settle(s)');assert.equal(JSON.parse(saved).owned[item.id],1);
 const abandoned=Exp.start(gear,C,123,{},C.defaultSize,'island',[]);assert(Exp.choose(abandoned,1));assert(Exp.choose(abandoned,5));const seen=abandoned.discovered[0];assert(seen);abandoned.pending=null;Exp.finish(abandoned,true);abandoned.id='leave-test';ctx.s=abandoned;run('settle(s)');assert(JSON.parse(saved).seen[seen]);assert.equal(JSON.parse(saved).owned[seen]||0,0);
-console.log('PASS: 53 unique items, 34 regular asset files, dimensions, rarity/price, six actual seeded caches (7200 runs), all obtainable, reload, packing, archive vs ownership, no duplicate settlement');
+console.log('PASS: 61 unique items, 42 regular asset files, dimensions, rarity/price, six actual seeded caches (7200 runs), all obtainable, reload, packing, archive vs ownership, no duplicate settlement');

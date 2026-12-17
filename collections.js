@@ -12,7 +12,11 @@ const definitions=[
  {id:'archive',name:'Хранители звёзд',region:'Город',hint:'Запечатанный подземный архив · фонарик',items:pool('archive'),coins:1550,xp:350},
  {id:'palace',name:'Царская сокровищница',region:'Город',hint:'Дворец · верёвка',items:pool('palace'),coins:1750,xp:400},
  {id:'cavern',name:'Свет подземелий',region:'Пещеры',hint:'Кристальные ниши и залежи · фонарик или кирка',items:pool('cavern'),coins:2000,xp:450},
- {id:'temple',name:'Наследие звездочётов',region:'Храм звёзд',hint:'Зал колонн, небесная библиотека и сокровищница · фонарик, кирка или бинокль',items:pool('temple'),coins:2800,xp:650}
+ {id:'temple',name:'Наследие звездочётов',region:'Храм звёзд',hint:'Зал колонн, небесная библиотека и сокровищница · фонарик, кирка или бинокль',items:pool('temple'),coins:2800,xp:650},
+ {id:'island_secrets',name:'Тайники первопроходцев',region:'Остров',hint:'Компас на тропе и бинокль у корабля',items:pool('island_secret'),coins:700,xp:140},
+ {id:'city_secrets',name:'Забытые ремесленники',region:'Город',hint:'Бинокль в квартале ремесленников и нож в архиве',items:pool('city_secret'),coins:950,xp:210},
+ {id:'caves_secrets',name:'Глубины подземной реки',region:'Пещеры',hint:'Фонарик в галерее и крюк-кошка у реки',items:pool('caves_secret'),coins:1200,xp:270},
+ {id:'temple_secrets',name:'Небесные реликвии',region:'Храм звёзд',hint:'Бинокль у колонн и подзорная труба в библиотеке',items:pool('temple_secret'),coins:1800,xp:380}
 ];
 const byId=Object.fromEntries(definitions.map(d=>[d.id,d]));
 const byItem=Object.fromEntries(definitions.flatMap(d=>d.items.map(id=>[id,d.id])));

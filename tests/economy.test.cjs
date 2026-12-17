@@ -7,7 +7,7 @@ function trip(region,gear,route,seed){
  assert(s.ending);return s
 }
 const shovel=[{id:'shovel',x:0,y:0,r:0}],rope=[{id:'rope',x:0,y:0,r:0},{id:'water',x:1,y:0,r:0}],empty=trip('island',[],[2,2,0],7);
-assert.equal(Exp.reward(empty).coins,35);assert(!Exp.reward(empty).qualified);
+assert.equal(Exp.reward(empty).coins,15);assert(!Exp.reward(empty).qualified);
 const abort=Exp.start([],C,7);Exp.finish(abort,true);assert.equal(Exp.reward(abort).coins,0);assert(!Exp.reward(abort).qualified);
 const city=Exp.start(rope,C,6,{},C.defaultSize,'city',Balance.story.shards);
 assert.equal(Exp.choiceCost(city,1),22);
@@ -30,7 +30,7 @@ assert(!R.grantBonus(n,{ending:'Успешное возвращение'},'t4','
 assert(R.grantBonus(n,{ending:'Успешное возвращение'},'t3','2026-12-18'));
 let saved=JSON.stringify({coins:20,history:[],supplies:{water:0}});const ctx=vm.createContext({C,Balance,Exp,Daily,RewardAds:R,localStorage:{getItem:()=>saved,setItem:(k,v)=>saved=v},alert:()=>{},placed:[],save:()=>{}});
 vm.runInContext(fs.readFileSync(require.resolve('../progress.js'),'utf8'),ctx);const run=s=>vm.runInContext(s,ctx);
-assert.equal(run('refillPrice(profile,"water")'),30);assert(!run('purchaseSupply("water")'));assert(run('emergencyWater()'));assert.equal(run('refillPrice(profile,"water")'),15);assert(run('purchaseSupply("water")'));assert.equal(run('profile.coins'),5);
+assert.equal(run('refillPrice(profile,"water")'),30);assert(!run('purchaseSupply("water")'));assert(!run('emergencyWater()'));assert(run('purchaseSupply("water",1)'));assert.equal(run('refillPrice(profile,"water")'),15);assert.equal(run('profile.coins'),5);
 run('profile.history=[{ending:"Успешное возвращение",reward:{qualified:false}},{ending:"Успешное возвращение",reward:{qualified:true}},{ending:"Успешное возвращение"}]');assert.equal(run('completedTrips()'),2);
 const avgIsland=islandGross/100,avgCity=cityGross/100;console.log('PASS: 200 no-ad routes, actual city energy, short/early farming, refill fallback, legacy trips, ad cap; gross after selling loot: island',avgIsland,'city',avgCity);
 for(const days of [7,30]){const calendar=Array.from({length:days},(_,i)=>Daily.rewards[i%7]).reduce((a,b)=>a+b,0);const runs=days*2;const gross=calendar+runs*avgIsland;console.log(days+' days: 2 island runs/day, sell ring, no ads; gross='+gross+', illustrative spending 40/trip gives net='+ (gross-runs*40))}
