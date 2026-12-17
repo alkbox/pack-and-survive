@@ -20,6 +20,8 @@ C05:['Руины площади','Часть колонн рухнула, под
 C06:['Возвращение из города','Солнце садится. Нужно добраться до лагеря.',[['Вернуться домой','I10',12]]],
 I09:['Обратный путь','Пора возвращаться домой.',[['Вернуться домой','I10',5]]],I10:['Дом','Экспедиция завершена.',[]]};
 const B=typeof module==='object'?require('./balance.js').Balance:root.Balance;
+const Core=typeof module==="object"?require("./inventory.js").Core:root.Core;
+const coreLootName=id=>Core.get(id)?.loot?Core.get(id).name:null;
 const P=typeof module==='object'?require('./puzzles.js').Puzzles:root.Puzzles;
 const shardId=loot=>({'Осколок печати: Солнце':'seal_sun','Осколок печати: Луна':'seal_moon','Осколок печати: Звезда':'seal_star'})[loot];
 const shardName=id=>({'seal_sun':'Осколок печати: Солнце','seal_moon':'Осколок печати: Луна','seal_star':'Осколок печати: Звезда'})[id];
@@ -29,15 +31,26 @@ function event(s){init(s);if(s.events.length>=2)return;const pool=B.events.filte
 function storyKnown(data){return B.story.shards.filter(id=>Number(data?.owned?.[id])>0)}
 function canTravel(region,known=[]){return region==='island'||(region==='city'&&B.story.shards.every(id=>known.includes(id)))}
 function choiceBlocked(s,i){const loot=nodes[s.node]?.[2]?.[i]?.[5];const id=shardId(loot);return !!id&&((s.knownShards||[]).includes(id)||s.bag.some(p=>p.id===id))}
-function start(placed,core,seed,capacities={},size={w:4,h:5},region='island',known=[]){if(!canTravel(region,known))region='island';return init({region,knownShards:known.filter(id=>B.story.shards.includes(id)),size:{w:size.w,h:size.h},node:B.story.regions[region].start,hp:100,energy:100,capacities:{...capacities},bag:placed.map(p=>({...p,charges:capacities[p.id]??core.get(p.id).charges})),loot:[],pending:null,log:[],ending:null},seed)}
+function choiceCost(s,i){const a=nodes[s.node]?.[2]?.[i];return a?Math.ceil(a[2]*(s.balanceVersion===B.economy.version&&s.region==="city"?B.economy.cityEnergyMultiplier:1)):Infinity}
+function start(placed,core,seed,capacities={},size={w:4,h:5},region='island',known=[]){if(!canTravel(region,known))region='island';return init({region,balanceVersion:B.economy.version,explored:[],knownShards:known.filter(id=>B.story.shards.includes(id)),size:{w:size.w,h:size.h},node:B.story.regions[region].start,hp:100,energy:100,capacities:{...capacities},bag:placed.map(p=>({...p,charges:capacities[p.id]??core.get(p.id).charges})),loot:[],pending:null,log:[],ending:null},seed)}
 function has(s,id){return s.bag.some(p=>p.id===id&&(p.charges===null||p.charges>0))}
 function spend(s,id){const p=s.bag.find(p=>p.id===id);if(p.charges!==null){p.charges--;if(p.charges===0&&['water','med','battery','provisions'].includes(id))s.bag=s.bag.filter(q=>q.id!==id)}}
 function finish(s,early){s.pending=null;s.puzzle=null;s.node='I10';s.ending=early?'Досрочное возвращение':s.bag.some(p=>p.id==='odd_compass')?'Секретное возвращение':'Успешное возвращение'}
-function choose(s,i){if(s.ending||s.pending||s.puzzle)return false;const a=nodes[s.node][2][i];if(!a||choiceBlocked(s,i))return false;const [label,next,e,h=0,id,loot]=a;if(s.energy<e||(id&&!has(s,id)))return false;if(id)spend(s,id);s.energy-=e;s.hp=Math.max(0,s.hp-h);s.log.push(label);if(s.hp===0){finish(s,true);return true}if(shardId(loot)){s.puzzle=P.create(shardId(loot),s.rng);s.log.push('Обнаружена загадка: '+P.definitions[s.puzzle.id].title)}else if(loot)s.pending=loot;s.node=next;if(['I02','I04','I07','I08','C02','C03','C04','C05'].includes(next))event(s);if(next==='I10')finish(s,false);return true}
+function choose(s,i){if(s.ending||s.pending||s.puzzle)return false;const a=nodes[s.node][2][i];if(!a||choiceBlocked(s,i))return false;const [label,next,,h=0,id,loot]=a,e=choiceCost(s,i);if(s.energy<e||(id&&!has(s,id)))return false;if(id)spend(s,id);s.energy-=e;s.hp=Math.max(0,s.hp-h);s.log.push(label);if(s.balanceVersion===B.economy.version&&next!=="I10"){s.explored??=[];if(!s.explored.includes(next))s.explored.push(next)}if(s.hp===0){finish(s,true);return true}if(shardId(loot)){s.puzzle=P.create(shardId(loot),s.rng);s.log.push('Обнаружена загадка: '+P.definitions[s.puzzle.id].title)}else if(loot){if(!s.bag.some(p=>coreLootName(p.id)===loot))s.pending=loot;else s.log.push("Такой предмет уже в чемодане")};s.node=next;if(['I02','I04','I07','I08','C02','C03','C04','C05'].includes(next))event(s);if(next==='I10')finish(s,false);return true}
 function applyPuzzle(s,p){if(!p)return false;if(p.solved){s.pending=shardName(p.id);s.log.push('Решена загадка: '+P.definitions[p.id].title);s.puzzlesSolved??=[];s.puzzlesSolved.push(p.id);s.puzzle=null}else s.puzzle=p;return true}
 function puzzleMove(s,action,index){if(s.ending||!s.puzzle)return false;return applyPuzzle(s,P.act(s.puzzle,action,index))}
 function puzzleAd(s,stage){if(s.ending||!s.puzzle)return false;const p=P.assist(s.puzzle,stage);if(!p)return false;s.log.push(stage===0?'Помощь видео: часть загадки решена':'Помощь видео: загадка решена полностью');return applyPuzzle(s,p)}
 function abandonPuzzle(s){if(s.ending||!s.puzzle)return false;s.log.push('Загадка оставлена: '+P.definitions[s.puzzle.id].title);s.puzzle=null;return true}
 function torchLimit(s){return s.capacities?.torch??5}
 function use(s,id){if(s.ending||!has(s,id))return false;if(id==='provisions'&&(s.hp<100||s.energy<100)){s.energy=Math.min(100,s.energy+20);s.hp=Math.min(100,s.hp+10)}else if(id==='water'&&s.energy<100)s.energy=Math.min(100,s.energy+30);else if(id==='med'&&s.hp<100)s.hp=Math.min(100,s.hp+35);else if(id==='battery'&&s.bag.some(p=>p.id==='torch'&&p.charges<torchLimit(s)))s.bag.find(p=>p.id==='torch').charges=torchLimit(s);else return false;spend(s,id);return true}
-root.Exp={nodes,start,has,choose,use,finish,init,torchLimit,storyKnown,canTravel,choiceBlocked,puzzleMove,abandonPuzzle,puzzleAd};})(typeof module==='object'?module.exports:window);
+function reward(s){
+ const region=B.story.regions[s.region]?s.region:"island",early=s.ending==="Досрочное возвращение";
+ if(s.balanceVersion!==B.economy.version)return {...B.story.regions[region][early?"early":"normal"]};
+ const loot=new Set(s.bag.filter(p=>Core.get(p.id)?.loot).map(p=>p.id)).size;
+ const steps=s.explored?.length||0,c=B.economy.regions[region],qualified=!early&&(loot>0||steps>=B.economy.qualifyingSteps);
+ if(early)return {coins:0,xp:0,qualified:false,base:0,exploration:0,finds:0};
+ if(!qualified)return {coins:c.base,xp:c.xp,qualified:false,base:c.base,exploration:0,finds:0};
+ const base=c.base,exploration=Math.min(steps,B.economy.maxSteps)*c.step,finds=Math.min(loot,B.economy.maxLoot)*c.loot;
+ return {coins:base+exploration+finds,xp:c.xp*(1+Math.min(steps,B.economy.maxSteps)+Math.min(loot,B.economy.maxLoot)),qualified,base,exploration,finds};
+}
+root.Exp={nodes,start,choiceCost,reward,has,choose,use,finish,init,torchLimit,storyKnown,canTravel,choiceBlocked,puzzleMove,abandonPuzzle,puzzleAd};})(typeof module==='object'?module.exports:window);

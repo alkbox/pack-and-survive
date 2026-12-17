@@ -16,7 +16,7 @@ for(const [i,route] of routes.entries()){
  assert(!Exp.canTravel('city',Exp.storyKnown(before)));
  const p={id:shards[i],x:3,y:0,r:0,charges:null};s.bag=C.put(s.bag,p,s.size);s.pending=null;
  assert(Exp.choose(s,0));assert.equal(s.ending,'Успешное возвращение');
- ctx.s=s;const reward=run('settle(s)');assert.equal(reward.coins,200);
+ ctx.s=s;const reward=run('settle(s)');assert.equal(reward.coins,[115,135,135][i]);assert(reward.qualified);
  assert.equal(JSON.parse(saved).owned[shards[i]],1);
  assert.equal(JSON.parse(saved).history.length,i+1);
  run('settle(s)');assert.equal(JSON.parse(saved).history.length,i+1);
@@ -25,7 +25,7 @@ for(const [i,route] of routes.entries()){
 }
 const known=Exp.storyKnown(JSON.parse(saved));
 const dup=Exp.start(gear,C,2,{},C.defaultSize,'island',known);assert(Exp.choose(dup,1));assert(Exp.choiceBlocked(dup,4));assert(!Exp.choose(dup,4));
-const city=Exp.start(gear,C,3,{},C.defaultSize,'city',known);assert.equal(city.node,'C01');assert(Exp.choose(city,1));assert(Exp.choose(city,0));assert.equal(city.pending,'Каменный идол');city.pending=null;assert(Exp.choose(city,1));assert(Exp.choose(city,0));ctx.s={...city,id:'city-trip'};assert.equal(run('settle(s)').coins,450);
+const city=Exp.start(gear,C,3,{},C.defaultSize,'city',known);assert.equal(city.node,'C01');assert(Exp.choose(city,1));assert(Exp.choose(city,0));assert.equal(city.pending,'Каменный идол');city.pending=null;assert(Exp.choose(city,1));assert(Exp.choose(city,0));ctx.s={...city,id:'city-trip'};assert.equal(run('settle(s)').coins,90); // empty short city return;
 assert.equal(JSON.parse(saved).history[0].region,'city');
 const drop=Exp.start(gear,C,2,{},C.defaultSize,'island',[]);assert(Exp.choose(drop,1));assert(Exp.choose(drop,4));assert(drop.puzzle);Exp.finish(drop,true);assert(!drop.bag.some(p=>shards.includes(p.id)));
 assert(shards.every(id=>!Balance.prices[id]));

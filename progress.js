@@ -8,13 +8,14 @@ function nextUpgrade(data,id){const first=Balance.upgrades[id];if(!first)return 
 function gearCapacity(data,id){const base=C.get(id)?.charges;const level=upgradeLevel(data,id);return level&&Balance.upgrades[id]?[Balance.upgrades[id],...Balance.levels[id]][level-1]?.capacity??base:base}
 function activeBag(){return Balance.bags[profile.activeBag]||Balance.bags[0]}
 function gearOwned(id){return !Balance.gear[id]||!!profile.gear?.[id]}
-function completedTrips(){return profile.history.filter(t=>t.ending!=='Досрочное возвращение').length}
+function completedTrips(){return profile.history.filter(t=>t.ending!=='Досрочное возвращение'&&t.reward?.qualified!==false).length}
 function purchaseGear(id){const g=Balance.gear[id];if(!g||gearOwned(id)||profile.coins<g.price)return false;const n=JSON.parse(JSON.stringify(profile));n.coins-=g.price;n.gear[id]=true;return store(n)}
 function purchaseBag(i){const b=Balance.bags[i];if(!b||profile.bags.includes(i)||!profile.bags.includes(i-1)||completedTrips()<b.trips||profile.coins<b.price)return false;const n=JSON.parse(JSON.stringify(profile));n.coins-=b.price;n.bags.push(i);return store(n)}
 function selectBag(i){if(!profile.bags.includes(i)||!Balance.bags[i])return false;const n=JSON.parse(JSON.stringify(profile));n.activeBag=i;if(!store(n))return false;let retained=[];for(const p of placed)if(C.valid(retained,p,activeBag()))retained=C.put(retained,p,activeBag());placed=retained;save();return true}
 function gearCharge(data,id){return data.supplies[id]??gearCapacity(data,id)}
+function refillPrice(data,id){return costs[id]*Math.max(0,gearCapacity(data,id)-gearCharge(data,id))}
 function purchaseSupply(id){
- const cost=costs[id],max=gearCapacity(profile,id);
+ const cost=refillPrice(profile,id),max=gearCapacity(profile,id);
  if(!Number.isFinite(cost)||profile.coins<cost||gearCharge(profile,id)>=max)return false;
  const n=JSON.parse(JSON.stringify(profile));n.coins-=cost;n.supplies[id]=max;return store(n)
 }
@@ -25,14 +26,14 @@ function purchaseUpgrade(id){
  return store(n)
 }
 function emergencyWater(){
- if(profile.coins>=costs.water||gearCharge(profile,'water')!==0)return false;
+ if(profile.coins>=refillPrice(profile,'water')||gearCharge(profile,'water')!==0)return false;
  const n=JSON.parse(JSON.stringify(profile));n.supplies.water=1;return store(n)
 }
 function puzzleHintKey(s){return s?.puzzle&&((s.id||('legacy-'+s.seed))+'|'+s.puzzle.id)}
 function hasPuzzleHint(s){const key=puzzleHintKey(s);return !!key&&!!profile.puzzleHints?.[key]}
 function purchasePuzzleHint(s){const key=puzzleHintKey(s);if(!key||s.ending||hasPuzzleHint(s)||profile.coins<Puzzles.hintPrice)return false;const n=JSON.parse(JSON.stringify(profile));n.puzzleHints??={};n.puzzleHints[key]=true;n.coins-=Puzzles.hintPrice;return store(n)}
 function tripKey(s){return s.id||'legacy-'+JSON.stringify(s.log)}
-function settle(s){const id=tripKey(s);if(profile.paid[id])return profile.paid[id];const n=JSON.parse(JSON.stringify(profile));const early=s.ending==='Досрочное возвращение';const region=Balance.story.regions[s.region]?s.region:'island';const reward={...Balance.story.regions[region][early?'early':'normal']};const wasOpen=Exp.canTravel('city',Exp.storyKnown(profile));n.coins+=reward.coins;n.xp+=reward.xp;const loot=s.bag.filter(p=>C.get(p.id).loot);for(const p of loot){n.owned[p.id]=Balance.story.shards.includes(p.id)?1:(n.owned[p.id]||0)+1;n.seen[p.id]=true}for(const id of Object.keys(costs)){if(placed.some(p=>p.id===id))n.supplies[id]=s.bag.find(p=>p.id===id)?.charges||0}if(!wasOpen&&Exp.canTravel('city',Exp.storyKnown(n)))reward.unlocked='city';n.history.unshift({tripId:id,region,ending:s.ending,loot:loot.map(p=>p.id),log:s.log.slice(),reward});n.paid[id]=reward;return store(n)?reward:null}
+function settle(s){const id=tripKey(s);if(profile.paid[id])return profile.paid[id];const n=JSON.parse(JSON.stringify(profile));const early=s.ending==='Досрочное возвращение';const region=Balance.story.regions[s.region]?s.region:'island';const reward=Exp.reward(s);const wasOpen=Exp.canTravel('city',Exp.storyKnown(profile));n.coins+=reward.coins;n.xp+=reward.xp;const loot=s.bag.filter(p=>C.get(p.id).loot);for(const p of loot){n.owned[p.id]=Balance.story.shards.includes(p.id)?1:(n.owned[p.id]||0)+1;n.seen[p.id]=true}for(const id of Object.keys(costs)){if(placed.some(p=>p.id===id))n.supplies[id]=s.bag.find(p=>p.id===id)?.charges||0}if(!wasOpen&&Exp.canTravel('city',Exp.storyKnown(n)))reward.unlocked='city';n.history.unshift({tripId:id,region,ending:s.ending,loot:loot.map(p=>p.id),log:s.log.slice(),reward});n.paid[id]=reward;return store(n)?reward:null}
 function beginPrep(region){if(!Exp.canTravel(region,Exp.storyKnown(profile)))return false;plannedRegion=region;preparing=true;placed=placed.filter(p=>profile.supplies[p.id]!==0);save();render();drawTrip();return true}
 function currentDailyProfile(){try{const raw=localStorage.getItem(pk);if(raw){const old=JSON.parse(raw);return {...fresh(),...old,supplies:{...fresh().supplies,...old.supplies},upgrades:{...old.upgrades}}}}catch(e){}return profile}
 function dailyRates(p){return Object.fromEntries(Daily.supplies.map(id=>[id,gearCapacity(p,id)]))}
@@ -77,7 +78,7 @@ function drawHome(view='hub'){
   const known=Exp.storyKnown(profile),open=Exp.canTravel('city',known);
   add('h2','Экспедиции',panel);
   const city=add('article','',panel,'region-card');const image=add('img','',city);image.src='assets/backgrounds/lost_city.webp';image.alt='Руины Затерянного города';
-  const copy=add('div','',city,'region-copy');add('h3','Глава II · Затерянный город',copy);add('p',open?'Путь открыт · 450 монет за успешное возвращение':'Собери древнюю печать: '+known.length+'/3',copy);
+  const copy=add('div','',city,'region-copy');add('h3','Глава II · Затерянный город',copy);add('p',open?'Путь открыт · сложнее маршрут, ценнее награда':'Собери древнюю печать: '+known.length+'/3',copy);
   button(open?'Собрать чемодан →':'Посмотреть осколки',()=>open?beginPrep('city'):drawHome('museum'),copy,false,'home-start');
   return;
  }
@@ -199,14 +200,14 @@ function drawHome(view='hub'){
     }
    }
   }
-  add('h2','Расходники',panel);
+  add('h2','Расходники',panel);add('p','Платишь только за недостающие заряды.',panel,'shop-intro');
   let grid=add('div','',panel,'shop-grid');
-  for(const [id,cost] of Object.entries(costs)){
-   const max=gearCapacity(profile,id),current=gearCharge(profile,id),full=current>=max;
+  for(const id of Object.keys(costs)){
+   const cost=refillPrice(profile,id),max=gearCapacity(profile,id),current=gearCharge(profile,id),full=current>=max;
    const body=product(id,C.get(id).name,`Запас: ${current}/${max}`,cost,full||profile.coins<cost,()=>{if(purchaseSupply(id))refresh(C.get(id).name+': запас пополнен.')},full?'Запас полон':profile.coins<cost?'Недостаточно монет':'');
    const m=add('progress','',body,'shop-stock-meter');m.max=max;m.value=current;m.setAttribute('aria-label','Текущий запас');
   }
-  if(profile.coins<costs.water&&gearCharge(profile,'water')===0)button('Бесплатный базовый запас воды',()=>{if(emergencyWater())refresh('Получена одна порция воды.')},panel,false,'shop-free');
+  if(profile.coins<refillPrice(profile,'water')&&gearCharge(profile,'water')===0)button('Бесплатный базовый запас воды',()=>{if(emergencyWater())refresh('Получена одна порция воды.')},panel,false,'shop-free');
   if(typeof RewardAds!=='undefined'&&RewardAds.available()){
    const box=add('section','',panel,'reward-card');
    add('h3',RewardAds.isTest()?'Тест видео: пополнение запаса':'Бесплатное пополнение',box);
@@ -239,13 +240,13 @@ function drawHome(view='hub'){
    const bought=gearOwned(id),i=C.get(id);
    product(id,i.name,i.w+'×'+i.h+' · '+g.description,bought?null:g.price,bought||profile.coins<g.price,()=>{if(purchaseGear(id))refresh(i.name+' доступен на складе.')},bought?'На складе':profile.coins<g.price?'Недостаточно монет':'Открывает новые маршруты',true);
   }
-  add('h2','Чемоданы',panel);add('p','Больше места — редкая привилегия. Требуются успешные поездки и предыдущий чемодан.',panel,'shop-intro');grid=add('div','',panel,'shop-grid');
+  add('h2','Чемоданы',panel);add('p','Больше места — редкая привилегия. Требуются результативные поездки с находками или исследованием минимум четырёх участков, а также предыдущий чемодан.',panel,'shop-intro');grid=add('div','',panel,'shop-grid');
   for(const [i,b] of Balance.bags.entries()){
    const bought=profile.bags.includes(i),active=profile.activeBag===i,locked=completedTrips()<b.trips||!profile.bags.includes(i-1);
    const card=add('article','',grid,'shop-card shop-upgrade');
    const frame=add('div','',card,'shop-product-art');icon('bag',frame);
    const body=add('div','',card,'shop-product-copy');add('h3',b.name,body);add('p',b.w+'×'+b.h+' · '+b.w*b.h+' клеток',body,'shop-product-info');
-   add('p',bought?(active?'Используется':'В коллекции'):'Успешные поездки: '+completedTrips()+'/'+b.trips+(!profile.bags.includes(i-1)?' · нужен предыдущий чемодан':''),body,'shop-product-notice');
+   add('p',bought?(active?'Используется':'В коллекции'):'Результативные поездки: '+completedTrips()+'/'+b.trips+(!profile.bags.includes(i-1)?' · нужен предыдущий чемодан':''),body,'shop-product-notice');
    button(bought?(active?'Выбран':'Выбрать'):'Купить за '+b.price,()=>{if(bought){if(selectBag(i))refresh('Чемодан выбран. Не поместившиеся вещи возвращены на склад.')}else if(purchaseBag(i))refresh('Чемодан куплен. Его можно выбрать.')},card,active||(!bought&&(locked||profile.coins<b.price)),'shop-buy');
   }
   return;

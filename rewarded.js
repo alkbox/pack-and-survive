@@ -21,14 +21,18 @@ function createAdapter(initialProvider=null,initialTest=false){
 const clone=x=>JSON.parse(JSON.stringify(x));
 const dayKey=(date=new Date())=>[date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
 function claims(p){p.adClaims??={};p.adClaims.tripCoins??={};p.adClaims.shopDays??={};return p.adClaims}
-function bonusAmount(p,s,id){
+const dailyTripLimit=3;
+function tripBonusCount(p,day=dayKey()){return p.adClaims?.tripDays?.[day]||0}
+function bonusAmount(p,s,id,day=dayKey()){
  if(!s||!['Успешное возвращение','Секретное возвращение'].includes(s.ending)||!p.history.some(t=>t.tripId===id))return 0;
+ if(p.paid[id]?.qualified===false)return 0;
+ if(!bonusClaimed(p,id)&&tripBonusCount(p,day)>=dailyTripLimit)return 0;
  const v=p.paid[id]?.coins;return Number.isSafeInteger(v)&&v>0?v:0
 }
 function bonusClaimed(p,id){return !!p.adClaims?.tripCoins?.[id]}
-function grantBonus(p,s,id){
- const amount=bonusAmount(p,s,id);if(!amount||bonusClaimed(p,id))return null;
- const n=clone(p);claims(n).tripCoins[id]=amount;n.coins+=amount;
+function grantBonus(p,s,id,day=dayKey()){
+ const amount=bonusAmount(p,s,id,day);if(!amount||bonusClaimed(p,id))return null;
+ const n=clone(p);claims(n).tripCoins[id]=amount;n.adClaims.tripDays??={};n.adClaims.tripDays[day]=tripBonusCount(n,day)+1;n.coins+=amount;
  n.history.find(t=>t.tripId===id).adBonus=amount;return n
 }
 function shopClaimed(p,day){return !!p.adClaims?.shopDays?.[day]}
@@ -61,5 +65,5 @@ function testProvider(placement){
 }
 const adapter=createAdapter();
 if(typeof window!=='undefined'&&new URLSearchParams(location.search).get('rewardTest')==='1'&&typeof HTMLDialogElement!=='undefined')adapter.configure(testProvider,{testMode:true});
-root.RewardAds=Object.assign(adapter,{createAdapter,dayKey,bonusAmount,bonusClaimed,grantBonus,shopClaimed,grantSupply,support,canSupport,grantSupport,messages});
+root.RewardAds=Object.assign(adapter,{createAdapter,dayKey,dailyTripLimit,tripBonusCount,bonusAmount,bonusClaimed,grantBonus,shopClaimed,grantSupply,support,canSupport,grantSupport,messages});
 })(typeof module==='object'?module.exports:window);
