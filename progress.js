@@ -1,4 +1,4 @@
-const pk='alkor.pack.home.v1';const prices=Balance.prices;const costs=Balance.costs;let preparing=false,plannedRegion='island';
+const pk='alkor.pack.home.v1';const prices=Balance.prices;const costs=Balance.costs;let preparing=false,plannedRegion='island',museumRegion='all',museumRarity='all';
 function fresh(){return {coins:0,xp:0,owned:{},seen:{},history:[],paid:{},supplies:{water:2,med:2,battery:1,provisions:0},upgrades:{},gear:{},bags:[0],activeBag:0,puzzleHints:{},daily:{count:0,lastDay:null,last:null,reserve:{}},adClaims:{tripCoins:{},shopDays:{}}}}
 let profile=fresh();try{const raw=localStorage.getItem(pk);if(raw){const old=JSON.parse(raw);profile={...fresh(),...old,supplies:{...fresh().supplies,...old.supplies},upgrades:{...old.upgrades}}}}catch(e){}
 function store(next){try{localStorage.setItem(pk,JSON.stringify(next));profile=next;return true}catch(e){alert('Не удалось сохранить прогресс.');return false}}
@@ -33,7 +33,7 @@ function puzzleHintKey(s){return s?.puzzle&&((s.id||('legacy-'+s.seed))+'|'+s.pu
 function hasPuzzleHint(s){const key=puzzleHintKey(s);return !!key&&!!profile.puzzleHints?.[key]}
 function purchasePuzzleHint(s){const key=puzzleHintKey(s);if(!key||s.ending||hasPuzzleHint(s)||profile.coins<Puzzles.hintPrice)return false;const n=JSON.parse(JSON.stringify(profile));n.puzzleHints??={};n.puzzleHints[key]=true;n.coins-=Puzzles.hintPrice;return store(n)}
 function tripKey(s){return s.id||'legacy-'+JSON.stringify(s.log)}
-function settle(s){const id=tripKey(s);if(profile.paid[id])return profile.paid[id];const n=JSON.parse(JSON.stringify(profile));const early=s.ending==='Досрочное возвращение';const region=Balance.story.regions[s.region]?s.region:'island';const reward=Exp.reward(s);const wasOpen=Exp.canTravel('city',Exp.storyKnown(profile));n.coins+=reward.coins;n.xp+=reward.xp;const loot=s.bag.filter(p=>C.get(p.id).loot);for(const p of loot){n.owned[p.id]=Balance.story.shards.includes(p.id)?1:(n.owned[p.id]||0)+1;n.seen[p.id]=true}for(const id of Object.keys(costs)){if(placed.some(p=>p.id===id))n.supplies[id]=s.bag.find(p=>p.id===id)?.charges||0}if(!wasOpen&&Exp.canTravel('city',Exp.storyKnown(n)))reward.unlocked='city';n.history.unshift({tripId:id,region,ending:s.ending,loot:loot.map(p=>p.id),log:s.log.slice(),reward});n.paid[id]=reward;return store(n)?reward:null}
+function settle(s){const id=tripKey(s);if(profile.paid[id])return profile.paid[id];const n=JSON.parse(JSON.stringify(profile));const early=s.ending==='Досрочное возвращение';const region=Balance.story.regions[s.region]?s.region:'island';const reward=Exp.reward(s);const wasOpen=Exp.canTravel('city',Exp.storyKnown(profile));n.coins+=reward.coins;n.xp+=reward.xp;const loot=s.bag.filter(p=>C.get(p.id).loot);for(const id of s.discovered||[])if(C.get(id)?.loot)n.seen[id]=true;for(const p of loot){n.owned[p.id]=Balance.story.shards.includes(p.id)?1:(n.owned[p.id]||0)+1;n.seen[p.id]=true}for(const id of Object.keys(costs)){if(placed.some(p=>p.id===id))n.supplies[id]=s.bag.find(p=>p.id===id)?.charges||0}if(!wasOpen&&Exp.canTravel('city',Exp.storyKnown(n)))reward.unlocked='city';n.history.unshift({tripId:id,region,ending:s.ending,loot:loot.map(p=>p.id),log:s.log.slice(),reward});n.paid[id]=reward;return store(n)?reward:null}
 function beginPrep(region){if(!Exp.canTravel(region,Exp.storyKnown(profile)))return false;plannedRegion=region;preparing=true;placed=placed.filter(p=>profile.supplies[p.id]!==0);save();render();drawTrip();return true}
 function currentDailyProfile(){try{const raw=localStorage.getItem(pk);if(raw){const old=JSON.parse(raw);return {...fresh(),...old,supplies:{...fresh().supplies,...old.supplies},upgrades:{...old.upgrades}}}}catch(e){}return profile}
 function dailyRates(p){return Object.fromEntries(Daily.supplies.map(id=>[id,gearCapacity(p,id)]))}
@@ -132,7 +132,7 @@ function drawHome(view='hub'){
   const collected=C.loot.filter(i=>(profile.owned[i.id]||0)>0).length;
   const gallery=add('section','',h,'museum-gallery');
   const info=add('div','',gallery,'museum-gallery-head');
-  add('h2','Таинственный остров',info);
+  add('h2','Коллекция находок',info);
   const progress=add('div','',info,'museum-progress');
   add('span',`Открыто ${discovered}/${C.loot.length}`,progress);
   add('span',`В витрине ${collected}/${C.loot.length}`,progress);
@@ -147,18 +147,28 @@ function drawHome(view='hub'){
    add('strong',C.get(id).name.split(': ')[1],slot);add('small',got?'Привезён':Balance.story.clues[index],slot);
   }
   if(open){const art=add('img','',story,'story-seal');art.src=itemSrc('seal_complete');art.alt='Восстановленная печать';button('В Затерянный город →',()=>beginPrep('city'),story,false,'home-start')}
+  const filters=add('div','',gallery,'museum-filters');
+  function filterRow(label,values,current,set){
+   const row=add('div','',filters,'museum-filter-row');add('span',label,row);
+   const options=add('div','',row,'museum-filter-options');
+   for(const [id,title] of values){const b=button(title,()=>{set(id);drawHome('museum')},options,false,'museum-filter'+(current===id?' active':''));b.setAttribute('aria-pressed',String(current===id))}
+  }
+  filterRow('Регион',[['all','Все'],['island','Остров'],['city','Город']],museumRegion,id=>museumRegion=id);
+  filterRow('Редкость',[['all','Все'],...Object.entries(LootCatalog.rarity).map(([id,r])=>[id,r.label])],museumRarity,id=>museumRarity=id);
+  const visible=C.loot.filter(i=>!Balance.story.shards.includes(i.id)&&(museumRegion==='all'||[museumRegion,'both'].includes(LootCatalog.region(i.id)))&&(museumRarity==='all'||LootCatalog.tier(i.id)===museumRarity));
+  add('p','Экспонатов: '+visible.length,filters,'museum-filter-count');
   const grid=add('div','',gallery,'museum-grid');
-  const frames={...Balance.lootInfo,coin:['common','Обычная находка'],ring:['green','Необычная находка'],shell:['green','Необычная находка'],crystal:['purple','Эпическая находка'],odd_compass:['gold','Сюжетная находка'],map:['gold','Сюжетная находка']};
-  for(const i of C.loot.filter(i=>!Balance.story.shards.includes(i.id))){
+  for(const i of visible){
+   const frameInfo=LootCatalog.info(i.id);
    const count=profile.owned[i.id]||0,known=!!profile.seen[i.id]||count>0;
    const card=add('article','',grid,'museum-card '+(!known?'is-locked':count?'is-owned':'is-archived'));
    const frame=add('div','',card,'museum-case');
-   frame.dataset.frame=known?frames[i.id]?.[0]||'common':'common';
+   frame.dataset.frame=known?frameInfo[0]:'common';
    const specimen=add('img','',frame,'museum-specimen');
    specimen.src=known?itemSrc(i.id):'assets/ui/lock.png';specimen.alt='';specimen.draggable=false;
    if(known&&count)add('span','×'+count,frame,'museum-count');
    add('h3',known?i.name:'Неизвестная находка',card);
-   add('p',!known?'Не обнаружено':count?frames[i.id]?.[1]||'Находка':'Обнаружено ранее · в архиве',card,'museum-state');
+   add('p',!known?'Не обнаружено':count?frameInfo[1]:'Обнаружено · не в витрине',card,'museum-state');
    if(known&&Balance.lootInfo[i.id])add('p',Balance.lootInfo[i.id][2],card,'museum-note');
    if(known&&count&&prices[i.id]){
     const price=prices[i.id];

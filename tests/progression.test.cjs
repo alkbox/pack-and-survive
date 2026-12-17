@@ -30,5 +30,5 @@ assert(Exp.choose(s,0));assert(Exp.choose(s,3));assert.equal(s.pending,'Риту
 assert(Exp.choose(s,1));assert(Exp.choose(s,0));assert.equal(s.pending,'Звёздная астролябия');
 s.energy=50;s.hp=80;assert(Exp.use(s,'provisions'));assert.equal(s.energy,70);assert.equal(s.hp,90);assert(!Exp.has(s,'provisions'));
 for(const [id,b] of Balance.bags.entries())assert.equal(b.w*b.h,[20,24,30,36,42,48][id]);
-for(const [,node] of Object.entries(Exp.nodes))for(const [,next,,,id,loot] of node[2]){assert(Exp.nodes[next]);if(id)assert(C.get(id));if(loot)assert(C.loot.some(l=>l.name===loot))}
+for(const [,node] of Object.entries(Exp.nodes))for(const [,next,,,id,loot] of node[2]){assert(Exp.nodes[next]);if(id)assert(C.get(id));if(loot)assert(loot.startsWith("@")?require("../loot-catalog.js").LootCatalog.pools[loot.slice(1)]:C.loot.some(l=>l.name===loot))}
 console.log('PASS: bag price/gating/selection, dynamic dimensions, legacy upgrades, level progression, gear gate, secret route/loot, provisions, route integrity');
