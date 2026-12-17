@@ -1,0 +1,74 @@
+/* Alpha 40: illustrated museum, readable displays and real collection states. */
+#home[data-view="museum"] .museum-gallery{padding:14px;background:linear-gradient(145deg,#543b25,#292119 86%);border-top:2px solid #d5ab70}
+#home[data-view="museum"] .museum-gallery-head{max-width:none;margin:0 0 12px}
+#home[data-view="museum"] .museum-gallery-head h2{text-align:left;margin:0 0 10px}
+.museum-overview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.museum-overview-tile{min-width:0;display:grid;grid-template-columns:36px minmax(0,1fr);align-items:center;gap:4px 8px;padding:8px;background:linear-gradient(#493823,#2c2118);border:1px solid #b18a58;border-radius:10px;box-shadow:inset 0 1px 0 #f6c98132}
+.museum-overview-tile .home-icon{width:36px;height:36px;object-fit:contain}
+.museum-overview-copy{min-width:0;display:grid;gap:2px}
+.museum-overview-copy small{color:#e6d1ab;font:600 11px/1.2 system-ui}
+.museum-overview-copy strong{color:#fff1cf;font:800 19px/1.1 system-ui;font-variant-numeric:tabular-nums}
+.museum-overview-tile .museum-meter{grid-column:1/-1;margin:2px 0 0;height:9px}
+#home[data-view="museum"] .museum-tabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:0 0 12px;padding:6px;align-items:stretch}
+#home[data-view="museum"] .museum-category{display:flex;flex-direction:column-reverse;justify-content:center;align-items:center;gap:4px;min-width:0;min-height:70px;font:700 12px/1.15 system-ui;padding:6px 4px;overflow-wrap:anywhere}
+.museum-tab-art{width:30px;height:30px;object-fit:contain;filter:drop-shadow(0 2px 3px #0009)}
+#home[data-view="museum"] .museum-filters{margin:0 0 12px;padding:9px;background:linear-gradient(#392a1d,#281e16);border-color:#b08b58}
+#home[data-view="museum"] .museum-filter-row{margin-bottom:7px}
+#home[data-view="museum"] .museum-filter{min-height:44px;font:600 12px/1.1 system-ui;padding:5px 8px}
+.museum-filter-foot{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#home[data-view="museum"] .museum-filter-reset{min-height:44px;font-size:12px;padding:5px 9px;background:#32261a;color:#f7d8a1;border:1px solid #947046}
+.museum-empty{padding:24px 12px;text-align:center;border:1px dashed #aa8352;border-radius:10px;color:#edcf9f}
+#home[data-view="museum"] .museum-grid{gap:9px}
+#home[data-view="museum"] .museum-card{--case-accent:#ab8b60;--case-glow:#c8945952;position:relative;padding:8px 7px;gap:5px;background:linear-gradient(155deg,#55402a,#2e231a 72%);border:1px solid var(--case-accent);border-radius:11px;box-shadow:inset 0 1px 0 #f1d5aa2c,0 5px 9px #0006}
+#home[data-view="museum"] .museum-card[data-rarity="uncommon"]{--case-accent:#9ab877;--case-glow:#84b56a55}
+#home[data-view="museum"] .museum-card[data-rarity="rare"]{--case-accent:#82aaca;--case-glow:#6bade355}
+#home[data-view="museum"] .museum-card[data-rarity="epic"]{--case-accent:#b19bd7;--case-glow:#b28deb59}
+#home[data-view="museum"] .museum-card:is([data-rarity="legendary"],[data-rarity="story"]){--case-accent:#dfbd78;--case-glow:#ffcb6555}
+#home[data-view="museum"] .museum-case{width:100%;max-width:205px;aspect-ratio:1.16;border-radius:8px;background:radial-gradient(ellipse at 50% 40%,var(--case-glow),transparent 75%),linear-gradient(160deg,#2c241b,#191510);border:1px solid var(--case-accent);box-shadow:inset 0 -7px 0 #1b150dbb,inset 0 1px 0 #fff2;filter:none;padding:0;min-height:0}
+#home[data-view="museum"] .museum-inspect{cursor:zoom-in}
+#home[data-view="museum"] .museum-specimen{width:84%;height:83%;object-fit:contain;filter:drop-shadow(0 5px 5px #000b)}
+#home[data-view="museum"] .is-locked{background:linear-gradient(155deg,#403428,#29221b);border-style:dashed;border-color:#86704e}
+#home[data-view="museum"] .is-locked .museum-specimen{width:30%;height:38%;opacity:.65}
+#home[data-view="museum"] .is-archived .museum-specimen{filter:saturate(.6) brightness(.85) drop-shadow(0 4px 4px #000a)}
+#home[data-view="museum"] .museum-count{right:5px;bottom:5px}
+#home[data-view="museum"] .museum-card h3{margin:3px 0 0;line-height:1.18}
+#home[data-view="museum"] .museum-state{margin:0;border:1px solid var(--case-accent);border-radius:6px;padding:4px 6px;color:#f7e0b7;background:#201a15;font:700 11px/1.15 system-ui}
+#home[data-view="museum"] .museum-state[data-state="unknown"]{color:#bba88b;border-color:#7b674d}
+#home[data-view="museum"] .museum-state[data-state="archived"]{color:#f4cba3;border-color:#aa825a}
+#home[data-view="museum"] .museum-note{margin:0;color:#e7ceb0;font-size:12px;line-height:1.35}
+#home[data-view="museum"] .museum-sell{margin-top:auto;max-width:none;font-size:12px;min-height:44px}
+#home[data-view="museum"] .collection-card{--set-art:url('assets/scenes/shore.webp');padding:10px;border-color:#b58d57;background:linear-gradient(145deg,#594128,#2e231a 80%);box-shadow:0 5px 11px #0005}
+#home[data-view="museum"] .collection-card[data-region="Город"]{--set-art:url('assets/backgrounds/lost_city.webp')}
+#home[data-view="museum"] .collection-card[data-region="Пещеры"]{--set-art:url('assets/backgrounds/crystal_caves.webp')}
+#home[data-view="museum"] .collection-card[data-region="Храм звёзд"]{--set-art:url('assets/backgrounds/star_temple.webp')}
+#home[data-view="museum"] .collection-card[data-region="Остров и город"]{--set-art:url('assets/scenes/ruins.webp')}
+#home[data-view="museum"] .collection-card.ready{border:2px solid #e7c47b;box-shadow:0 0 0 2px #d5b35d33,0 5px 12px #0007}
+#home[data-view="museum"] .collection-card.claimed{border-color:#a7be78}
+#home[data-view="museum"] .collection-card-head{padding:10px 8px;align-items:center;border:1px solid #ab845355;border-radius:8px;background:linear-gradient(90deg,#211710f5,#261a13c7 75%,#1d151264),var(--set-art) center/cover}
+#home[data-view="museum"] .collection-card-head h3{margin:0 0 5px;color:#ffefcc;font-size:19px}
+#home[data-view="museum"] .collection-card-head small{color:#efdfc3;font-size:11px}
+.collection-count-block{flex:none;display:grid;justify-items:end;gap:4px;text-align:right}
+#home[data-view="museum"] .collection-count-block .collection-ready-label{color:#d8efa6;font-weight:700;max-width:75px}
+#home[data-view="museum"] .collection-items{grid-template-columns:repeat(auto-fit,minmax(min(88px,100%),1fr));gap:6px}
+#home[data-view="museum"] .collection-slot{padding:5px 4px;min-height:96px;background:radial-gradient(ellipse at 50% 30%,#71593866,#211a14 80%);border-color:#9c7d52}
+#home[data-view="museum"] .collection-slot.has-item{border-color:#b6cd7f;background:radial-gradient(ellipse at 50% 26%,#859f4855,#28321e 85%)}
+#home[data-view="museum"] .collection-slot img{height:60px;width:100%}
+#home[data-view="museum"] .collection-slot span{font-size:11px;color:#f7e5c4}
+#home[data-view="museum"] .collection-slot-state{font-size:10px}
+#home[data-view="museum"] .collection-footer{padding:7px;border-radius:9px;background:#251c15;border:1px solid #9a76483f}
+#home[data-view="museum"] .collection-reward{gap:4px}
+#home[data-view="museum"] .collection-reward strong{font-size:16px}
+#home[data-view="museum"] .collection-reward small{font-size:12px;color:#efd8b5}
+#home[data-view="museum"] .museum-story-card{grid-template-columns:minmax(0,1fr);gap:8px;margin:0 0 10px;padding:13px;border:1px solid #b9905a;background:linear-gradient(145deg,#4c3824,#2c2219);scroll-margin-top:12px}
+#home[data-view="museum"] .museum-story-card h2{text-align:left;margin:0}
+#home[data-view="museum"] .museum-story-card p{margin:0;line-height:1.45}
+#home[data-view="museum"] .museum-story-card>.home-icon{width:42px;height:42px;object-fit:contain;justify-self:center}
+#home[data-view="museum"] .museum-story-card>.story-seal{max-width:180px;width:100%;justify-self:center}
+#home[data-view="museum"] .story-shard{background:radial-gradient(#574024,#251b13);border-color:#b18c58}
+#home[data-view="museum"] .story-shard.has-shard{border-color:#acc381;background:radial-gradient(#4e6034,#2b3422)}
+#home[data-view="museum"] .story-shard img{object-fit:contain}
+#game-modal[data-presentation="exhibit"] .game-modal-emblem{width:min(190px,65%);height:160px;margin:0 auto 10px;background:radial-gradient(#b68a464d,transparent 70%)}
+#game-modal[data-presentation="exhibit"] .game-modal-emblem img{width:100%;height:100%;object-fit:contain}
+#game-modal[data-presentation="exhibit"] #game-modal-message{white-space:pre-line;text-align:left}
+@media(min-width:651px){#home[data-view="museum"] .museum-gallery{padding:18px 22px}.museum-overview-tile{padding:12px}.museum-overview-copy strong{font-size:22px}#home[data-view="museum"] .museum-grid{gap:13px}#home[data-view="museum"] .museum-category{min-height:78px;font-size:14px}.museum-tab-art{width:37px;height:37px}}
+@media(max-width:420px){#home[data-view="museum"] .museum-gallery{padding:8px}#home[data-view="museum"] .museum-category{font-size:11px;min-height:64px}#home[data-view="museum"] .museum-card{padding:6px 5px}#home[data-view="museum"] .museum-grid{gap:6px}#home[data-view="museum"] .museum-note{font-size:11px}.museum-overview-tile{grid-template-columns:28px minmax(0,1fr);padding:7px;gap:4px}.museum-overview-tile .home-icon{width:28px;height:28px}.museum-overview-copy strong{font-size:16px}#home[data-view="museum"] .collection-card{padding:8px}}

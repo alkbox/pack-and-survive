@@ -13,7 +13,7 @@ const findText=(e,t)=>e.textContent===t?e:e.children.map(n=>findText(n,t)).find(
 function session(id,seed=1,adAvailable=false){
  const s={puzzle:Puzzles.create(id,seed)};let parent,draws=0,hinted=false,abandoned=false;
  const profile={coins:200};
- const draw=new Function('Puzzles','document','hasPuzzleHint','Exp','GameAudio','RewardAds','profile','itemSrc','purchasePuzzleHint','confirm','return drawPuzzle;\n'+src)(
+ const draw=new Function('Puzzles','document','hasPuzzleHint','Exp','GameAudio','RewardAds','profile','itemSrc','purchasePuzzleHint','confirm',src+'\nreturn drawPuzzle;')(
   Puzzles,{createElement:t=>new Element(t)},()=>hinted,
   {puzzleMove:(s,a,i)=>{const n=Puzzles.act(s.puzzle,a,i);if(!n)return false;s.puzzle=n;return true},abandonPuzzle:()=>{abandoned=true}},
   {play:()=>{}},{available:()=>adAvailable,isTest:()=>false,busy:()=>false},profile,id=>'assets/items/'+id+'.webp',()=>{hinted=true;return true},()=>true);
@@ -43,4 +43,11 @@ for(const id of Object.keys(Puzzles.definitions)){
  u.press('Оставить загадку');assert(u.abandoned);
  const a=session(id,1,true);assert.equal(all(a.root,'puzzle-ad-button').length,1);assert(!all(a.root,'puzzle-ad-button')[0].disabled);
 }
+const lock=session('seal_sun');assert.equal(all(lock.root,'puzzle-hint-target').length,0);lock.click('lock-dial',0);assert.equal(all(lock.root,'puzzle-moved').length,1);lock.click('puzzle-hint-button');assert.equal(all(lock.root,'puzzle-hint-target').length,1);assert.equal(all(lock.root,'puzzle-moved').length,0);
+const bad=session('seal_sun');bad.click('puzzle-primary');assert.equal(all(bad.root,'puzzle-incorrect').length,1);assert.equal(all(bad.root,'puzzle-response-enter').length,1);
+const crystal=session('map_south');assert.equal(all(crystal.root,'puzzle-hint-target').length,0);const expectedMove=Puzzles.nextLightMove(crystal.s.puzzle);crystal.click('puzzle-hint-button');assert.equal(all(crystal.root,'puzzle-hint-target').length,1);assert.equal(all(crystal.root,'crystal-switch')[expectedMove].dataset.puzzleControl,'crystal-'+expectedMove);
+const ring=session('seal_star');ring.press('Внешнее ↻');assert.equal(all(ring.root,'ring-moving').length,2);
+const seq=session('star_navigator');seq.click('star-key',0);assert.equal(all(seq.root,'puzzle-moved').length,1);assert.equal(all(seq.root,'star-slot')[0].dataset.order,'1');
+const mosaic=session('seal_moon');mosaic.click('mosaic-tile',0);assert.equal(all(mosaic.root,'puzzle-step')[0].textContent,'Теперь нажми плиту для обмена');
 console.log('PASS: '+solved+' interactive puzzle render/solve cases; hints, reset, abandon, video controls and all five mechanisms');
+

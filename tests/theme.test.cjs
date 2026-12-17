@@ -20,7 +20,7 @@ assert.deepEqual(locked(render()),[false,false,true]);
 vm.runInContext('profile.owned.astral_core=1',ctx);
 assert.deepEqual(locked(render()),[false,false,false]);
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8'),css=fs.readFileSync(path.join(root,'theme.css'),'utf8');
-assert(html.includes('0.2.0-alpha.36'));assert(html.indexOf('hud.css')<html.indexOf('theme.css'));assert(html.indexOf('theme.css')<html.indexOf('<main>'));
+assert(html.includes('0.2.0-alpha.41'));assert(html.indexOf('hud.css')<html.indexOf('theme.css'));assert(html.indexOf('theme.css')<html.indexOf('<main>'));
 for(const reference of css.matchAll(/url\(['"]?([^'")]+)['"]?\)/g))assert(fs.existsSync(path.join(root,reference[1])),reference[1]);
 assert.equal([...css.matchAll(/\{/g)].length,[...css.matchAll(/\}/g)].length);
 console.log('PASS: chapter-lock visuals reflect real progression, stylesheet order, asset references and balanced rules');

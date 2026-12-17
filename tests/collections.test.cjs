@@ -28,10 +28,12 @@ const home=new E('section'),d=Collections.definitions[1],initial=base();
 for(const id of d.items){initial.owned[id]=1;initial.seen[id]=true}
 initial.owned.coin=1;initial.seen.coin=true;initial.owned.shark_tooth=2;
 let stored=JSON.stringify(initial),confirmAnswer=false,confirmCalls=0,fail=false;
-const ctx=vm.createContext({C,Balance,Exp,LootCatalog,Collections,document:{createElement:t=>new E(t)},localStorage:{getItem:()=>stored,setItem:(k,v)=>{if(fail)throw Error('disk');stored=v}},$:()=>home,alert:()=>{},confirm:()=>{confirmCalls++;return confirmAnswer},placed:[],itemSrc:id=>'assets/items/'+id+'.webp',save:()=>{},render:()=>{},drawTrip:()=>{}});
+const ctx=vm.createContext({C,Balance,Exp,LootCatalog,Collections,Daily:require('../daily.js').Daily,RewardAds:require('../rewarded.js').RewardAds,document:{createElement:t=>new E(t)},localStorage:{getItem:()=>stored,setItem:(k,v)=>{if(fail)throw Error('disk');stored=v}},$:()=>home,alert:()=>{},confirm:()=>{confirmCalls++;return confirmAnswer},placed:[],itemSrc:id=>'assets/items/'+id+'.webp',save:()=>{},render:()=>{},drawTrip:()=>{}});
 vm.runInContext(fs.readFileSync(require.resolve('../progress.js'),'utf8'),ctx);
 const run=s=>vm.runInContext(s,ctx);const nodes=()=>home.querySelectorAll();const bytext=(tag,t)=>nodes().find(e=>e.tag===tag&&e.textContent===t);const click=t=>{const b=bytext('button',t);assert(b&&!b.disabled,t);b.onclick()};
 run('drawHome("museum")');click('Коллекции · 0/14 · 1 нагр.');assert.equal(nodes().filter(e=>e.tag==='article').length,14);
+assert.equal(nodes().find(e=>e.dataset.collection).dataset.collection,'captain','ready sets appear first');
+assert.equal(nodes().filter(e=>e.dataset.museumTab).length,3);
 assert(bytext('button','Забрать награду'));assert.equal(nodes().filter(e=>e.tag==='button'&&e.textContent==='Забрать награду').length,1);
 fail=true;assert(!run('claimCollection("captain")'));assert(!JSON.parse(stored).collections);fail=false;
 click('Забрать награду');assert.equal(JSON.parse(stored).coins,850);assert.equal(JSON.parse(stored).xp,170);
@@ -42,4 +44,19 @@ const sale=id=>card(id).querySelectorAll().find(e=>e.tag==='button'&&e.className
 assert.equal(sale('shark_tooth').textContent,'Продать за 50');sale('shark_tooth').onclick();assert.equal(JSON.parse(stored).owned.shark_tooth,1);assert(sale('shark_tooth').disabled);assert.equal(confirmCalls,0);
 assert(sale('ship_bell').disabled);assert.equal(JSON.parse(stored).coins,900);
 sale('coin').onclick();assert.equal(confirmCalls,1);assert.equal(JSON.parse(stored).owned.coin,1);confirmAnswer=true;sale('coin').onclick();assert.equal(JSON.parse(stored).owned.coin,0);assert.equal(JSON.parse(stored).coins,950);
+// Museum 40: real counts, mutually exclusive tabs, display-state filter, inspection and chapter links.
+assert.equal(nodes().filter(e=>e.dataset.exhibit).length,52);
+assert.equal(nodes().filter(e=>e.dataset.story).length,0);
+click('Нет в витрине');assert(nodes().filter(e=>e.dataset.exhibit).every(e=>e.className.includes('is-archived')));
+assert(nodes().some(e=>e.dataset.exhibit==='coin'));
+click('Сбросить');assert.equal(nodes().filter(e=>e.dataset.exhibit).length,52);
+click('В витрине');assert(nodes().filter(e=>e.dataset.exhibit).every(e=>e.className.includes('is-owned')));
+click('Сбросить');
+const storyTab=nodes().find(e=>e.dataset.museumTab==='story');storyTab.onclick();
+assert(nodes().some(e=>e.dataset.story==='seal'));assert(nodes().some(e=>e.dataset.story==='map'));assert(nodes().some(e=>e.dataset.story==='core'));assert.equal(nodes().filter(e=>e.dataset.exhibit).length,0);
+run('drawHome("hub")');click('Посмотреть карту');assert.equal(run('museumTab'),'story');assert(nodes().some(e=>e.dataset.story==='map'));
+click('Экспонаты');
+let inspected;ctx.GameUI={notice:(message,options)=>{inspected={message,options}}};run('drawHome("museum")');
+const archived=nodes().find(e=>e.dataset.exhibit==='coin');const inspect=archived.querySelectorAll().find(e=>e.className==='museum-case museum-inspect');assert(inspect);inspect.onclick();assert.equal(inspected.options.title,C.get('coin').name);assert(inspected.options.art.includes('coin'));assert(inspected.message.includes('отсутствует в витрине'));
+assert(!nodes().find(e=>e.className?.includes('is-locked')).querySelectorAll().some(e=>e.className==='museum-case museum-inspect'));
 console.log('PASS: 14 disjoint sets cover 52 exhibits, 20250 coins/4450 XP total, incomplete/seen vs owned, claim once, no item loss, reservation, duplicate sale, last item confirmation, old save, actual UI and failed save');

@@ -1,0 +1,78 @@
+/* Alpha 41: expedition history and daily reward calendar; real saved values only. */
+#home[data-view="daily"],#home[data-view="journal"]{padding:0;background:#2c2118;overflow:hidden}
+.journal-hero{position:relative;padding:14px;background:linear-gradient(180deg,#201810b8,#241a14ea),url('assets/backgrounds/home_landscape.webp') center 43%/cover;border-bottom:1px solid #d5ab70}
+.daily-hero{background-image:linear-gradient(180deg,#201810aa,#2c2116f0),url('assets/backgrounds/home_landscape.webp')}
+.journal-hero h1{margin:12px 0;color:#ffedc5;font:700 clamp(25px,5vw,36px)/1.15 Georgia,serif;text-shadow:0 2px 6px #000;text-align:center}
+.journal-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;max-width:680px;margin:auto}
+.journal-stat{min-width:0;display:grid;justify-items:center;gap:3px;padding:8px 4px;background:linear-gradient(#62472c,#32251b);border:1px solid #b78c55;border-radius:10px;text-align:center;box-shadow:inset 0 1px 0 #f6d09626}
+.journal-stat .home-icon{width:30px;height:30px;object-fit:contain}
+.journal-stat strong{color:#ffe8b4;font:bold clamp(18px,4.5vw,24px)/1.1 system-ui;overflow-wrap:anywhere}
+.journal-stat small{font:600 11px/1.2 system-ui;color:#e3cda9;overflow-wrap:anywhere}
+.journal-panel{padding:14px;display:grid;gap:12px}
+.journal-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.journal-filters .museum-filter{white-space:normal;overflow-wrap:anywhere;text-align:center;font-size:12px;min-width:0;padding:7px 3px}
+.journal-list{display:grid;gap:10px}
+.journal-trip{border:1px solid #b38b55;border-radius:12px;overflow:hidden;background:linear-gradient(145deg,#503922,#30241a);box-shadow:0 4px 10px #0005}
+.journal-trip[data-trip-status="qualified"]{border-color:#a6be79}
+.journal-trip[data-trip-status="failed"]{border-color:#b97e69}
+.journal-trip-summary{cursor:pointer;display:grid;grid-template-columns:minmax(0,98px) minmax(0,1fr) 18px;gap:10px;align-items:center;padding:9px;min-height:84px;list-style:none}
+.journal-trip-summary::-webkit-details-marker{display:none}
+.journal-trip-summary::after{content:'⌄';color:#ffdc94;justify-self:center;font-weight:800;font-size:22px;line-height:1}
+.journal-trip[open] .journal-trip-summary::after{transform:rotate(180deg)}
+.journal-trip-summary:focus-visible{outline:2px solid #ffe6ac;outline-offset:-3px}
+.journal-trip-art{width:100%;height:100%;max-height:106px;min-height:68px;object-fit:cover;border:1px solid #bd945d;border-radius:7px}
+.journal-trip-copy{min-width:0;display:grid;gap:4px}
+.journal-trip-region{font:600 11px/1.25 system-ui;color:#d9bd90}
+.journal-trip-result{font:700 clamp(16px,3.8vw,20px)/1.15 Georgia,serif;color:#ffebc5;overflow-wrap:anywhere}
+.journal-trip-chips{display:flex;flex-wrap:wrap;gap:4px}
+.journal-chip{display:inline-flex;align-items:center;gap:3px;padding:2px 5px;border:1px solid #9a794b66;border-radius:5px;background:#231a13;color:#ffe4ad;font:700 12px/1.2 system-ui}
+.journal-chip .home-icon{width:18px;height:18px;object-fit:contain}
+.journal-trip-label{justify-self:start;color:#e5c4a0;font:700 11px/1.2 system-ui}
+.journal-trip[data-trip-status="qualified"] .journal-trip-label{color:#cde8a1}
+.journal-trip[data-trip-status="failed"] .journal-trip-label{color:#ffbfa8}
+.journal-trip-body{padding:12px;border-top:1px solid #a87f494f;background:#251c15;display:grid;gap:9px}
+.journal-trip-body h3{margin:0;color:#fce0ac;font:700 17px/1.2 Georgia,serif}
+.journal-note{margin:0;font:13px/1.35 system-ui;color:#d9bfa0}
+.journal-loot{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(88px,100%),1fr));gap:6px}
+.journal-loot-card{display:grid;align-content:start;justify-items:center;gap:3px;padding:5px;border:1px solid #ab8a5f;border-radius:8px;background:radial-gradient(#705332,#30251d);text-align:center;min-width:0}
+.journal-loot-card[data-rarity="rare"]{border-color:#8baecf}
+.journal-loot-card[data-rarity="epic"]{border-color:#b49ace}
+.journal-loot-card:is([data-rarity="legendary"],[data-rarity="story"]){border-color:#dfbd78}
+.journal-loot-card img{width:100%;height:58px;object-fit:contain}
+.journal-loot-card small{font-size:11px;overflow-wrap:anywhere;color:#f0d7b3;line-height:1.2}
+.journal-reward{display:grid;gap:4px}
+.journal-reward>div{display:flex;justify-content:space-between;gap:6px;padding:5px 8px;background:#38291b;border-radius:5px;color:#e6d0ad;font-size:13px}
+.journal-reward strong{color:#fce2a4}
+.journal-timeline{margin:0;padding:0 0 0 22px;display:grid;gap:6px;color:#e9d2b1;font-size:13px;line-height:1.4;overflow-wrap:anywhere}
+.journal-timeline li::marker{font-weight:bold;color:#dcb67e}
+.journal-more{min-height:44px;background:linear-gradient(#685030,#3d2c1e);border-color:#a38455;color:#ffe4b9}
+.journal-empty{display:grid;justify-items:center;gap:8px;text-align:center;padding:24px 12px;border:1px dashed #aa8352;border-radius:10px;color:#edcf9f}
+.journal-empty .home-icon{width:65px;height:65px;object-fit:contain}
+.journal-empty h2{margin:0;font:700 22px Georgia;color:#ffe6b4}
+.journal-empty p{margin:0;font-size:13px}
+.daily-wallet{display:flex;justify-content:center;align-items:center;gap:5px;width:max-content;max-width:100%;margin:auto;padding:7px 12px;background:#2f2118;border:1px solid #c7a367;border-radius:12px;color:#ffe3a0;font:800 21px system-ui}
+.daily-wallet .home-icon{width:28px;height:28px;object-fit:contain}
+#home[data-view="daily"] .daily-panel{margin:0;border:0;border-radius:0;padding:14px;background:linear-gradient(145deg,#513921,#2c2118 88%)}
+.daily-cycle{display:grid;gap:4px;padding:8px 0 11px;color:#ffe0a6}
+.daily-cycle .museum-meter{height:10px;margin:0}
+.daily-cycle small{font-size:12px}
+#home[data-view="daily"] .daily-calendar{gap:7px}
+#home[data-view="daily"] .daily-day{border-radius:11px;background:linear-gradient(160deg,#5c442b,#30251c);padding:10px 5px;min-height:110px;box-shadow:inset 0 1px 0 #fff2}
+#home[data-view="daily"] .daily-day .home-icon{width:44px;height:44px;filter:drop-shadow(0 3px 4px #0008)}
+#home[data-view="daily"] .daily-day-label{color:#f4d8aa;font-weight:700}
+#home[data-view="daily"] .daily-amount{color:#ffe4a1;font:800 22px/1 system-ui}
+#home[data-view="daily"] .daily-day.daily-active{border:2px solid #ffe19a;background:radial-gradient(ellipse at 50% 30%,#bb8d427a,#5c3c1f 85%);box-shadow:inset 0 0 0 1px #eccc7855,0 0 14px #efba5840}
+#home[data-view="daily"] .daily-day.daily-done{background:linear-gradient(#52623b,#2f3a24);border-color:#a4bc78}
+#home[data-view="daily"] .daily-day.daily-final{grid-column:span 3;flex-direction:row;flex-wrap:wrap;justify-content:center;gap:8px;min-height:76px;border-color:#deb46d}
+.daily-bonus{display:flex;align-items:center;gap:4px;justify-content:center}
+.daily-bonus img{width:30px;height:30px;object-fit:contain}
+.daily-bonus small{font:600 12px/1.2 system-ui;color:#ffe2af}
+#home[data-view="daily"] .daily-claim{border-color:#c3a063;padding:12px;background:linear-gradient(#473622,#2e241a)}
+#home[data-view="daily"] .daily-claim[data-claim-state="claimed"]{border-color:#a8bd79;background:linear-gradient(#3e4b2d,#292e20)}
+#home[data-view="daily"] .daily-claim[data-claim-state="blocked"]{border-color:#c68169;background:#493127}
+#home[data-view="daily"] .daily-primary,#home[data-view="daily"] .reward-button{min-height:48px;width:100%;font-size:14px}
+.daily-reserve{display:grid;gap:7px;border-top:1px solid #b08a534f;padding-top:10px}
+.daily-reserve-item{display:flex;align-items:center;gap:8px;font-size:13px;color:#ecd5ae}
+.daily-reserve-item img{width:36px;height:36px;object-fit:contain}
+@media(min-width:651px){.journal-hero{padding:20px}.journal-panel,#home[data-view="daily"] .daily-panel{padding:18px 22px}.journal-trip-summary{grid-template-columns:144px minmax(0,1fr) 20px}.journal-trip-art{max-height:94px}.journal-stat small{font-size:13px}#home[data-view="daily"] .daily-calendar{grid-template-columns:repeat(7,minmax(0,1fr))}#home[data-view="daily"] .daily-day.daily-final{grid-column:auto;flex-direction:column;justify-content:start;gap:4px}.daily-bonus{flex-wrap:wrap}}
+@media(max-width:375px){.journal-panel,#home[data-view="daily"] .daily-panel{padding:8px}.journal-hero{padding:10px}.journal-trip-summary{grid-template-columns:68px minmax(0,1fr) 12px;gap:7px}.journal-stat small{font-size:10px}.journal-stat .home-icon{width:26px;height:26px}#home[data-view="daily"] .daily-day{padding:8px 3px}#home[data-view="daily"] .daily-day .home-icon{width:36px;height:36px}}

@@ -71,3 +71,56 @@
 .puzzle-panel .puzzle-controls button{font-size:13px;min-height:44px;text-align:center!important;background:#30251d;color:#ddc8a9;border-color:#82694b;padding:8px 5px}
 .puzzle-panel .puzzle-help small{font-size:12px;line-height:1.4;color:#c9b9a2}
 @media(max-width:375px){#journey .puzzle-panel{padding:9px;gap:9px}.puzzle-head{grid-template-columns:minmax(0,1fr) 61px;gap:8px}.puzzle-prize img{height:48px}.puzzle-heading .puzzle-intro{font-size:13px}.puzzle-stage{padding:9px 7px;gap:8px}.puzzle-panel .lock-dial small{font-size:10px}.puzzle-panel .star-actions button{font-size:12px;padding:8px 4px}.puzzle-panel .ring-controls button{font-size:10.5px}}
+
+
+/* Alpha 38 · more tangible mechanisms, existing approved location artwork, readable prompts. */
+#journey .puzzle-panel{--mechanism-art:url('assets/scenes/shrine.webp');gap:12px}
+#journey .puzzle-mosaic{--mechanism-art:url('assets/scenes/ruins.webp')}
+#journey .puzzle-rings{--mechanism-art:url('assets/backgrounds/lost_city.webp')}
+#journey .puzzle-lights{--mechanism-art:url('assets/backgrounds/crystal_caves.webp')}
+#journey .puzzle-sequence{--mechanism-art:url('assets/backgrounds/star_temple.webp')}
+#journey .puzzle-head{padding:13px;border:1px solid var(--puzzle-rim);border-radius:11px;background:linear-gradient(90deg,#1c1513f5 0%,#211a15d9 58%,#1d151340),var(--mechanism-art) center 46%/cover}
+#journey .puzzle-heading h2{color:#fff0c8;text-shadow:0 2px 6px #000;line-height:1.15}
+#journey .puzzle-heading .puzzle-intro{margin:0;color:#f7e9d7;font-size:13px;text-shadow:0 1px 3px #000}
+#journey .puzzle-prize{background:radial-gradient(ellipse,#d8bb7e55,#211713df);box-shadow:inset 0 0 0 2px #e8c99a22,0 3px 8px #0008}
+#journey .puzzle-stage{background-image:linear-gradient(145deg,#201710ac,#251c17dc),var(--mechanism-art);background-position:center;background-size:cover;padding:14px 10px}
+#journey :is(.puzzle-lights,.puzzle-sequence) .puzzle-stage{background-image:linear-gradient(145deg,#101d2bb8,#191b2ee8),var(--mechanism-art)}
+#journey .puzzle-clue{position:relative;text-align:left;padding:9px 12px;color:#332318;box-shadow:0 3px 8px #0009,inset 0 0 12px #825b263b}
+#journey .puzzle-clue::before{content:'Записка';display:block;font:800 10px/1.3 system-ui;text-transform:uppercase;letter-spacing:.08em;color:#77522c;margin-bottom:3px}
+#journey .puzzle-sequence .puzzle-clue::before{color:#544465}
+#journey .puzzle-panel .lock-board{background:linear-gradient(155deg,#8a6b3f,#3d2c1c 32%,#211710 65%,#735430);box-shadow:inset 0 0 0 3px #130d08ae,0 6px 12px #0009;padding:12px 7px}
+#journey .puzzle-panel .lock-dial{background:radial-gradient(circle at 50% 40%,#96754b 0 33%,#423019 34% 39%,#d1a96a 40% 43%,#654a2e 44% 64%,#33251a 65%);border-color:#e2bf81;box-shadow:inset 0 2px 3px #f4d29650,0 4px 0 #21170d,0 6px 5px #0009}
+#journey .lock-glyph{color:#fff1b1;filter:drop-shadow(0 0 5px #ffe39866)}
+#journey .puzzle-panel .puzzle-primary:not(:disabled){background:linear-gradient(#8b9b4c,#44582d);border-color:#ecce83;color:#fff4d8}
+#journey .puzzle-step{text-align:center;color:#fff1c8;font-size:13px;min-height:1.35em}
+#journey .puzzle-panel .mosaic-board{padding:6px;max-width:330px;width:min(100%,330px);background:linear-gradient(135deg,#a17b49,#3d2b1d 40%,#241910);box-shadow:0 5px 13px #000a,inset 0 0 0 2px #d4ae6c55;gap:4px}
+#journey .puzzle-panel .mosaic-tile{background-color:#2b2118;border-color:#caaf76}
+#journey .puzzle-panel .mosaic-tile.tile-selected{outline:3px solid #fff0a5;outline-offset:-3px;box-shadow:inset 0 0 14px #ffe19a60,0 0 9px #ffe19a80}
+#journey .puzzle-panel .mosaic-guide{background:#20170fe8;justify-content:center}
+#journey .puzzle-panel .mosaic-guide img{height:60px;width:60px}
+#journey .puzzle-panel .rings-face{background:radial-gradient(circle,#b89054 0 18%,#41301e 19% 34%,#9f783f 35% 36%,#312419 37% 60%,#a88347 61% 64%,#37291b 65%);box-shadow:0 6px 13px #000a,inset 0 0 20px #0009}
+#journey .puzzle-panel .puzzle-ring{background-color:#55402466;border-color:#e3c180;box-shadow:inset 0 0 8px #000c,0 0 5px #c4994933}
+#journey .puzzle-panel .puzzle-ring.ring-ready{border-color:#d6e99a}
+#journey .puzzle-panel .ring-ready .ring-star{color:#deffa2;filter:drop-shadow(0 0 5px #aaf760)}
+#journey .rings-pointer{color:#e7f2a0}
+#journey .puzzle-panel .ring-controls .ring-aligned::after{content:' ✓';color:#d9ffac}
+#journey .puzzle-panel .crystal-board{background:radial-gradient(ellipse,#345a65,#10272f 75%);box-shadow:0 5px 18px #0009,inset 0 0 12px #0f1720}
+#journey .puzzle-panel .crystal-switch{border-color:#73969d;background:radial-gradient(ellipse at 50% 40%,#335059,#15272f 75%)}
+#journey .puzzle-panel .crystal-switch.lit{background:radial-gradient(ellipse,#36a8a6 0%,#265a68 50%,#132a35 90%);border-color:#e4ffec;box-shadow:inset 0 0 10px #8dfbea77,0 0 8px #6ddddd66}
+#journey .crystal-switch.crystal-neighbor{outline:2px solid #b1e6f4;outline-offset:-3px}
+#journey .puzzle-hint-target{outline:2px solid #ffe5a0!important;outline-offset:-3px}
+#journey .puzzle-hint-target::after{content:'✦';position:absolute;top:3px;right:5px;color:#fff0a7;font-size:14px;text-shadow:0 1px 3px #000}
+#journey .puzzle-panel .star-slot{position:relative;padding-top:10px;display:grid;align-content:center;justify-items:center;min-height:50px}
+#journey .star-slot::before{content:attr(data-order);position:absolute;top:3px;left:5px;font:700 10px/1 system-ui;color:#c5b3d8}
+#journey .star-slot.filled::before{color:#f6dfa6}
+#journey .puzzle-panel .star-key:disabled{opacity:.5;filter:saturate(.6)}
+#journey .puzzle-panel .puzzle-incorrect{background:#512d28;border-color:#d58975;color:#ffddce}
+.puzzle-moved{animation:puzzle-mechanism-move .23s ease-out}
+.ring-moving{animation:puzzle-ring-turn .23s ease-out both}
+.puzzle-response-enter{animation:puzzle-response-pop .24s ease-out}
+@keyframes puzzle-mechanism-move{0%{filter:brightness(.7);scale:.94}55%{filter:brightness(1.35);scale:1.03}100%{filter:none;scale:1}}
+@keyframes puzzle-ring-turn{from{transform:rotate(var(--ring-from))}to{transform:rotate(var(--ring-to))}}
+@keyframes puzzle-response-pop{from{opacity:.55;translate:0 4px}to{opacity:1;translate:0}}
+.reduce-game-motion :is(.puzzle-moved,.ring-moving,.puzzle-response-enter){animation:none}
+@media(prefers-reduced-motion:reduce){.puzzle-moved,.ring-moving,.puzzle-response-enter{animation:none}}
+@media(max-width:375px){#journey .puzzle-head{padding:9px}#journey .puzzle-stage{padding:9px 7px}#journey .puzzle-clue{font-size:13px;padding:8px}#journey .puzzle-panel .star-slot{min-height:45px}}

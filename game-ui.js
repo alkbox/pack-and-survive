@@ -32,7 +32,8 @@
    accept.textContent=options.accept||'Подтвердить';
    cancel.hidden=isNotice;
    cancel.textContent='Отмена';
-   icon.src='assets/ui/'+(options.danger?'cross':isNotice?'scroll':'journal')+'.png';
+   icon.src=options.art||'assets/ui/'+(options.danger?'hud/lock.webp':'journal.png');
+   dialog.dataset.presentation=options.art?'exhibit':'default';
    dialog.dataset.tone=options.danger?'danger':'normal';
    active=options;
    try{dialog.showModal()}catch(_){active=null;previous=null;if(isNotice){env.alert(options.message);return true}if(env.confirm(options.message)){options.run?.();return true}return false}

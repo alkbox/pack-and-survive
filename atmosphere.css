@@ -17,3 +17,31 @@
 @keyframes scene-twinkle{0%,100%{opacity:0;transform:scale(.6)}50%{opacity:.8;transform:scale(1.1)}}
 .reduce-game-motion .scene-atmosphere{display:none}
 @media(prefers-reduced-motion:reduce){.scene-atmosphere{display:none}}
+
+/* Alpha 37: separate composited weather layers, richer ambient details, no layout animation. */
+.exp-hero .scene-atmosphere{z-index:-1}
+.scene-atmosphere[data-kind="dust"]::before{inset:-10%;background:radial-gradient(ellipse at 18% 68%,#d1ac732e,transparent 58%),radial-gradient(ellipse at 70% 30%,#ffcf792b,transparent 65%);animation:scene-breathe 12s ease-in-out infinite alternate}
+.scene-atmosphere[data-kind="dust"]>span{background:#ffdfad;box-shadow:0 0 3px #ffd5a566;animation-name:dust-drift}
+.scene-atmosphere[data-kind="camp"]>span{background:#ffab4a;box-shadow:0 0 7px 2px #ff92398c;animation-name:ember-rise}
+.scene-atmosphere[data-kind="coast"]>span{width:calc(var(--size) * 2.4);height:1.5px;border-radius:50%;box-shadow:0 0 4px #d4ffff70}
+.scene-atmosphere[data-kind="jungle"]>span{box-shadow:0 0 7px 2px #bde76b99;animation-name:firefly-drift}
+.scene-atmosphere[data-kind="stars"]>span{box-shadow:0 0 6px 1px #b9d1ff99}
+.scene-atmosphere[data-kind="crystal"]>span{border-radius:1px;rotate:45deg;box-shadow:0 0 8px 2px #77deff88}
+@keyframes dust-drift{0%{opacity:0;transform:translate(-12px,4px)}35%{opacity:.42}70%{opacity:.32}100%{opacity:0;transform:translate(28px,-9px)}}
+@keyframes ember-rise{0%{opacity:0;transform:translate(0,30px) scale(.8)}20%{opacity:.85}75%{opacity:.45}100%{opacity:0;transform:translate(14px,-42px) scale(.45)}}
+@keyframes firefly-drift{0%,100%{opacity:0;transform:translate(0,9px)}28%{opacity:.78}55%{opacity:.26;transform:translate(-13px,-8px)}75%{opacity:.65;transform:translate(10px,-18px)}}
+/* A short reveal only after the actual image loads. The art is always visible with motion off. */
+.exp-hero-art.scene-art-ready{animation:scene-art-arrive .42s ease-out both}
+@keyframes scene-art-arrive{from{opacity:.72}to{opacity:1}}
+/* Keep all precipitation behind the legible title and inside the image. */
+.exp-hero .weather-rain{z-index:-1;overflow:hidden;background:none;opacity:1;mask-image:linear-gradient(#000 0%,#000b 58%,transparent 100%);animation:none}
+.weather-rain::before,.weather-rain::after{content:'';position:absolute;inset:-60px;pointer-events:none;background-repeat:repeat;will-change:transform}
+.weather-rain::before{background-image:repeating-linear-gradient(109deg,transparent 0 31px,#e6f4ff4a 32px,#e6f4ff00 34px,transparent 36px 62px);background-size:120px 108px;opacity:.76;animation:rain-near .68s linear infinite}
+.weather-rain::after{background-image:repeating-linear-gradient(109deg,transparent 0 48px,#d1e5ff45 49px,transparent 51px 90px);background-size:164px 132px;opacity:.4;animation:rain-far 1.15s linear infinite}
+@keyframes rain-near{to{transform:translate(-37px,108px)}}
+@keyframes rain-far{to{transform:translate(-45px,132px)}}
+.exp-hero[data-scene-paused="true"] :is(.scene-atmosphere,.scene-atmosphere>span,.weather-rain,.exp-hero-art),.exp-hero[data-scene-paused="true"] :is(.scene-atmosphere,.weather-rain)::before,.exp-hero[data-scene-paused="true"] .weather-rain::after{animation-play-state:paused!important}
+@media(max-width:700px){.weather-rain::after{display:none}.scene-atmosphere>span:nth-child(n+5){display:none}}
+.reduce-game-motion .exp-hero-art.scene-art-ready,.reduce-game-motion .weather-rain::before,.reduce-game-motion .weather-rain::after{animation:none}
+.reduce-game-motion .weather-rain::before,.reduce-game-motion .weather-rain::after{will-change:auto}
+@media(prefers-reduced-motion:reduce){.exp-hero-art.scene-art-ready,.weather-rain::before,.weather-rain::after{animation:none}.weather-rain::before,.weather-rain::after{will-change:auto}}

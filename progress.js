@@ -1,4 +1,4 @@
-const pk='alkor.pack.home.v1';const prices=Balance.prices;const costs=Balance.costs;let preparing=false,plannedRegion='island',museumRegion='all',museumRarity='all',museumTab='exhibits',shopTab='all';
+const pk='alkor.pack.home.v1';const prices=Balance.prices;const costs=Balance.costs;let preparing=false,plannedRegion='island',museumRegion='all',museumRarity='all',museumStatus='all',museumTab='exhibits',shopTab='all',journalFilter='all',journalLimit=12;
 function fresh(){return {coins:0,xp:0,owned:{},seen:{},delivered:{},collections:{},history:[],paid:{},supplies:{water:2,med:2,battery:1,provisions:0,thermos:0,bandage:0,repair_kit:0},upgrades:{},gear:{},bags:[0],activeBag:0,puzzleHints:{},daily:{count:0,lastDay:null,last:null,reserve:{}},adClaims:{tripCoins:{},shopDays:{}}}}
 let profile=fresh();try{const raw=localStorage.getItem(pk);if(raw){const old=JSON.parse(raw);profile={...fresh(),...old,supplies:{...fresh().supplies,...old.supplies},upgrades:{...old.upgrades}}}}catch(e){}
 function store(next){try{localStorage.setItem(pk,JSON.stringify(next));const delta=next.coins-profile.coins;const unlocked=typeof GameAudio!=='undefined'&&['city','caves','temple'].some(id=>!Exp.canTravel(id,Exp.storyKnown(profile))&&Exp.canTravel(id,Exp.storyKnown(next)));profile=next;if(typeof GameAudio!=='undefined'&&delta)GameFeel.money(delta,!unlocked);if(unlocked)GameAudio.play('unlock');return true}catch(e){if(typeof GameUI!=='undefined')GameUI.notice('Не удалось сохранить прогресс. Проверь доступ к хранилищу браузера.',{title:'Ошибка сохранения',danger:true});else alert('Не удалось сохранить прогресс.');return false}}
@@ -8,7 +8,9 @@ function nextUpgrade(data,id){const first=Balance.upgrades[id];if(!first)return 
 function gearCapacity(data,id){const base=C.get(id)?.charges;const level=upgradeLevel(data,id);return level&&Balance.upgrades[id]?[Balance.upgrades[id],...Balance.levels[id]][level-1]?.capacity??base:base}
 function activeBag(){return Balance.bags[profile.activeBag]||Balance.bags[0]}
 function gearOwned(id){return !Balance.gear[id]||!!profile.gear?.[id]}
-function completedTrips(){return profile.history.filter(t=>!['Досрочное возвращение','Эвакуация','Экспедиция провалена'].includes(t.ending)&&t.reward?.qualified!==false).length}
+function qualifyingTrip(t){return !['Досрочное возвращение','Эвакуация','Экспедиция провалена'].includes(t.ending)&&t.reward?.qualified!==false}
+function completedTrips(){return profile.history.filter(qualifyingTrip).length}
+function tripCoins(t){return (Number.isFinite(t.reward?.coins)?t.reward.coins:0)+(Number.isFinite(t.adBonus)?t.adBonus:0)}
 function gearRequirement(id){const g=Balance.gear[id];if(!g)return null;if(g.trips&&completedTrips()<g.trips)return 'Результативные поездки: '+completedTrips()+'/'+g.trips;if(g.region&&!Exp.canTravel(g.region,Exp.storyKnown(profile)))return 'Открой регион: '+Balance.story.regions[g.region].name;return null}
 function purchaseGear(id){const g=Balance.gear[id];if(!g||gearOwned(id)||gearRequirement(id)||profile.coins<g.price)return false;const n=JSON.parse(JSON.stringify(profile));n.coins-=g.price;n.gear[id]=true;return store(n)}
 function bagRequirement(i){const b=Balance.bags[i];if(!b)return 'Недоступно';const missing=[];if(completedTrips()<b.trips)missing.push('Поездки: '+completedTrips()+'/'+b.trips);if(i>0&&!profile.bags.includes(i-1))missing.push('Нужен предыдущий чемодан');if(b.region&&!Exp.canTravel(b.region,Exp.storyKnown(profile)))missing.push('Открой '+Balance.story.regions[b.region].name);return missing.join(' · ')}
@@ -97,52 +99,62 @@ function drawHome(view='hub'){
   add('h2','Экспедиции',panel);
   const city=add('article','',panel,'region-card'+(open?'':' region-locked'));const image=add('img','',city);image.loading='lazy';image.decoding='async';image.src='assets/backgrounds/lost_city.webp?v=020a24ux';image.alt='Руины Затерянного города';
   const copy=add('div','',city,'region-copy');add('h3','Глава II · Затерянный город',copy);add('p',open?'Путь открыт · сложнее маршрут, ценнее награда':'Собери древнюю печать: '+Balance.story.shards.filter(id=>known.includes(id)).length+'/3',copy);
-  button(open?'Собрать чемодан →':'Посмотреть осколки',()=>{if(open)beginPrep('city');else{museumTab='exhibits';drawHome('museum')}},copy,false,'home-start');
+  button(open?'Собрать чемодан →':'Посмотреть осколки',()=>{if(open)beginPrep('city');else{museumTab='story';drawHome('museum');h.querySelector('[data-story="seal"]')?.scrollIntoView({block:'start'})}},copy,false,'home-start');
   const caveOpen=Exp.canTravel('caves',known),mapCount=Balance.story.mapFragments.filter(id=>known.includes(id)).length;
   const cave=add('article','',panel,'region-card'+(caveOpen?'':' region-locked'));const caveArt=add('img','',cave);caveArt.loading='lazy';caveArt.decoding='async';caveArt.src='assets/backgrounds/crystal_caves.webp';caveArt.alt='Кристальные пещеры';
   const caveCopy=add('div','',cave,'region-copy');add('h3','Глава III · Кристальные пещеры',caveCopy);
   add('p',caveOpen?'Путь открыт · переходы на 35% дороже по энергии':open?'Собери карту города: '+mapCount+'/4':'Сначала открой Затерянный город',caveCopy);
-  button(caveOpen?'Собрать чемодан →':'Посмотреть карту',()=>{if(caveOpen)beginPrep('caves');else{museumTab='exhibits';drawHome('museum')}},caveCopy,false,'home-start');
-  const templeOpen=Exp.canTravel('temple',known),temple=add('article','',panel,'region-card'+(templeOpen?'':' region-locked')),templeArt=add('img','',temple);templeArt.loading='lazy';templeArt.decoding='async';templeArt.src='assets/backgrounds/star_temple.webp';templeArt.alt='Храм звёзд под ночным небом';const templeCopy=add('div','',temple,'region-copy');add('h3','Глава IV · Храм звёзд',templeCopy);add('p',templeOpen?'Путь открыт · переходы на 50% дороже по энергии':'Привези Астральное ядро из Кристальных пещер',templeCopy);button(templeOpen?'Собрать чемодан →':'Посмотреть артефакт',()=>{if(templeOpen)beginPrep('temple');else{museumTab='exhibits';drawHome('museum')}},templeCopy,false,'home-start');
+  button(caveOpen?'Собрать чемодан →':'Посмотреть карту',()=>{if(caveOpen)beginPrep('caves');else{museumTab='story';drawHome('museum');h.querySelector('[data-story="map"]')?.scrollIntoView({block:'start'})}},caveCopy,false,'home-start');
+  const templeOpen=Exp.canTravel('temple',known),temple=add('article','',panel,'region-card'+(templeOpen?'':' region-locked')),templeArt=add('img','',temple);templeArt.loading='lazy';templeArt.decoding='async';templeArt.src='assets/backgrounds/star_temple.webp';templeArt.alt='Храм звёзд под ночным небом';const templeCopy=add('div','',temple,'region-copy');add('h3','Глава IV · Храм звёзд',templeCopy);add('p',templeOpen?'Путь открыт · переходы на 50% дороже по энергии':'Привези Астральное ядро из Кристальных пещер',templeCopy);button(templeOpen?'Собрать чемодан →':'Посмотреть артефакт',()=>{if(templeOpen)beginPrep('temple');else{museumTab='story';drawHome('museum');h.querySelector('[data-story="core"]')?.scrollIntoView({block:'start'})}},templeCopy,false,'home-start');
   return;
  }
  if(view==='daily'){
   profile=currentDailyProfile();
-  const bar=add('div','',h,'home-section-header');button('← Дом',()=>{drawHome();h.scrollIntoView({block:'start'})},bar);
-  add('h1','Ежедневные награды',bar);stats(h);
+  const hero=add('header','',h,'daily-hero journal-hero');button('← Дом',()=>{drawHome();h.scrollIntoView({block:'start'})},hero,false,'museum-back');
+  add('h1','Ежедневные награды',hero);
+  const wallet=add('div','',hero,'daily-wallet');icon('coins',wallet);add('strong',String(profile.coins),wallet);
   const day=RewardAds.dayKey(),state=Daily.status(profile,day),panel=add('section','',h,'daily-panel');
   add('h2','Календарь путешественника',panel);add('p','Заходи каждый день. Пропуски не обнуляют прогресс.',panel,'daily-intro');
+  const cycle=add('div','',panel,'daily-cycle');add('strong',state.completed+'/7 получено',cycle);
+  const progress=add('progress','',cycle,'museum-meter');progress.max=7;progress.value=state.completed;progress.setAttribute('aria-label','Награды цикла');
+  if(state.completed===7)add('small','Цикл завершён. Завтра начнётся новый.',cycle);
   const calendar=add('div','',panel,'daily-calendar');
   Daily.rewards.forEach((value,i)=>{
-   const completed=i<state.completed,active=i===state.index&&!state.today&&!state.back;
+   const completed=i<state.completed,active=i===state.index&&!state.today&&!state.back,today=state.today&&i===state.index;
    const cell=add('article','',calendar,'daily-day'+(i===6?' daily-final':'')+(completed?' daily-done':'')+(active?' daily-active':''));
    add('span','День '+(i+1),cell,'daily-day-label');
-   icon('coins',cell);add('strong',String(value),cell,'daily-amount');
-   if(i===6)add('small','+ случайный расходник',cell);
-   add('span',completed?'✓ Получено':active?'Доступно':'Позже',cell,'daily-day-state');
+   cell.dataset.dailyIndex=String(i);
+   icon('coins',cell);add('strong',String(today&&state.receipt?state.receipt.coins:value),cell,'daily-amount');
+   if(i===6){const bonus=add('div','',cell,'daily-bonus');const art=add('img','',bonus);art.src=today&&state.receipt?.supply?itemSrc(state.receipt.supply):'assets/ui/hud/chest.webp';art.alt='';add('small',today&&state.receipt?.supply?C.get(state.receipt.supply).name+' +1':'+ случайный расходник',bonus)}
+   add('span',today?(state.receipt?.doubled?'✓ Получено ×2':'✓ Сегодня получено'):completed?'✓ Получено':active?'Забрать сегодня':'Позже',cell,'daily-day-state');
   });
-  const box=add('section','',panel,'daily-claim');const feedback=add('p','',box,'reward-status');feedback.setAttribute('role','status');
-  function refresh(msg){if(h.dataset.view!=='daily')return;drawHome('daily');const target=h.querySelector('.reward-status');if(target)target.textContent=msg}
+  const box=add('section','',panel,'daily-claim');box.dataset.claimState=state.back?'blocked':state.today?'claimed':'ready';const feedback=add('p','',box,'reward-status');feedback.setAttribute('role','status');
+  function refresh(msg,earned=0){if(h.dataset.view!=='daily')return;drawHome('daily');const target=h.querySelector('.reward-status');if(target)target.textContent=msg;if(earned>0&&typeof GameFeedback!=='undefined')GameFeedback.show({title:'Ежедневная награда',icon:'assets/ui/hud/coins.webp',detail:'+'+earned+' монет',tone:'positive'})}
   if(state.back){add('p','Дата устройства раньше последней награды. Проверь настройки даты.',box);return}
   if(state.today){
-   const rec=state.receipt;add('h3','Сегодня получено: '+rec.coins+' монет',box);
-   if(rec.supply)add('p','Бонус дня 7: '+C.get(rec.supply).name+' +1'+(rec.reserved?' · в запасе, забери в магазине':''),box);
-   if(rec.doubled)add('p','Награда удвоена. Следующая доступна завтра.',box);
+   const rec=state.receipt;add('h3',rec?'Сегодня получено: '+rec.coins+' монет':'Сегодня награда уже получена',box);
+   if(rec?.supply)add('p','Бонус дня 7: '+C.get(rec.supply).name+' +1'+(rec.reserved?' · в запасе, забери в магазине':''),box);
+   if(rec?.doubled)add('p','Награда удвоена. Следующая доступна завтра.',box);
    else add('p','Следующая награда завтра.',box);
   }else{
    add('h3','Сегодня: '+state.base+' монет',box);
    if(state.index===6)add('p','И один случайный расходник. Если запас полный, бонус останется в резерве.',box);
-   const get=button('Получить '+state.base+' монет',()=>{if(claimDaily(day))refresh('Награда получена.');else refresh('Награда уже получена или недоступна.')},box,false,'daily-primary');
+   const get=button('Получить '+state.base+' монет',()=>{if(claimDaily(day))refresh('Награда получена.',state.base);else refresh('Награда уже получена или недоступна.')},box,false,'daily-primary');
   }
   if(RewardAds.available()&&(state.available||state.canDouble)){
    const ad=button((RewardAds.isTest()?'Тест · ':'')+(state.today?'Удвоить: +'+state.base+' монет':'Получить '+state.base*2+' монет за видео'),async()=>{
     if(ad.disabled)return;ad.disabled=true;
-    const result=await RewardAds.request('daily_coins:'+day,()=>claimDaily(day,true));
-    refresh(RewardAds.messages[result]);
+    let earned=0;
+    const result=await RewardAds.request('daily_coins:'+day,()=>{
+     const prior=Daily.status(currentDailyProfile(),day);
+     if(!claimDaily(day,true))return false;
+     const receipt=Daily.status(profile,day).receipt;earned=(receipt?.coins||0)-(prior.receipt?.coins||0);return true
+    });
+    refresh(RewardAds.messages[result],result==='granted'?earned:0);
    },box,RewardAds.busy(),'reward-button');
-  }else if(!state.today||state.canDouble)add('small','Удвоение станет доступно при подключении рекламного сервиса.',box);
+  }else if(!state.today||state.canDouble)add('small','Видео сейчас недоступно.',box);
   const reserved=Daily.supplies.reduce((sum,id)=>sum+(state.reserve[id]||0),0);
-  if(reserved){add('p','В резерве: '+reserved+' расходников.',box);button('Забрать в магазине →',()=>drawHome('shop'),box,false,'daily-entry-button')}
+  if(reserved){const reserve=add('div','',box,'daily-reserve');add('h3','В резерве: '+reserved+' расходников',reserve);for(const id of Daily.supplies)if(state.reserve[id]>0){const tile=add('div','',reserve,'daily-reserve-item');const art=add('img','',tile);art.src=itemSrc(id);art.alt='';add('span',C.get(id).name+' ×'+state.reserve[id],tile)}button('Забрать в магазине →',()=>{shopTab='supplies';drawHome('shop');h.scrollIntoView({block:'start'})},reserve,false,'daily-entry-button')}
   return;
  }
  if(view==='museum'){
@@ -153,30 +165,41 @@ function drawHome(view='hub'){
   const head=add('div','',hero,'museum-hero-head');
   button('← Дом',()=>{drawHome();h.scrollIntoView({block:'start'})},head,false,'museum-back');
   add('h1','Музей путешественника',head);stats(head);
-  const discovered=C.loot.filter(i=>profile.seen[i.id]||(profile.owned[i.id]||0)>0).length;
-  const collected=C.loot.filter(i=>(profile.owned[i.id]||0)>0).length;
+  const exhibitList=C.loot.filter(i=>!Balance.story.unique.includes(i.id));
+  const isKnown=i=>!!profile.seen[i.id]||(profile.owned[i.id]||0)>0;
+  const isOwned=i=>(profile.owned[i.id]||0)>0;
+  const discovered=exhibitList.filter(isKnown).length,collected=exhibitList.filter(isOwned).length;
+  const allStory=Exp.storyKnown(profile),storyCount=Balance.story.unique.length;
   const gallery=add('section','',h,'museum-gallery');
   const info=add('div','',gallery,'museum-gallery-head');
   add('h2','Коллекция находок',info);
-  const progress=add('div','',info,'museum-progress');
-  add('span',`Открыто ${discovered}/${C.loot.length}`,progress);
-  add('span',`В витрине ${collected}/${C.loot.length}`,progress);
-  const meter=add('progress','',info,'museum-meter');meter.max=C.loot.length;meter.value=discovered;meter.setAttribute('aria-label','Открытые экспонаты');
+  const meters=add('div','',info,'museum-overview');
+  function overview(label,value,total,art){
+   const tile=add('div','',meters,'museum-overview-tile');icon(art,tile);
+   const detail=add('div','',tile,'museum-overview-copy');add('small',label,detail);add('strong',value+'/'+total,detail);
+   const meter=add('progress','',tile,'museum-meter');meter.max=total;meter.value=value;meter.setAttribute('aria-label',label);
+  }
+  overview('Обнаружено',discovered,exhibitList.length,'journal');
+  overview('В витрине',collected,exhibitList.length,'museum');
   const summary=Collections.summary(profile),tabs=add('nav','',gallery,'museum-tabs');tabs.setAttribute('aria-label','Разделы музея');
-  for(const [id,title] of [['exhibits','Экспонаты'],['collections','Коллекции · '+summary.claimed+'/'+summary.total+(summary.ready?' · '+summary.ready+' нагр.':'')]]){
-   const b=button(title,()=>{museumTab=id;drawHome('museum')},tabs,false,'museum-tab'+(museumTab===id?' active':''));b.setAttribute('aria-pressed',String(museumTab===id));
+  for(const [id,title,art] of [['exhibits','Экспонаты','assets/ui/museum.png'],['collections','Коллекции · '+summary.claimed+'/'+summary.total+(summary.ready?' · '+summary.ready+' нагр.':''),'assets/ui/hud/chest.webp'],['story','Сюжет · '+allStory.length+'/'+storyCount,itemSrc('seal_complete')]]){
+   const b=button(title,()=>{museumTab=id;drawHome('museum')},tabs,false,'museum-tab museum-category'+(museumTab===id?' active':''));b.setAttribute('aria-pressed',String(museumTab===id));b.dataset.museumTab=id;
+   const picture=add('img','',b,'museum-tab-art');picture.src=art;picture.alt='';
   }
   if(museumTab==='collections'){
    add('p','Привези все предметы из набора и получи награду. После получения один экземпляр каждого предмета закрепляется в музее; лишние можно продавать.',gallery,'collection-intro');
    const feedback=add('p','',gallery,'collection-feedback');feedback.setAttribute('role','status');
    const sets=add('div','',gallery,'collection-grid');
-   for(const d of Collections.definitions){
-    const st=Collections.status(profile,d.id),card=add('article','',sets,'collection-card'+(st.claimed?' claimed':st.ready?' ready':''));
+   const ordered=Collections.definitions.map(d=>({d,st:Collections.status(profile,d.id)})).sort((a,b)=>Number(b.st.ready)-Number(a.st.ready)||Number(a.st.claimed)-Number(b.st.claimed)||b.st.owned.length/b.st.total-a.st.owned.length/a.st.total);
+   for(const {d,st} of ordered){
+    const card=add('article','',sets,'collection-card'+(st.claimed?' claimed':st.ready?' ready':''));
+    card.dataset.collection=d.id;card.dataset.region=d.region;card.dataset.state=st.claimed?'claimed':st.ready?'ready':'collecting';
     const top=add('div','',card,'collection-card-head');const title=add('div','',top);
     add('h3',d.name,title);add('small',d.region+' · '+d.hint,title);
-    add('strong',st.owned.length+'/'+st.total,top,'collection-progress');
+    const countBox=add('div','',top,'collection-count-block');add('strong',st.owned.length+'/'+st.total,countBox,'collection-progress');
+    if(st.ready)add('small','Награда готова',countBox,'collection-ready-label');else if(st.claimed)add('small','Завершено',countBox,'collection-ready-label');
     const bar=add('progress','',card,'museum-meter');bar.max=st.total;bar.value=st.owned.length;bar.setAttribute('aria-label',d.name+' — собранные предметы');
-    const items=add('div','',card,'collection-items');items.style.setProperty('--count',String(st.total));
+    const items=add('div','',card,'collection-items');items.style.setProperty('--count',String(st.total));items.dataset.total=String(st.total);
     for(const id of d.items){
      const have=st.owned.includes(id),slot=add('div','',items,'collection-slot'+(have?' has-item':' missing-item'));
      const art=add('img','',slot);art.loading='lazy';art.decoding='async';art.src=itemSrc(id);art.alt='';art.draggable=false;
@@ -184,15 +207,16 @@ function drawHome(view='hub'){
      add('small',have?'✓ В музее':profile.seen[id]?'Найди снова':'Не найден',slot,'collection-slot-state');
     }
     const footer=add('div','',card,'collection-footer'),reward=add('div','',footer,'collection-reward');
-    icon('coins',reward);add('strong',String(d.coins),reward);add('small','+'+d.xp+' опыта',reward);
+    icon('coins',reward);add('strong','+'+d.coins,reward);icon('trophy',reward);add('small','+'+d.xp+' опыта',reward);
     const b=button(st.claimed?'✓ Награда получена':st.ready?'Забрать награду':'Собери весь набор',()=>{
-     const success=claimCollection(d.id);drawHome('museum');const target=$('home').querySelector('.collection-feedback');if(target)target.textContent=success?'Награда получена: +'+d.coins+' монет и '+d.xp+' опыта.':'Награда уже получена или набор неполный.';
+     const success=claimCollection(d.id);drawHome('museum');const target=$('home').querySelector('.collection-feedback');if(target)target.textContent=success?'Награда получена: +'+d.coins+' монет и '+d.xp+' опыта.':'Награда уже получена или набор неполный.';if(success&&typeof GameAudio!=='undefined')GameAudio.play('reward');if(success&&typeof GameFeedback!=='undefined')GameFeedback.show({title:'Коллекция собрана',icon:'assets/ui/hud/chest.webp',detail:d.name+' · +'+d.coins+' монет и '+d.xp+' опыта',tone:'positive'});
     },footer,!st.ready,'collection-claim');
     if(st.claimed)add('p','Экспонаты закреплены. Дубликаты можно продать.',card,'collection-locked-note');
    }
    return;
   }
-  const story=add('section','',gallery,'story-panel');const known=Exp.storyKnown(profile),open=Exp.canTravel('city',known);
+  if(museumTab==='story'){
+  const story=add('section','',gallery,'story-panel museum-story-card');story.dataset.story='seal';const known=Exp.storyKnown(profile),open=Exp.canTravel('city',known);
   add('h2','Древняя печать',story);add('p',open?'Печать восстановлена! Открыт Затерянный город.':'Привези домой три разных осколка, чтобы открыть Затерянный город.',story);
   const track=add('progress','',story,'museum-meter');track.max=3;track.value=Balance.story.shards.filter(id=>known.includes(id)).length;track.setAttribute('aria-label','Осколки печати');add('p',Balance.story.shards.filter(id=>known.includes(id)).length+'/3 осколка',story);
   const slots=add('div','',story,'story-shards');
@@ -202,7 +226,8 @@ function drawHome(view='hub'){
    add('strong',C.get(id).name.split(': ')[1],slot);add('small',got?'Привезён':Balance.story.clues[index],slot);
   }
   if(open){const art=add('img','',story,'story-seal');art.loading='lazy';art.decoding='async';art.src=itemSrc('seal_complete');art.alt='Восстановленная печать';button('В Затерянный город →',()=>beginPrep('city'),story,false,'home-start')}
-  const mapPanel=add('section','',gallery,'story-panel'),mapOpen=Exp.canTravel('caves',known),mapCount=Balance.story.mapFragments.filter(id=>known.includes(id)).length;
+  const mapPanel=add('section','',gallery,'story-panel museum-story-card'),mapOpen=Exp.canTravel('caves',known),mapCount=Balance.story.mapFragments.filter(id=>known.includes(id)).length;
+  mapPanel.dataset.story='map';
   add('h2','Древняя карта подземелий',mapPanel);
   add('p',mapOpen?'Карта восстановлена! Открыты Кристальные пещеры.':open?'Найди четыре части карты в городе и привези их домой.':'Открой Затерянный город, чтобы начать поиски карты.',mapPanel);
   const mapMeter=add('progress','',mapPanel,'museum-meter');mapMeter.max=4;mapMeter.value=mapCount;mapMeter.setAttribute('aria-label','Части карты');
@@ -212,8 +237,11 @@ function drawHome(view='hub'){
    add('strong',C.get(id).name.split(': ')[1],slot);add('small',got?'Привезён':Balance.story.mapClues[index],slot);
   }
   if(mapOpen){const art=add('img','',mapPanel,'story-seal');art.loading='lazy';art.decoding='async';art.src=itemSrc('map_complete');art.alt='Собранная карта';button('В Кристальные пещеры →',()=>beginPrep('caves'),mapPanel,false,'home-start')}
-  if(mapOpen){const core=add('section','',gallery,'story-panel');add('h2','Астральный механизм',core);const got=known.includes('astral_core');add('p',got?'Астральное ядро найдено. Странный компас указал путь к Храму звёзд.':'Найди зал механизма в пещерах. Зажги девять кристаллов и привези ядро домой.',core);if(got){const img=add('img','',core,'story-seal');img.src=itemSrc('astral_core');img.alt='Астральное ядро';if(Exp.canTravel('temple',known))button('В Храм звёзд →',()=>beginPrep('temple'),core,false,'home-start')}}
-  if(Exp.canTravel('temple',known)){const temple=add('section','',gallery,'story-panel');add('h2','Небесный навигатор',temple);const got=known.includes('star_navigator');add('p',got?'Навигатор показал неизвестное созвездие. Компас ожил. История продолжится.':'Восстанови порядок созвездий в центральном святилище и привези навигатор домой.',temple);if(got){const art=add('img','',temple,'story-seal');art.loading='lazy';art.decoding='async';art.src=itemSrc('star_navigator');art.alt='Звёздный навигатор'}}
+  if(mapOpen){const core=add('section','',gallery,'story-panel museum-story-card');core.dataset.story='core';add('h2','Астральный механизм',core);const got=known.includes('astral_core');add('p',got?'Астральное ядро найдено. Странный компас указал путь к Храму звёзд.':'Найди зал механизма в пещерах. Зажги девять кристаллов и привези ядро домой.',core);if(got){const img=add('img','',core,'story-seal');img.src=itemSrc('astral_core');img.alt='Астральное ядро';if(Exp.canTravel('temple',known))button('В Храм звёзд →',()=>beginPrep('temple'),core,false,'home-start')}}
+  if(!mapOpen){const lockedCore=add('section','',gallery,'story-panel museum-story-card');lockedCore.dataset.story='core';add('h2','Астральный механизм',lockedCore);add('p','Сначала восстанови карту и открой Кристальные пещеры.',lockedCore);icon('lock',lockedCore)}
+  if(Exp.canTravel('temple',known)){const temple=add('section','',gallery,'story-panel museum-story-card');temple.dataset.story='navigator';add('h2','Небесный навигатор',temple);const got=known.includes('star_navigator');add('p',got?'Навигатор показал неизвестное созвездие. Компас ожил. История продолжится.':'Восстанови порядок созвездий в центральном святилище и привези навигатор домой.',temple);if(got){const art=add('img','',temple,'story-seal');art.loading='lazy';art.decoding='async';art.src=itemSrc('star_navigator');art.alt='Звёздный навигатор'}}
+  return;
+  }
   const filters=add('div','',gallery,'museum-filters');
   function filterRow(label,values,current,set){
    const row=add('div','',filters,'museum-filter-row');add('span',label,row);
@@ -222,20 +250,26 @@ function drawHome(view='hub'){
   }
   filterRow('Регион',[['all','Все'],['island','Остров'],['city','Город'],['caves','Пещеры'],['temple','Храм']],museumRegion,id=>museumRegion=id);
   filterRow('Редкость',[['all','Все'],...Object.entries(LootCatalog.rarity).map(([id,r])=>[id,r.label])],museumRarity,id=>museumRarity=id);
-  const visible=C.loot.filter(i=>!Balance.story.unique.includes(i.id)&&(museumRegion==='all'||[museumRegion,'both'].includes(LootCatalog.region(i.id)))&&(museumRarity==='all'||LootCatalog.tier(i.id)===museumRarity));
-  add('p','Экспонатов: '+visible.length,filters,'museum-filter-count');
+  filterRow('Статус',[['all','Все'],['owned','В витрине'],['missing','Не найдены'],['archived','Нет в витрине']],museumStatus,id=>museumStatus=id);
+  const visible=exhibitList.filter(i=>(museumRegion==='all'||[museumRegion,'both'].includes(LootCatalog.region(i.id)))&&(museumRarity==='all'||LootCatalog.tier(i.id)===museumRarity)&&(museumStatus==='all'||(museumStatus==='owned'&&isOwned(i))||(museumStatus==='missing'&&!isKnown(i))||(museumStatus==='archived'&&isKnown(i)&&!isOwned(i))));
+  const filterFoot=add('div','',filters,'museum-filter-foot');add('p','Экспонатов: '+visible.length,filterFoot,'museum-filter-count');
+  if(museumRegion!=='all'||museumRarity!=='all'||museumStatus!=='all')button('Сбросить',()=>{museumRegion=museumRarity=museumStatus='all';drawHome('museum')},filterFoot,false,'museum-filter-reset');
+  if(!visible.length){add('p','Нет экспонатов с такими фильтрами.',gallery,'museum-empty');return}
   const grid=add('div','',gallery,'museum-grid');
   for(const i of visible){
    const frameInfo=LootCatalog.info(i.id);
    const count=profile.owned[i.id]||0,known=!!profile.seen[i.id]||count>0;
    const card=add('article','',grid,'museum-card '+(!known?'is-locked':count?'is-owned':'is-archived'));
-   const frame=add('div','',card,'museum-case');
+   card.dataset.exhibit=i.id;card.dataset.rarity=known?LootCatalog.tier(i.id):'unknown';
+   const details=()=>{const set=Collections.byId[Collections.byItem[i.id]];const description=Balance.lootInfo[i.id]?.[2]||frameInfo[2]||'';const details=[frameInfo[1],description,(count?'В витрине: '+count:'Обнаружено, но отсутствует в витрине'),set?'Коллекция: '+set.name+' · '+set.hint:''].filter(Boolean).join('\n\n');GameUI.notice(details,{title:i.name,art:itemSrc(i.id)})};
+   const frame=known&&typeof GameUI!=='undefined'?button('',details,card,false,'museum-case museum-inspect'):add('div','',card,'museum-case');
+   if(known&&typeof GameUI!=='undefined'){frame.setAttribute('aria-label','Рассмотреть '+i.name);frame.title='Рассмотреть экспонат'}
    frame.dataset.frame=known?frameInfo[0]:'common';
    const specimen=add('img','',frame,'museum-specimen');
    specimen.loading='lazy';specimen.decoding='async';specimen.src=known?itemSrc(i.id):'assets/ui/hud/lock.webp';specimen.alt='';specimen.draggable=false;
    if(known&&count)add('span','×'+count,frame,'museum-count');
    add('h3',known?i.name:'Неизвестная находка',card);
-   add('p',!known?'Не обнаружено':count?frameInfo[1]:'Обнаружено · не в витрине',card,'museum-state');
+   const state=add('p',!known?'Не обнаружено':count?frameInfo[1]:'Обнаружено · не в витрине',card,'museum-state');state.dataset.state=!known?'unknown':count?'owned':'archived';
    if(known&&Balance.lootInfo[i.id])add('p',Balance.lootInfo[i.id][2],card,'museum-note');
    if(known&&count&&prices[i.id]){
     const sale=Collections.saleInfo(profile,i.id,prices),set=Collections.byId[sale.setId];
@@ -260,22 +294,26 @@ function drawHome(view='hub'){
   add('h1','Лавка путешественника',head);stats(head);
   const panel=add('section','',h,'shop-panel');
   const shopTabs=add('nav','',panel,'museum-tabs shop-tabs');shopTabs.setAttribute('aria-label','Разделы лавки');
-  for(const [id,title] of [['all','Все'],['supplies','Расходники'],['upgrades','Улучшения'],['gear','Снаряжение'],['bags','Чемоданы']]){
-   const b=button(title,()=>{shopTab=id;drawHome('shop')},shopTabs,false,'museum-tab'+(shopTab===id?' active':''));b.setAttribute('aria-pressed',String(shopTab===id))
+  for(const [id,title,art] of [['all','Все','assets/ui/shop.png'],['supplies','Расходники',itemSrc('water')],['upgrades','Улучшения',itemSrc('torch')],['gear','Снаряжение',itemSrc('binoculars')],['bags','Чемоданы','assets/ui/bag.png']]){
+   const b=button('',()=>{shopTab=id;drawHome('shop');$('home').querySelector('.shop-tabs')?.scrollIntoView({block:'nearest',behavior:'auto'})},shopTabs,false,'museum-tab shop-tab'+(shopTab===id?' active':''));
+   const iconArt=add('img','',b,'shop-tab-art');iconArt.src=art;iconArt.alt='';add('span',title,b);b.setAttribute('aria-pressed',String(shopTab===id));b.dataset.shopCategory=id;
   }
   const section=id=>{const el=add('section','',panel,'shop-section');el.hidden=shopTab!=='all'&&shopTab!==id;return el};
   const status=add('p','',panel,'shop-status');status.setAttribute('role','status');
   const suppliesSection=section('supplies'),upgradesSection=section('upgrades'),gearSection=section('gear'),bagsSection=section('bags');
   function refresh(message,purchased=false){drawHome('shop');const feedback=$('home').querySelector('.shop-status');if(feedback)feedback.textContent=message;if(purchased&&typeof GameCelebration!=='undefined')GameCelebration.purchase(message)}
-  function product(id,title,info,price,disabled,fn,notice,upgrade=false){
-   const card=add('article','',grid,'shop-card'+(upgrade?' shop-upgrade':''));
+  function product(id,title,info,price,disabled,fn,notice,kind='supply',state='available'){
+   const card=add('article','',grid,'shop-card'+(kind!=='supply'?' shop-upgrade':''));
+   card.dataset.product=id;card.dataset.kind=kind;card.dataset.state=state;
    const frame=add('div','',card,'shop-product-art');
    const art=add('img','',frame);art.loading='lazy';art.decoding='async';art.src=id==='bag'?'assets/ui/bag.png':itemSrc(id);art.alt='';art.draggable=false;
    const body=add('div','',card,'shop-product-copy');add('h3',title,body);add('p',info,body,'shop-product-info');
-   if(notice)add('p',notice,body,'shop-product-notice');
+   if(notice){const note=add('p',notice,body,'shop-product-notice');note.dataset.state=state}
    const action=button('',fn,card,disabled,'shop-buy');
-   if(price!==null){icon('coins',action);add('span',(upgrade?'Купить за ':'Пополнить за ')+price,action)}
-   else add('span',upgrade?'Улучшено':'Запас полон',action);
+   if(price!==null){icon('coins',action);add('span',(kind==='supply'?'Пополнить за ':'Купить за ')+price,action)}
+   else add('span',kind==='supply'?'Запас полон':kind==='gear'?'На складе':'Максимум',action);
+   if(state==='locked')icon('lock',frame);
+   if(price!==null&&profile.coins<price)add('small','Не хватает '+(price-profile.coins)+' монет',body,'shop-shortfall');
    return body;
   }
   if(typeof Daily!=='undefined'){
@@ -293,7 +331,8 @@ function drawHome(view='hub'){
   let grid=add('div','',suppliesSection,'shop-grid');
   for(const id of Object.keys(costs)){
    const cost=refillPrice(profile,id),max=gearCapacity(profile,id),current=gearCharge(profile,id),full=current>=max;
-   const body=product(id,C.get(id).name,`Запас: ${current}/${max}`,cost,full||profile.coins<cost,()=>{if(purchaseSupply(id))refresh(C.get(id).name+': запас пополнен.',true)},full?'Запас полон':profile.coins<cost?(profile.coins>=costs[id]?'Не хватает на полный запас':'Недостаточно монет'):'');
+   const state=full?'owned':profile.coins<cost?'poor':current===0?'empty':'available';
+   const body=product(id,C.get(id).name,`Запас: ${current}/${max}`,full?null:cost,full||profile.coins<cost,()=>{if(purchaseSupply(id))refresh(C.get(id).name+': запас пополнен.',true)},full?'':current===0?'Запас исчерпан':profile.coins<cost&&profile.coins>=costs[id]?'Можно купить по одному':'','supply',state);
    add('p',Balance.supplyInfo[id]+' · '+C.get(id).w+'×'+C.get(id).h,body,'shop-product-info');const m=add('progress','',body,'shop-stock-meter');m.max=max;m.value=current;m.setAttribute('aria-label','Текущий запас');
    if(max-current>1)button('Пополнить +1 за '+costs[id],()=>{if(purchaseSupply(id,1))refresh(C.get(id).name+': +1 заряд.',true)},body,profile.coins<costs[id],'shop-single-charge');
   }
@@ -314,7 +353,7 @@ function drawHome(view='hub'){
        const n=RewardAds.grantSupply(profile,id,gearCapacity(profile,id),RewardAds.dayKey());return !!n&&store(n)
       });
       if($('home').dataset.view==='shop')refresh(RewardAds.messages[result]);
-     },box,false,'reward-button');icon('video',b);
+     },box,false,'reward-button');
     }
    }
   }
@@ -323,30 +362,67 @@ function drawHome(view='hub'){
   grid=add('div','',upgradesSection,'shop-grid');
   for(const [id,base] of Object.entries(Balance.upgrades)){
    const u=nextUpgrade(profile,id),lvl=upgradeLevel(profile,id),max=1+Balance.levels[id].length;
-   product(id,base.name,'Уровень '+(lvl+1)+'/'+(max+1)+' · '+gearCapacity(profile,id)+' зарядов'+(u?' → '+u.capacity:''),u?.price??null,!u||!gearOwned(id)||profile.coins<u.price,()=>{if(purchaseUpgrade(id))refresh(base.name+': улучшение куплено.',true)},!u?'Максимальный уровень':!gearOwned(id)?'Сначала купи инструмент':profile.coins<u.price?'Недостаточно монет':'Новый запас при выходе',true);
+   const state=!u?'owned':!gearOwned(id)?'locked':profile.coins<u.price?'poor':'available';
+   const body=product(id,base.name,'Уровень '+(lvl+1)+'/'+(max+1)+' · '+gearCapacity(profile,id)+' зарядов'+(u?' → '+u.capacity:''),u?.price??null,!u||!gearOwned(id)||profile.coins<u.price,()=>{if(purchaseUpgrade(id))refresh(base.name+': улучшение куплено.',true)},!u?'Максимальный уровень':!gearOwned(id)?'Сначала купи инструмент':u?'Тот же размер предмета':'','upgrade',state);
+   const levels=add('div','',body,'shop-levels');levels.setAttribute('aria-label','Уровень '+(lvl+1)+' из '+(max+1));for(let k=0;k<=max;k++)add('span','',levels,'shop-level'+(k<=lvl?' reached':''));
   }
   add('h2','Новое снаряжение',gearSection);grid=add('div','',gearSection,'shop-grid');
   for(const [id,g] of Object.entries(Balance.gear)){
    const bought=gearOwned(id),i=C.get(id),requirement=gearRequirement(id);
-   product(id,i.name,i.w+'×'+i.h+' · '+g.description,bought?null:g.price,bought||!!requirement||profile.coins<g.price,()=>{if(purchaseGear(id))refresh(i.name+' доступен на складе.',true)},bought?'На складе':requirement|| (profile.coins<g.price?'Недостаточно монет':'Доступно для покупки'),true);
+   product(id,i.name,i.w+'×'+i.h+' · '+g.description,bought?null:g.price,bought||!!requirement||profile.coins<g.price,()=>{if(purchaseGear(id))refresh(i.name+' доступен на складе.',true)},bought?'':requirement||'','gear',bought?'owned':requirement?'locked':profile.coins<g.price?'poor':'available');
   }
   add('h2','Чемоданы',bagsSection);add('p','Больше места — редкая привилегия. Требуются результативные поездки, предыдущий чемодан и, для старших моделей, открытие новой главы.',bagsSection,'shop-intro');grid=add('div','',bagsSection,'shop-grid');
   for(const [i,b] of Balance.bags.entries()){
    const bought=profile.bags.includes(i),active=profile.activeBag===i,requirement=bagRequirement(i),locked=!!requirement;
-   const card=add('article','',grid,'shop-card shop-upgrade');
-   const frame=add('div','',card,'shop-product-art');icon('bag',frame);
+   const card=add('article','',grid,'shop-card shop-upgrade shop-bag-card');
+   card.dataset.product='bag-'+i;card.dataset.kind='bag';card.dataset.state=active?'active':bought?'owned':locked?'locked':profile.coins<b.price?'poor':'available';
+   const frame=add('div','',card,'shop-product-art shop-bag-art');icon('bag',frame);if(!bought&&locked)icon('lock',frame);
    const body=add('div','',card,'shop-product-copy');add('h3',b.name,body);add('p',b.w+'×'+b.h+' · '+b.w*b.h+' клеток',body,'shop-product-info');
-   add('p',bought?(active?'Используется':'В коллекции'):requirement||'Требования выполнены',body,'shop-product-notice');
-   button(bought?(active?'Выбран':'Выбрать'):'Купить за '+b.price,()=>{if(bought){if(selectBag(i))refresh('Чемодан выбран. Не поместившиеся вещи возвращены на склад.')}else if(purchaseBag(i))refresh('Чемодан куплен. Его можно выбрать.',true)},card,active||(!bought&&(locked||profile.coins<b.price)),'shop-buy');
+   const preview=add('div','',body,'shop-bag-preview');preview.setAttribute('role','img');preview.setAttribute('aria-label','Схема чемодана '+b.w+' на '+b.h);preview.setAttribute('style','--bag-cols:'+b.w+';--bag-rows:'+b.h);
+   for(let k=0;k<b.w*b.h;k++)add('span','',preview,'shop-bag-cell').setAttribute('aria-hidden','true');
+   const note=add('p',bought?(active?'Используется':'В коллекции'):requirement||'Требования выполнены',body,'shop-product-notice');note.dataset.state=card.dataset.state;
+   if(!bought&&b.trips>0){const trips=completedTrips();const meter=add('progress','',body,'shop-stock-meter');meter.max=b.trips;meter.value=Math.min(trips,b.trips);meter.setAttribute('aria-label','Результативные поездки: '+trips+' из '+b.trips)}
+   if(!bought&&profile.coins<b.price)add('small','Не хватает '+(b.price-profile.coins)+' монет',body,'shop-shortfall');
+   const action=button('',()=>{if(bought){if(selectBag(i))refresh('Чемодан выбран. Не поместившиеся вещи возвращены на склад.')}else if(purchaseBag(i))refresh('Чемодан куплен. Его можно выбрать.',true)},card,active||(!bought&&(locked||profile.coins<b.price)),'shop-buy');
+   if(!bought)icon('coins',action);add('span',bought?(active?'Выбран':'Выбрать'):'Купить за '+b.price,action);
   }
   return;
  }
- const bar=add('div','',h,'home-section-header');button('← Дом',()=>{drawHome();h.scrollIntoView({block:'start'})},bar);
- const titles={journal:'Журнал поездок'};
- add('h1',titles[view],bar);stats(h);
- const panel=add('div','',h,'home-section-panel');
  if(view==='journal'){
-  if(!profile.history.length)add('p','Здесь появятся записи после первой экспедиции.',panel);
-  for(const t of profile.history){const d=add('details','',panel,'home-data-row');add('summary',t.ending+' · '+(t.reward.coins+(t.adBonus||0))+' монет',d);add('p',t.log.join(' → '),d);if(t.adBonus)add('p','Бонус за видео: +'+t.adBonus+' монет',d)}
+  const hero=add('header','',h,'journal-hero');button('← Дом',()=>{drawHome();h.scrollIntoView({block:'start'})},hero,false,'museum-back');
+  add('h1','Журнал поездок',hero);const overview=add('div','',hero,'journal-overview');
+  for(const [label,value,art] of [['Поездок',profile.history.length,'journal'],['Результативных',completedTrips(),'trophy'],['Заработано в поездках',profile.history.reduce((sum,t)=>sum+tripCoins(t),0),'coins']]){
+   const tile=add('div','',overview,'journal-stat');icon(art,tile);add('strong',String(value),tile);add('small',label,tile);
+  }
+  const panel=add('section','',h,'journal-panel');
+  if(!profile.history.length){const empty=add('div','',panel,'journal-empty');icon('journal',empty);add('h2','Первая экспедиция впереди',empty);add('p','Отправься на остров, чтобы начать историю путешествий.',empty);button('Собрать чемодан →',()=>beginPrep('island'),empty,false,'home-start');return}
+  const filters=add('nav','',panel,'journal-filters');filters.setAttribute('aria-label','Результаты поездок');
+  for(const [id,title] of [['all','Все'],['qualified','Результативные'],['other','Без зачёта']]){
+   const b=button(title,()=>{journalFilter=id;journalLimit=12;drawHome('journal')},filters,false,'museum-filter'+(journalFilter===id?' active':''));b.setAttribute('aria-pressed',String(journalFilter===id));b.dataset.journalFilter=id;
+  }
+  const rows=profile.history.map((t,i)=>({t,index:profile.history.length-i})).filter(({t})=>journalFilter==='all'||qualifyingTrip(t)===(journalFilter==='qualified'));
+  if(!rows.length){add('p','Пока нет поездок с таким результатом.',panel,'journal-empty');return}
+  const gallery=add('div','',panel,'journal-list');
+  const artByRegion={island:'assets/scenes/beach.webp',city:'assets/backgrounds/lost_city.webp',caves:'assets/backgrounds/crystal_caves.webp',temple:'assets/backgrounds/star_temple.webp'};
+  for(const {t,index} of rows.slice(0,journalLimit)){
+   const qualified=qualifyingTrip(t),reward=t.reward||{},loot=Array.isArray(t.loot)?t.loot.filter(id=>C.get(id)?.loot):[],log=Array.isArray(t.log)?t.log:[];
+   const card=add('details','',gallery,'journal-trip');card.dataset.tripStatus=qualified?'qualified':t.ending==='Экспедиция провалена'?'failed':'other';
+   const summary=add('summary','',card,'journal-trip-summary');
+   const scene=add('img','',summary,'journal-trip-art');scene.src=artByRegion[t.region]||'assets/ui/journal.png';scene.alt='';scene.loading='lazy';scene.decoding='async';
+   const copy=add('div','',summary,'journal-trip-copy');add('small','Поездка №'+index+' · '+(Balance.story.regions[t.region]?.name||'Регион не указан'),copy,'journal-trip-region');
+   add('strong',t.ending||'Завершённая поездка',copy,'journal-trip-result');
+   const chips=add('div','',copy,'journal-trip-chips');
+   const money=add('span','',chips,'journal-chip');icon('coins',money);add('b',String(tripCoins(t)),money);
+   const xp=add('span','',chips,'journal-chip');icon('trophy',xp);add('b',String(Number.isFinite(reward.xp)?reward.xp:0),xp);
+   const carried=add('span','',chips,'journal-chip');icon('bag',carried);add('b',String(loot.length),carried);
+   const label=add('span',qualified?'Засчитана':'Без зачёта',copy,'journal-trip-label');
+   const body=add('div','',card,'journal-trip-body');
+   if(loot.length){add('h3','Привезённые находки',body);const artifacts=add('div','',body,'journal-loot');for(const id of loot){const tile=add('div','',artifacts,'journal-loot-card');tile.dataset.rarity=LootCatalog.tier(id);const img=add('img','',tile);img.src=itemSrc(id);img.alt='';img.loading='lazy';add('small',C.get(id).name,tile)}}else add('p','Нет привезённых находок.',body,'journal-note');
+   const breakdown=[['Маршрут',reward.base],['Исследование',reward.exploration],['Находки',reward.finds],['Новые экспонаты',reward.discovery],['Бонус за видео',t.adBonus]].filter(([,n])=>Number.isFinite(n)&&n>0);
+   if(breakdown.length){add('h3','Награда',body);const list=add('div','',body,'journal-reward');for(const [name,n] of breakdown){const row=add('div','',list);add('span',name,row);add('strong','+'+n,row)}}
+   if(log.length){add('h3','Ход экспедиции',body);const list=add('ol','',body,'journal-timeline');for(const entry of log)add('li',String(entry),list)}
+  }
+  if(rows.length>journalLimit)button('Показать ещё '+Math.min(12,rows.length-journalLimit)+' поездок',()=>{journalLimit+=12;drawHome('journal')},panel,false,'journal-more');
+  return;
  }
 }
