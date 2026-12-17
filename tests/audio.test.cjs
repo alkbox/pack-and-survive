@@ -2,7 +2,7 @@ const assert=require('node:assert/strict'),fs=require('fs');
 const {AudioCore:A}=require('../audio.js');
 const tick=()=>new Promise(r=>setImmediate(r));
 (async()=>{
- assert.deepEqual(A.normalize({music:false,sound:'bad',musicVolume:200,soundVolume:-15,motion:false}),{music:false,sound:true,musicVolume:100,soundVolume:0,motion:false});
+ assert.deepEqual(A.normalize({music:false,sound:'bad',musicVolume:200,soundVolume:-15,motion:false}),{music:false,sound:true,musicVolume:100,soundVolume:0,ambient:true,ambientVolume:55,motion:false});
  let raw=null,loads=[],sources=[],osc=[],gains=[],pending;
  const storage={getItem:()=>raw,setItem:(k,v)=>raw=v};
  const ctx={state:'suspended',currentTime:0,destination:{},resume:async()=>{ctx.state='running'},suspend:async()=>{ctx.state='suspended'},createGain(){const g={gain:{value:0,setValueAtTime(){},exponentialRampToValueAtTime(){}},connect(){},disconnect(){}};gains.push(g);return g},createBufferSource(){let s={loop:false,started:false,stopped:false,connect(){},disconnect(){},start(){s.started=true},stop(){s.stopped=true}};sources.push(s);return s},createOscillator(){let o={frequency:{},connect(){},disconnect(){},start(){},stop(){}};osc.push(o);return o}};

@@ -19,6 +19,18 @@
   if(['I09','I10'].includes(node))return 'camp';
   return 'dust';
  }
+ function ambience(node,region,ending){
+  if(ending)return 'room';
+  if(node==='I03')return 'rain';
+  if(region==='city')return 'ruins';
+  if(region==='caves')return 'cave';
+  if(region==='temple')return 'temple';
+  if(['I01','I06'].includes(node))return 'coast';
+  if(['I02','I11'].includes(node))return 'jungle';
+  if(['I08','I13'].includes(node))return 'cave';
+  if(['I09','I10'].includes(node))return 'camp';
+  return 'ruins';
+ }
  // The presentation catalog contains no balancing values; the effect is read from the actual saved transition.
  const eventArt={
   island_heat:['Палящий зной','Жаркий воздух и солнце отнимают силы.','heat','heat'],
@@ -73,6 +85,6 @@
   ['thermos','+45 энергии',s.energy===100],['bandage','+20 здоровья',s.hp===100],
   ['battery','Зарядить фонарик',!s.bag.some(p=>p.id==='torch'&&p.charges<Exp.torchLimit(s))]
  ].filter(([id])=>Exp.has(s,id))}
- const JourneyView={scene,atmosphere,route,used,supplies,situation,eventCard};
+ const JourneyView={scene,atmosphere,ambience,route,used,supplies,situation,eventCard};
  if(typeof module==='object')module.exports={JourneyView};else root.JourneyView=JourneyView;
 })(typeof globalThis!=='undefined'?globalThis:this);
