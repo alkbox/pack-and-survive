@@ -1,0 +1,73 @@
+/* Alpha 21 — crafted mechanisms. Rules and reward providers live in unchanged game logic. */
+#journey .puzzle-panel{
+ --puzzle-rim:#ae8c55;--puzzle-light:#f6d69a;--puzzle-dark:#281c13;
+ display:grid;gap:12px;padding:13px;border:1px solid var(--puzzle-rim);
+ background:linear-gradient(145deg,#453221,#231b14);box-shadow:0 6px 22px #0005,inset 0 0 0 3px #140d0855;border-radius:14px;min-width:0;
+}
+#journey .puzzle-lights{--puzzle-rim:#719ba4;--puzzle-light:#beeee9;--puzzle-dark:#142a30;background:linear-gradient(145deg,#263f43,#18252b)}
+#journey .puzzle-sequence{--puzzle-rim:#a296bc;--puzzle-light:#e4d3ff;--puzzle-dark:#211e35;background:linear-gradient(145deg,#3b3049,#231d2b)}
+.puzzle-head{display:grid;grid-template-columns:minmax(0,1fr) 78px;align-items:center;gap:12px}
+#journey .puzzle-heading h2{color:var(--puzzle-light);margin:0 0 6px;font-size:clamp(20px,4.7vw,25px)}
+.puzzle-heading .puzzle-intro{font:14px/1.45 system-ui;color:#eadac0}
+.puzzle-prize{display:grid;justify-items:center;gap:2px;align-content:center;min-width:0;background:radial-gradient(ellipse,#ad8a4c26,#1b130e80);border:1px solid var(--puzzle-rim);padding:5px;border-radius:10px}
+.puzzle-prize img{width:100%;height:62px;object-fit:contain;filter:drop-shadow(0 3px 4px #000a)}
+.puzzle-prize small{color:var(--puzzle-light);font-size:10px;text-align:center;line-height:1.2}
+.puzzle-stage{position:relative;display:grid;gap:10px;padding:13px 10px;border:1px solid var(--puzzle-rim);border-radius:11px;background:linear-gradient(125deg,#251b13f2,#3a2a19df),url('assets/scenes/shrine.webp') center/cover;box-shadow:inset 0 0 20px #0008;min-width:0}
+.puzzle-mosaic .puzzle-stage{background-image:linear-gradient(145deg,#211710ed,#49341fda),url('assets/scenes/ruins.webp')}
+.puzzle-rings .puzzle-stage{background-image:linear-gradient(145deg,#251b16e8,#382b20e8),url('assets/backgrounds/lost_city.webp')}
+.puzzle-lights .puzzle-stage{background-image:linear-gradient(145deg,#0d232bd9,#14282bf5),url('assets/backgrounds/crystal_caves.webp')}
+.puzzle-sequence .puzzle-stage{background-image:linear-gradient(145deg,#211a30df,#2a2235eb),url('assets/backgrounds/star_temple.webp')}
+#journey .puzzle-clue{padding:10px 12px;border:1px solid #e8c788;border-radius:7px;background:linear-gradient(145deg,#ead5a3,#c49e60);box-shadow:0 3px 6px #0005;color:#332318;font:600 14px/1.45 Georgia,serif;text-align:center;overflow-wrap:anywhere}
+.puzzle-sequence .puzzle-clue{background:linear-gradient(145deg,#d9d0e7,#b1a2c9);border-color:#e3daf5;color:#302641}
+.puzzle-stage button{min-width:0;touch-action:manipulation}
+.puzzle-panel button:focus-visible{outline:3px solid #fff0ab;outline-offset:2px}
+.puzzle-panel .lock-board{padding:11px 6px;border:3px double #b19258;border-radius:12px;background:linear-gradient(160deg,#57402b,#20170f);gap:7px}
+.puzzle-panel .lock-dial{position:relative;aspect-ratio:0.9;border:2px solid #bf985c;border-radius:48% 48% 18% 18%;background:radial-gradient(circle at 50% 40%,#735d3b 0 35%,#342316 36% 41%,#ac8449 42% 45%,#44311c 46% 65%,#302219 66%);box-shadow:inset 0 2px 6px #0009,0 3px 4px #0009;padding:7px 3px 5px}
+.lock-dial .lock-glyph{font-size:clamp(30px,8vw,48px);text-shadow:0 0 8px #f6c45f55,0 2px 3px #000;color:#ffe1a0}
+.lock-dial .lock-turn{font:700 14px/1 system-ui;color:#f8cc79;margin-top:3px}
+.puzzle-panel .puzzle-primary{min-height:46px;color:#fff4d8;background:linear-gradient(#8f793b,#514321);border-color:#e0bb70;box-shadow:0 3px 0 #16110b}
+.puzzle-panel .mosaic-board{padding:9px;gap:4px;width:min(100%,290px);border:3px double #cdac6c;background:linear-gradient(135deg,#665036,#241b12);box-shadow:0 4px 8px #0008}
+.puzzle-panel .mosaic-tile{min-width:0;border:1px solid #a48a5f;border-radius:5px;background-color:#3c2d20;box-shadow:inset 0 0 0 2px #c5a36d33,0 2px 3px #0008}
+.puzzle-panel .mosaic-tile.tile-selected{outline:3px solid #ffdc84;outline-offset:-3px;box-shadow:0 0 14px #ffe4a3aa}
+.puzzle-panel .mosaic-guide{padding:6px 10px;border:1px solid #8b724e;border-radius:8px;background:#1f1810a8;justify-content:center;gap:10px}
+.puzzle-panel .mosaic-guide img{width:70px;height:70px;object-fit:contain}
+.puzzle-panel .mosaic-guide small{font-size:12px;color:#ead3a3}
+.puzzle-panel .rings-face{width:min(100%,272px);border:5px double #d0aa67;background:radial-gradient(circle,#3c3022 0 21%,#916b39 22% 23%,#302115 24% 59%,#73562d 60% 62%,#312419 63%);box-shadow:inset 0 0 20px #000b,0 5px 15px #0008;margin:18px auto 5px}
+.puzzle-panel .puzzle-ring{border:3px double #cbab72;background:repeating-conic-gradient(from 0deg,#c59b5e66 0deg 1.5deg,transparent 1.5deg 30deg);box-shadow:inset 0 0 8px #0008}
+.puzzle-panel .ring-0{inset:5%}.puzzle-panel .ring-1{inset:20%;background-color:#51412b}.puzzle-panel .ring-2{inset:35%;background-color:#33273a;border-color:#a695c4}
+.puzzle-panel .ring-star{color:#ffe3a3;filter:drop-shadow(0 0 3px #fff0aa80);z-index:2}
+.puzzle-panel .ring-2 .ring-star{color:#e5cafc}
+.rings-medallion{position:absolute;inset:43%;border:1px solid #b59863;border-radius:50%;display:grid;place-items:center;background:radial-gradient(#85693e,#37291d);color:#e8c888;font:700 clamp(12px,4vw,25px)/1 Georgia,serif;pointer-events:none}
+.puzzle-panel .ring-controls{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.puzzle-panel .ring-controls button{font-size:clamp(11px,3vw,13px);padding:9px 3px;background:linear-gradient(#5c472d,#312419);border-color:#9c7d4d}
+.puzzle-panel .ring-controls .ring-aligned{background:linear-gradient(#4b6636,#293b24);border-color:#a6c484;color:#e0f0c4}
+.puzzle-panel .crystal-board{width:min(100%,292px);padding:9px;border:3px double #91b6b9;background:radial-gradient(#34525a,#12232b);gap:6px;border-radius:12px}
+.puzzle-panel .crystal-switch{min-height:44px;background:radial-gradient(ellipse at 50% 45%,#263d42,#14232b 70%);border:1px solid #56777c;border-radius:8px;box-shadow:inset 0 1px 5px #0008;position:relative;padding:4px}
+.crystal-art{width:88%;height:68%;object-fit:contain;filter:grayscale(.85) brightness(.42);opacity:.85}
+.puzzle-panel .crystal-switch.lit{background:radial-gradient(#287a88,#1b464d 58%,#192e33 90%);border-color:#b0f7e9;box-shadow:inset 0 0 12px #63d4d566,0 0 8px #6ddddd66}
+.crystal-switch.lit .crystal-art{filter:brightness(1.35) saturate(1.2) drop-shadow(0 0 6px #71f6ef);opacity:1}
+.crystal-switch small{line-height:1.15;font-size:11px;font-weight:700;color:#e3f7f5}
+.puzzle-light-status{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px;color:#c5f7ef;font-size:13px;font-weight:600}
+.puzzle-light-status progress{width:100%;height:9px;accent-color:#74d7cf;border-radius:10px}
+.puzzle-panel .star-sequence{gap:5px;margin:2px 0 0;padding:7px;background:#171421;border:1px solid #8f7fac;border-radius:10px}
+.puzzle-panel .star-slot{min-height:45px;aspect-ratio:.86;font-size:clamp(22px,6vw,32px);border-color:#7c7193;background:#252032;color:#b8a7cd}
+.puzzle-panel .star-slot.filled{background:radial-gradient(#6c527c,#352642);color:#ffdc98;border-color:#dfbc76;box-shadow:inset 0 0 12px #b58ac333}
+.puzzle-panel .star-keys{gap:7px}
+.puzzle-panel .star-key{min-height:65px;border-radius:9px;border-color:#a291bb;background:radial-gradient(ellipse at 50% 25%,#534366,#30263d 80%);box-shadow:inset 0 0 0 2px #18121d55;color:#ffe0a2;text-shadow:0 0 8px #dac6ff44}
+.puzzle-panel .star-key small{color:#e8d9f4;font-size:11px}
+.puzzle-panel .star-actions{margin-top:0;gap:6px}
+.puzzle-panel .puzzle-status{font-size:12px;color:#d9c8ac}
+.puzzle-panel .puzzle-feedback{color:var(--puzzle-light);text-align:center;font-size:13px}
+.puzzle-panel .puzzle-response{padding:9px;background:#190f09a6;border:1px solid var(--puzzle-rim);border-radius:7px}
+.puzzle-panel .puzzle-help{padding:10px;background:#201a16b8;border-color:#7e674b;gap:7px}
+.puzzle-help-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.puzzle-panel .puzzle-help h3{margin:0;font:700 16px Georgia,serif;color:#f1dbb3}
+.puzzle-wallet{display:flex;align-items:center;gap:5px;font:700 14px system-ui;color:#ffe1a0}
+.puzzle-wallet img{width:23px;height:23px;object-fit:contain}
+.puzzle-panel .puzzle-hint-button,.puzzle-panel .puzzle-ad-button{min-height:44px;text-align:center!important;font-size:14px;padding:9px;background:linear-gradient(#67502f,#382a1c);border-color:#c49c64;color:#ffeed0}
+.puzzle-panel .puzzle-ad-button{background:linear-gradient(#4b6343,#2e4130);border-color:#8ba979}
+.puzzle-panel .puzzle-hint{background:#5b4227;padding:10px;border-radius:7px;color:#ffe5ac!important;font-size:13px}
+.puzzle-panel .puzzle-controls{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:0}
+.puzzle-panel .puzzle-controls button{font-size:13px;min-height:44px;text-align:center!important;background:#30251d;color:#ddc8a9;border-color:#82694b;padding:8px 5px}
+.puzzle-panel .puzzle-help small{font-size:12px;line-height:1.4;color:#c9b9a2}
+@media(max-width:375px){#journey .puzzle-panel{padding:9px;gap:9px}.puzzle-head{grid-template-columns:minmax(0,1fr) 61px;gap:8px}.puzzle-prize img{height:48px}.puzzle-heading .puzzle-intro{font-size:13px}.puzzle-stage{padding:9px 7px;gap:8px}.puzzle-panel .lock-dial small{font-size:10px}.puzzle-panel .star-actions button{font-size:12px;padding:8px 4px}.puzzle-panel .ring-controls button{font-size:10.5px}}
