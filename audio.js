@@ -1,7 +1,7 @@
 (function(root){
 'use strict';
 const defaults={music:true,sound:true,musicVolume:35,soundVolume:65,motion:true};
-const key='alkor.pack.settings.v1',tracks=['home','island','city','caves'];
+const key='alkor.pack.settings.v1',tracks=['home','island','city','caves','temple'];
 function normalize(raw){const o=raw&&typeof raw==='object'?raw:{};return Object.fromEntries(Object.entries(defaults).map(([k,v])=>[k,typeof v==='boolean'?(typeof o[k]==='boolean'?o[k]:v):Number.isFinite(o[k])?Math.round(Math.max(0,Math.min(100,o[k]))):v]))}
 function read(storage){try{return normalize(JSON.parse(storage.getItem(key)))}catch(_){return normalize(null)}}
 function createEngine(env){

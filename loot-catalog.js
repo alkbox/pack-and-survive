@@ -38,17 +38,23 @@ const rows=[
  ['amethyst_geode','Аметистовая жеода',2,2,'uncommon',280,'cavern','Кристаллы выросли внутри полости древней породы.'],
  ['fern_fossil','Окаменевший папоротник',2,2,'rare',390,'cavern','Отпечаток растения, существовавшего до появления города.'],
  ['amber_insect','Янтарь с насекомым',1,1,'epic',650,'cavern','В золотистой смоле застыло древнее насекомое.'],
- ['crystal_lantern','Кристальный светильник',2,3,'legendary',1150,'cavern','Вместо пламени он хранит свет кристалла.']
+ ['crystal_lantern','Кристальный светильник',2,3,'legendary',1150,'cavern','Вместо пламени он хранит свет кристалла.'],
+ ['star_coin','Звёздный жетон',1,1,'common',175,'temple','Бронзовый знак паломников Храма звёзд.'],
+ ['celestial_lens','Небесная линза',1,1,'uncommon',350,'temple','Кварцевая линза с синеватым отблеском далёких звёзд.'],
+ ['star_ruler','Линейка звездочёта',2,1,'rare',540,'temple','На шкале отмечены восемь направлений небесного свода.'],
+ ['star_wand','Жезл созвездий',1,3,'epic',850,'temple','Восьмиконечная звезда венчает церемониальный жезл.'],
+ ['night_reliquary','Реликварий ночи',2,2,'legendary',1500,'temple','Ларец хранителей небесной карты, украшенный золотыми созвездиями.']
 ];
-const entries=rows.map(([id,name,w,h,tier,price,pool,description])=>({id,name,w,h,tier,price,pool,description,region:['wreck','jungle','shrine'].includes(pool)?'island':pool==='cavern'?'caves':'city',weight:rarity[tier].weight}));
+const entries=rows.map(([id,name,w,h,tier,price,pool,description])=>({id,name,w,h,tier,price,pool,description,region:['wreck','jungle','shrine'].includes(pool)?'island':pool==='cavern'?'caves':pool==='temple'?'temple':'city',weight:rarity[tier].weight}));
 const byId=Object.fromEntries(entries.map(e=>[e.id,e]));
-const pools=Object.fromEntries(['wreck','jungle','shrine','market','archive','palace','cavern'].map(k=>[k,entries.filter(e=>e.pool===k)]));
+const pools=Object.fromEntries(['wreck','jungle','shrine','market','archive','palace','cavern','temple'].map(k=>[k,entries.filter(e=>e.pool===k)]));
 const storyItems=[
  {id:'map_west',name:'Часть карты: Запад',w:1,h:1,region:'city',description:'Западная часть карты подземелий.'},
  {id:'map_east',name:'Часть карты: Восток',w:1,h:1,region:'city',description:'Восточная часть карты подземелий.'},
  {id:'map_north',name:'Часть карты: Север',w:1,h:1,region:'city',description:'Северная часть карты подземелий.'},
  {id:'map_south',name:'Часть карты: Юг',w:1,h:1,region:'city',description:'Южная часть карты подземелий.'},
- {id:'astral_core',name:'Астральное ядро',w:2,h:2,region:'caves',description:'Сердце механизма, чей свет напоминает стрелку странного компаса.'}
+ {id:'astral_core',name:'Астральное ядро',w:2,h:2,region:'caves',description:'Сердце механизма, чей свет напоминает стрелку странного компаса.'},
+ {id:'star_navigator',name:'Звёздный навигатор',w:2,h:2,region:'temple',description:'Древний прибор показывает созвездие, которого нет на привычных картах. Странный компас отзывается на его свет.'}
 ];
 const storyById=Object.fromEntries(storyItems.map(e=>[e.id,e]));
 const oldTiers={coin:'common',ring:'uncommon',shell:'uncommon',crystal:'epic',idol:'epic',vase:'uncommon',astrolabe:'legendary',odd_compass:'story',map:'story',ancient_key:'story',seal_sun:'story',seal_moon:'story',seal_star:'story'};

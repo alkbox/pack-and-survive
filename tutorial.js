@@ -61,7 +61,7 @@ root.GuideUI={
  mark,
  home(container,view){render(container,{screen:'home',view})},
  prep(container,placed,selected,available){render(container,{screen:'prep',placed,selected,available})},
- trip(container,s,pick,C,Exp){const choices=Exp.nodes[s.node]?.[2]||[];const returnChoice=choices.findIndex(a=>['I09','I10','C06','V07'].includes(a[1])&&(!a[4]||Exp.has(s,a[4]))&&!Exp.choiceBlocked(s,choices.indexOf(a))&&s.energy>=Exp.choiceCost(s,choices.indexOf(a)));render(container,{screen:'trip',node:s.node,pending:s.pending,puzzle:!!s.puzzle,ending:s.ending,pick,shovel:Exp.has(s,'shovel'),water:Exp.has(s,'water'),energy:s.energy,packed:s.bag.some(p=>C.get(p.id)?.loot),returnChoice:returnChoice<0?null:returnChoice})},
+ trip(container,s,pick,C,Exp){const choices=Exp.nodes[s.node]?.[2]||[];const returnChoice=choices.findIndex(a=>['I09','I10','C06','V07','T07'].includes(a[1])&&(!a[4]||Exp.has(s,a[4]))&&!Exp.choiceBlocked(s,choices.indexOf(a))&&s.energy>=Exp.choiceCost(s,choices.indexOf(a)));render(container,{screen:'trip',node:s.node,pending:s.pending,puzzle:!!s.puzzle,ending:s.ending,pick,shovel:Exp.has(s,'shovel'),water:Exp.has(s,'water'),energy:s.energy,packed:s.bag.some(p=>C.get(p.id)?.loot),returnChoice:returnChoice<0?null:returnChoice})},
  restart(){mark('restart');if(context&&current?.isConnected)render(current,context)},
  get:()=>state&&({...state})
 };

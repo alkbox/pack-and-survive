@@ -5,7 +5,15 @@ function drawPuzzle(s,parent,update){
  const move=(action,i)=>{if(Exp.puzzleMove(s,action,i)){GameAudio.play('puzzle');update()}};
  const panel=add('section','',parent,'puzzle-panel');
  add('h2',d.title,panel);add('p',d.description,panel,'puzzle-intro');
- if(p.type==='lock'){
+ if(p.type==='sequence'){
+  add('blockquote',Puzzles.clue(p),panel,'puzzle-clue');
+  const sequence=add('div','',panel,'star-sequence');
+  for(let i=0;i<5;i++){const slot=add('div',i<p.board.length?Puzzles.starGlyphs[p.board[i]]:'·',sequence,'star-slot'+(i<p.board.length?' filled':''));slot.setAttribute('aria-label',(i+1)+': '+(i<p.board.length?Puzzles.starNames[p.board[i]]:'пусто'))}
+  const keys=add('div','',panel,'star-keys');
+  Puzzles.starGlyphs.forEach((g,i)=>{const b=button('',()=>move('tap',i),keys,'star-key');add('span',g,b);add('small',Puzzles.starNames[i],b);b.disabled=p.board.length===5||p.board.includes(i);b.setAttribute('aria-label',Puzzles.starNames[i])});
+  const actions=add('div','',panel,'star-actions');button('Убрать последний',()=>move('undo'),actions).disabled=!p.board.length;button('Проверить порядок',()=>move('submit'),actions,'puzzle-primary').disabled=p.board.length!==5;
+  if(p.feedback)add('p',p.feedback,panel,'puzzle-feedback').setAttribute('role','status');
+ }else if(p.type==='lock'){
   const clue=add('blockquote',Puzzles.clue(p),panel,'puzzle-clue');
   const board=add('div','',panel,'lock-board');
   p.board.forEach((v,i)=>{const b=button('',()=>move('rotate',i),board,'lock-dial');add('span',Puzzles.glyphs[v],b,'lock-glyph');add('small',Puzzles.names[v],b);b.setAttribute('aria-label','Диск '+(i+1)+': '+Puzzles.names[v]+'. Нажми для поворота')});
@@ -34,7 +42,7 @@ function drawPuzzle(s,parent,update){
   ['Внешнее','Среднее','Внутреннее'].forEach((name,i)=>{const b=button(name+' ↻',()=>move('rotate',i),options);b.setAttribute('aria-label','Повернуть '+name.toLowerCase()+' кольцо');if(p.board[i]===0)b.classList.add('ring-aligned')});
   add('p','Совпало: '+p.board.filter(v=>v===0).length+'/3',panel,'puzzle-feedback');
  }
- const status=add('p','Ходы: '+p.moves+(p.type==='lock'?' · Попытки: '+p.attempts:''),panel,'puzzle-status');status.setAttribute('role','status');
+ const status=add('p','Ходы: '+p.moves+(['lock','sequence'].includes(p.type)?' · Попытки: '+p.attempts:''),panel,'puzzle-status');status.setAttribute('role','status');
  const help=add('section','',panel,'puzzle-help');
  add('h3','Помощь',help);add('p','Монеты: '+profile.coins,help,'puzzle-status');
  if(hinted)add('p',Puzzles.coinHint(p),help,'puzzle-hint');

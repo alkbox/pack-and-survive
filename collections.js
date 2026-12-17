@@ -11,7 +11,8 @@ const definitions=[
  {id:'market',name:'Мастера древнего города',region:'Город',hint:'Кладовая ремесленника',items:pool('market'),coins:1200,xp:250},
  {id:'archive',name:'Хранители звёзд',region:'Город',hint:'Запечатанный подземный архив · фонарик',items:pool('archive'),coins:1550,xp:350},
  {id:'palace',name:'Царская сокровищница',region:'Город',hint:'Дворец · верёвка',items:pool('palace'),coins:1750,xp:400},
- {id:'cavern',name:'Свет подземелий',region:'Пещеры',hint:'Кристальные ниши и залежи · фонарик или кирка',items:pool('cavern'),coins:2000,xp:450}
+ {id:'cavern',name:'Свет подземелий',region:'Пещеры',hint:'Кристальные ниши и залежи · фонарик или кирка',items:pool('cavern'),coins:2000,xp:450},
+ {id:'temple',name:'Наследие звездочётов',region:'Храм звёзд',hint:'Зал колонн, небесная библиотека и сокровищница · фонарик, кирка или бинокль',items:pool('temple'),coins:2800,xp:650}
 ];
 const byId=Object.fromEntries(definitions.map(d=>[d.id,d]));
 const byItem=Object.fromEntries(definitions.flatMap(d=>d.items.map(id=>[id,d.id])));
