@@ -1,4 +1,4 @@
-const assetVersion='020a16shop';
+const assetVersion='020a17feel';
 function itemSrc(id){return 'assets/items/'+id+((window.LootCatalog?.byId[id]||window.LootCatalog?.storyById[id]||id==="map_complete"||['thermos','bandage','repair_kit','gloves','helmet','grappling_hook','seal_complete','seal_sun','seal_moon','seal_star','binoculars','telescope','pickaxe','provisions','idol','vase','ancient_key','astrolabe'].includes(id))?'.webp':'.png')+'?v='+assetVersion}
 function decoratePiece(e,p,i,preview=false){
  e.replaceChildren();

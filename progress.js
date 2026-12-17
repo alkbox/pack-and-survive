@@ -1,7 +1,7 @@
 const pk='alkor.pack.home.v1';const prices=Balance.prices;const costs=Balance.costs;let preparing=false,plannedRegion='island',museumRegion='all',museumRarity='all',museumTab='exhibits',shopTab='all';
 function fresh(){return {coins:0,xp:0,owned:{},seen:{},collections:{},history:[],paid:{},supplies:{water:2,med:2,battery:1,provisions:0,thermos:0,bandage:0,repair_kit:0},upgrades:{},gear:{},bags:[0],activeBag:0,puzzleHints:{},daily:{count:0,lastDay:null,last:null,reserve:{}},adClaims:{tripCoins:{},shopDays:{}}}}
 let profile=fresh();try{const raw=localStorage.getItem(pk);if(raw){const old=JSON.parse(raw);profile={...fresh(),...old,supplies:{...fresh().supplies,...old.supplies},upgrades:{...old.upgrades}}}}catch(e){}
-function store(next){try{localStorage.setItem(pk,JSON.stringify(next));profile=next;return true}catch(e){alert('Не удалось сохранить прогресс.');return false}}
+function store(next){try{localStorage.setItem(pk,JSON.stringify(next));const delta=next.coins-profile.coins;profile=next;if(typeof GameAudio!=='undefined'&&delta)GameFeel.money(delta);return true}catch(e){alert('Не удалось сохранить прогресс.');return false}}
 // Upgrades are stored separately so existing profiles and expeditions remain compatible.
 function upgradeLevel(data,id){return Number(data.upgrades?.[id]||0)}
 function nextUpgrade(data,id){const first=Balance.upgrades[id];if(!first)return null;return [first,...Balance.levels[id]][upgradeLevel(data,id)]||null}
@@ -52,7 +52,7 @@ function claimDaily(day,video=false){
 }
 function redeemDaily(id){const current=currentDailyProfile();profile=current;const next=Daily.redeem(current,id,gearCapacity(current,id));return !!next&&store(next)}
 function drawHome(view='hub'){
- const h=$('home');h.replaceChildren();h.dataset.view=view;
+ const h=$('home');h.replaceChildren();h.dataset.view=view;if(typeof GameAudio!=='undefined'){GameAudio.scene('home');GameFeel.screen(h,'home:'+view)}
  function add(tag,t='',parent=h,cls=''){const e=document.createElement(tag);e.textContent=t;if(cls)e.className=cls;parent.append(e);return e}
  function button(t,fn,parent=h,disabled=false,cls=''){const b=add('button',t,parent,cls);b.type='button';b.onclick=fn;b.disabled=disabled;return b}
  function icon(id,parent){const img=add('img','',parent,'home-icon');img.src='assets/ui/'+id+'.png';img.alt='';img.draggable=false;return img}

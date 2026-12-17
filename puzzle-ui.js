@@ -2,7 +2,7 @@ function drawPuzzle(s,parent,update){
  const p=s.puzzle,d=Puzzles.definitions[p.id],hinted=hasPuzzleHint(s);
  const add=(tag,t,where=parent,cls='')=>{const el=document.createElement(tag);el.textContent=t;el.className=cls;where.append(el);return el};
  const button=(t,fn,where=parent,cls='')=>{const b=add('button',t,where,cls);b.type='button';b.onclick=fn;return b};
- const move=(action,i)=>{if(Exp.puzzleMove(s,action,i))update()};
+ const move=(action,i)=>{if(Exp.puzzleMove(s,action,i)){GameAudio.play('puzzle');update()}};
  const panel=add('section','',parent,'puzzle-panel');
  add('h2',d.title,panel);add('p',d.description,panel,'puzzle-intro');
  if(p.type==='lock'){

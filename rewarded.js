@@ -9,12 +9,12 @@ function createAdapter(initialProvider=null,initialTest=false){
   async request(placement,grant){
    if(busy)return 'busy';
    if(!provider)return 'unavailable';
-   busy=true;
+   busy=true;root.GameAudio?.suspend('ad');
    try{
     let result=await provider(placement);
     if(result!=='completed')return result==='cancelled'?'cancelled':result==='unavailable'?'unavailable':'error';
     return grant()?'granted':'ineligible';
-   }catch(_){return 'error'}finally{busy=false}
+   }catch(_){return 'error'}finally{busy=false;root.GameAudio?.resume('ad')}
   }
  }
 }
