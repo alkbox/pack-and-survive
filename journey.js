@@ -1,16 +1,26 @@
-const ek='alkor.pack.expedition.v2';let trip=null, pick=null, angle=0;try{const raw=localStorage.getItem(ek);if(raw){const t=JSON.parse(raw);if(t.version===2&&Exp.nodes[t.trip.node]&&Array.isArray(t.trip.bag))trip=Exp.init(t.trip)}}catch(e){}
+const ek='alkor.pack.expedition.v2';let trip=null, pick=null, angle=0, lastHud=null;try{const raw=localStorage.getItem(ek);if(raw){const t=JSON.parse(raw);if(t.version===2&&Exp.nodes[t.trip.node]&&Array.isArray(t.trip.bag))trip=Exp.init(t.trip)}}catch(e){}
 function persistTrip(next=trip){try{localStorage.setItem(ek,JSON.stringify({version:2,trip:next}));return true}catch(e){return false}}
 function drawTrip(){ $('home').hidden=!!trip||preparing;$('prep').hidden=!!trip||!preparing;if(!trip&&!preparing)drawHome();if(preparing&&!trip){GameAudio.scene('home');GameFeel.screen($('prep'),'prep');$('prep-title').textContent='Сборы · '+Balance.story.regions[plannedRegion].name;$('depart').textContent='Отправиться →';$('region-tip').hidden=false;$('region-tip').textContent=plannedRegion==='island'?'Длинные маршруты расходуют больше энергии. Вода и аптечка помогут продолжить путь, а инструменты снизят риск.':plannedRegion==='temple'?'Храм звёзд: переходы требуют на 50% больше энергии. Возьми воду, фонарик и верёвку или крюк.':plannedRegion==='caves'?'Кристальные пещеры: переходы требуют на 35% больше энергии. Возьми воду, фонарик и верёвку.':'Затерянный город: переходы требуют на 20% больше энергии. Возьми воду и оставь место для находок.'}$('journey').hidden=!trip;if(!trip){if(preparing)GuideUI.prep($('prep'),placed,selected,C.items.filter(i=>profile.supplies[i.id]!==0&&gearOwned(i.id)).map(i=>i.id));return;}const s=trip,size=s.size||C.defaultSize,j=$('journey');j.replaceChildren();GameAudio.scene(s.ending?'home':s.region==='temple'?'temple':s.region||'island');GameFeel.screen(j,'trip:'+s.node+':'+(s.ending?'end':s.puzzle?'puzzle':s.pending?'find':'route'));function add(tag,t,parent=j){const e=document.createElement(tag);e.textContent=t;parent.append(e);return e}function btn(t,fn,parent=j,disabled=false){const b=add('button',t,parent);b.disabled=disabled;b.onclick=fn;return b}function update(){const ok=persistTrip();drawTrip();if(!ok)add('p','Сохранение недоступно.')}function select(id){pick=id;angle=s.bag.find(p=>p.id===id)?.r||0;drawTrip()}let placementNotice;function place(x,y){if(s.ending||!pick)return;const old=s.bag.find(p=>p.id===pick);const pending=C.loot.find(i=>i.name===s.pending);if(!old&&pending?.id!==pick)return;const p={id:pick,x,y,r:angle,charges:old?old.charges:null};const next=C.put(s.bag,p,size);if(next===s.bag){GameAudio.play('error');placementNotice.textContent='Не помещается. Прежнее положение сохранено.';placementNotice.dataset.tone='error';return}s.bag=next;GameAudio.play('place');if(!old){s.log.push('Упаковано: '+pending.name);s.pending=null;GuideUI.mark('packed')}pick=null;update()}
 const region=Balance.story.regions[s.region||'island']||Balance.story.regions.island;
 function picture(parent,src,alt,cls){const img=add('img','',parent);img.src=src;img.alt=alt;img.className=cls;return img}
 const hero=add('header','',j);hero.className='exp-hero';
-picture(hero,JourneyView.scene(s.node,s.region,s.ending)+'?v='+assetVersion,'','exp-hero-art');
+picture(hero,JourneyView.scene(s.node,s.region,s.ending)+'?v=020a24ux','','exp-hero-art');
 const title=add('div','',hero);title.className='exp-title';add('small',region.name,title);add('h1',s.ending||(s.puzzle?'Древний тайник':Exp.nodes[s.node][0]),title);
 const meters=add('div','');meters.className='exp-meters';
-for(const [label,v,type,icon] of [['Здоровье',s.hp,'hp','♥'],['Энергия',s.energy,'energy','ϟ']]){
+const hudKey=s.id||s.seed, previousHud=lastHud?.key===hudKey?lastHud:null;
+lastHud={key:hudKey,hp:s.hp,energy:s.energy};
+for(const [label,v,type,icon] of [['Здоровье',s.hp,'hp','heart'],['Энергия',s.energy,'energy','energy']]){
  const meter=add('div','',meters);meter.className='exp-meter '+type+(!s.ending&&v<=Balance.survival.warning?' exp-meter-critical':'');
- const line=add('div','',meter);line.className='exp-meter-line';add('span',icon+' '+label,line);add('strong',v+'/100',line);
- const bar=add('progress','',meter);bar.max=100;bar.value=v;bar.setAttribute('aria-label',label);
+ const bead=picture(meter,'assets/ui/hud/'+icon+'.webp','','hud-meter-icon');bead.draggable=false;
+ const body=add('div','',meter);body.className='hud-meter-body';
+ const line=add('div','',body);line.className='exp-meter-line';add('span',label,line);add('strong',v+'/100',line);
+ const bar=add('div','',body);bar.className='hud-meter-track';bar.setAttribute('role','progressbar');bar.setAttribute('aria-label',label);bar.setAttribute('aria-valuemin','0');bar.setAttribute('aria-valuemax','100');bar.setAttribute('aria-valuenow',String(v));
+ const fill=add('span','',bar);fill.className='hud-meter-fill';fill.style.setProperty('--hud-value',String(Math.max(0,Math.min(100,v))/100)); 
+ const prev=previousHud?.[type];
+ if(Number.isFinite(prev)&&prev!==v){
+  fill.style.setProperty('--hud-from',String(Math.max(0,Math.min(100,prev))/100));
+  GameFeel.pulse(fill,'hud-meter-changing');GameFeel.pulse(bead,v<prev?'hud-meter-loss':'hud-meter-gain');
+ }
 }
 const layout=add('div','',j);layout.className=s.ending?'exp-layout exp-ended':'exp-layout';
 const main=add('div','',layout);main.className='exp-main';
@@ -22,16 +32,39 @@ if(!s.ending&&Exp.modern(s)&&(s.hp<=Balance.survival.warning||s.energy<=Balance.
  if(JourneyView.supplies(s,Exp).some(([id,,disabled])=>!disabled))btn('К расходникам',()=>document.querySelector('.exp-supplies')?.scrollIntoView({block:'start'}),warning);
 }
 if(!s.ending){const shortcut=btn('Чемодан · '+JourneyView.used(s,C)+'/'+(size.w*size.h),()=>side.scrollIntoView({block:'start',behavior:'smooth'}),main);shortcut.className='exp-bag-shortcut'}
-if(s.adSupport)add('p','Помощь уже получена: '+RewardAds.support[s.adSupport.resource]?.label+' +'+s.adSupport.amount,main);if(!s.puzzle&&!s.ending){const desc=add('p',Exp.nodes[s.node][1],main);desc.className='exp-desc'}if(s.events?.length){const last=[...Balance.events,...Balance.survival.events].find(e=>e.id===s.events[s.events.length-1]);if(last&&!s.ending){const event=add('p',last.text,main);event.className='exp-event'}}const choices=add('div','',main);choices.className='choices exp-choices';if(!s.ending){if(s.puzzle){choices.dataset.guide='puzzle';drawPuzzle(s,choices,update)}else if(s.pending){const item=C.loot.find(i=>i.name===s.pending);choices.classList.add('exp-find','rarity-'+LootCatalog.tier(item.id));add('h2',item.name,choices);const found=add('img','',choices);found.src=itemSrc(item.id);found.alt=item.name;found.className='found-art';GameFeel.event((s.id||s.seed)+':find:'+s.pending+':'+s.log.length,['epic','legendary','story'].includes(LootCatalog.tier(item.id))?'rare':'find',found,'found-reveal');const rarity=add('p',LootCatalog.info(item.id)[1]+' · '+(Balance.prices[item.id]?'Цена продажи: '+Balance.prices[item.id]+' монет':'Не продаётся'),choices);rarity.className='loot-rarity rarity-'+LootCatalog.tier(item.id);add('p',`${item.w}×${item.h} клетки. Освободи место или оставь находку.`,choices);btn('Упаковать находку',()=>{select(item.id);if(matchMedia('(max-width: 700px)').matches)document.querySelector('.exp-side')?.scrollIntoView({block:'start'})},choices).dataset.guide='pack';btn('Оставить находку',()=>{const name=s.pending,leave=()=>{if(trip!==s||s.pending!==name||s.ending)return;s.log.push('Оставлено: '+name);s.pending=null;pick=null;update()};GameUI.ask('«'+name+'» останется здесь и не попадёт в музей.',leave,{title:'Оставить находку?',accept:'Оставить',danger:true})},choices).classList.add('exp-discard') }else Exp.nodes[s.node][2].forEach(([label,next,,,id],i)=>{
- const e=Exp.choiceCost(s,i),h=Exp.choiceDamage(s,i),collected=Exp.choiceBlocked(s,i),unavailable=id&&!Exp.has(s,id);
- const reason=collected?'Уже собрано':unavailable?'Нет предмета':Exp.exhausted(s)?'Энергия исчерпана':s.energy<e?'Недостаточно энергии':'';
- const button=btn('',()=>{if(Exp.choose(s,i)){GameAudio.play('travel');pick=null;update();if(matchMedia('(max-width: 700px)').matches)j.scrollIntoView({block:'start'})}},choices,!!reason);
- button.className='exp-choice';button.dataset.guide='choice:'+i;
- const copy=add('span','',button);copy.className='exp-choice-copy';add('strong',label,copy);
- if(id||reason){const req=add('small','',copy);if(id)picture(req,itemSrc(id),'','exp-tool');add('span',[id?C.get(id).name:'',reason].filter(Boolean).join(' · '),req)}
- const costs=add('span','',button);costs.className='exp-costs';const ec=add('span',e?'ϟ −'+e:'ϟ 0',costs);ec.className='exp-energy-cost';if(h){const hc=add('span','♥ −'+h,costs);hc.className='exp-hp-cost'}
- button.setAttribute('aria-label',label+', энергия '+e+(h?', здоровье '+h:'')+(id?', '+C.get(id).name:'')+(reason?', '+reason:''));
- });
+if(s.adSupport)add('p','Помощь уже получена: '+RewardAds.support[s.adSupport.resource]?.label+' +'+s.adSupport.amount,main);if(!s.puzzle&&!s.ending){const desc=add('p',Exp.nodes[s.node][1],main);desc.className='exp-desc'}if(s.events?.length){const last=[...Balance.events,...Balance.survival.events].find(e=>e.id===s.events[s.events.length-1]);if(last&&!s.ending){const event=add('p',last.text,main);event.className='exp-event'}}const choices=add('div','',main);choices.className='choices exp-choices';if(!s.ending){if(s.puzzle){choices.dataset.guide='puzzle';drawPuzzle(s,choices,update)}else if(s.pending){const item=C.loot.find(i=>i.name===s.pending);choices.classList.add('exp-find','rarity-'+LootCatalog.tier(item.id));add('h2',item.name,choices);const found=add('img','',choices);found.src=itemSrc(item.id);found.alt=item.name;found.className='found-art';GameFeel.event((s.id||s.seed)+':find:'+s.pending+':'+s.log.length,['epic','legendary','story'].includes(LootCatalog.tier(item.id))?'rare':'find',found,'found-reveal');const rarity=add('p',LootCatalog.info(item.id)[1]+' · '+(Balance.prices[item.id]?'Цена продажи: '+Balance.prices[item.id]+' монет':'Не продаётся'),choices);rarity.className='loot-rarity rarity-'+LootCatalog.tier(item.id);add('p',`${item.w}×${item.h} клетки. Освободи место или оставь находку.`,choices);btn('Упаковать находку',()=>{select(item.id);if(matchMedia('(max-width: 700px)').matches)document.querySelector('.exp-side')?.scrollIntoView({block:'start'})},choices).dataset.guide='pack';btn('Оставить находку',()=>{const name=s.pending,leave=()=>{if(trip!==s||s.pending!==name||s.ending)return;s.log.push('Оставлено: '+name);s.pending=null;pick=null;update()};GameUI.ask('«'+name+'» останется здесь и не попадёт в музей.',leave,{title:'Оставить находку?',accept:'Оставить',danger:true})},choices).classList.add('exp-discard') }else {
+ const routes=Exp.nodes[s.node][2].map((_,i)=>JourneyView.route(s,i,Exp));
+ choices.classList.add('exp-route-picker');
+ const ready=routes.filter(r=>!r.reason),locked=routes.filter(r=>r.reason);
+ if(ready.length){
+  const grid=add('div','',choices);grid.className='exp-route-grid';
+  if(ready.length===1)grid.classList.add('exp-single-route');
+  for(const route of ready)drawRoute(route,grid);
+ }
+ if(locked.length){
+  const group=add('details','',choices);group.className='exp-locked-routes';group.open=!ready.length;
+  const summary=add('summary','',group);picture(summary,'assets/ui/hud/lock.webp','','exp-route-lock');
+  add('span','Недоступно · '+locked.length,summary);
+  const list=add('div','',group);list.className='exp-locked-list';
+  for(const route of locked)drawRoute(route,list);
+ }
+ function drawRoute({index:i,label,tool:id,energy:e,damage:h,reason,art,position,returning},parent){
+  const button=btn('',()=>{if(Exp.choose(s,i)){GameAudio.play('travel');pick=null;update();if(matchMedia('(max-width: 700px)').matches)j.scrollIntoView({block:'start'})}},parent,!!reason);
+  button.className='exp-choice '+(reason?'exp-route-locked':'exp-route-card');button.dataset.guide='choice:'+i;
+  if(!reason){
+   const media=add('span','',button);media.className='exp-route-media';
+   const image=picture(media,art+'?v=020a24ux','','exp-route-art');image.style.objectPosition=position;image.draggable=false;
+   if(id){const token=add('span','',media);token.className='exp-route-token';picture(token,itemSrc(id),'','exp-route-tool-art')}
+   const arrow=add('span',returning?'↩':'→',media);arrow.className='exp-route-arrow';arrow.setAttribute('aria-hidden','true');
+  }else picture(button,id?itemSrc(id):'assets/ui/hud/lock.webp','','exp-locked-art');
+  const copy=add('span','',button);copy.className='exp-choice-copy';add('strong',label,copy);
+  if(id||reason){const req=add('small',[id?C.get(id).name:'',reason].filter(Boolean).join(' · '),copy);req.className='exp-route-requirement'}
+  const costs=add('span','',button);costs.className='exp-costs';
+  const ec=add('span','',costs);ec.className='exp-energy-cost';ec.title='Энергия';picture(ec,'assets/ui/hud/energy.webp','','hud-cost-icon');ec.append(document.createTextNode(e?'−'+e:'0'));
+  if(h){const hc=add('span','',costs);hc.className='exp-hp-cost';hc.title='Здоровье';picture(hc,'assets/ui/hud/heart.webp','','hud-cost-icon');hc.append(document.createTextNode('−'+h))}
+  button.setAttribute('aria-label',label+', энергия '+e+(h?', здоровье '+h:'')+(id?', '+C.get(id).name:'')+(reason?', '+reason:''));
+ }
+ }
  const controls=add('section','',side);controls.className='exp-supplies';
  const available=JourneyView.supplies(s,Exp);
  if(available.length||Exp.has(s,'repair_kit'))add('h3','Расходники',controls);
@@ -71,10 +104,10 @@ if(!s.ending){
  placementNotice=notice;
 }
 const artifacts=s.bag.filter(p=>C.get(p.id).loot);
-const gallery=add('section','',side);gallery.className='exp-artifacts';add('h2',s.ending?'Привезённые находки':'Упакованные находки',gallery);
+const gallery=add('section','',side);gallery.className='exp-artifacts';const galleryTitle=add('h2','',gallery);galleryTitle.className='hud-gallery-title';picture(galleryTitle,'assets/ui/hud/chest.webp','','hud-gallery-icon');galleryTitle.append(document.createTextNode(s.ending?'Привезённые находки':'Упакованные находки'));
 if(artifacts.length){const slots=add('div','',gallery);slots.className='exp-artifact-grid';for(const p of artifacts){const tile=add('div','',slots);tile.className='exp-artifact rarity-'+LootCatalog.tier(p.id);picture(tile,itemSrc(p.id),C.get(p.id).name,'');add('small',C.get(p.id).name,tile)}}else add('p','Пока нет находок',gallery);
 const journal=add('details','',j);journal.className='exp-journal';add('summary','Журнал решений · '+s.log.length,journal);for(const l of s.log)add('p',l,journal);
-if(s.ending){const reward=settle(s);const receipt=add('section','',main);receipt.className='exp-receipt';main.prepend(receipt);const rewardLine=add('div','',receipt);if(reward){for(const [value,label,icon] of [[reward.coins,'Монеты','coins'],[reward.xp,'Опыт','trophy']]){const stat=add('div','',rewardLine);picture(stat,'assets/ui/'+icon+'.png','', 'exp-reward-icon');add('strong','+'+value,stat);add('small',label,stat)}}else add('p','Не удалось сохранить награду.',rewardLine);if(reward){rewardLine.className='trip-reward-line';GameFeel.event((s.id||s.seed)+':end',null,rewardLine,'reward-reveal')}
+if(s.ending){const reward=settle(s);const receipt=add('section','',main);receipt.className='exp-receipt';main.prepend(receipt);const rewardLine=add('div','',receipt);if(reward){for(const [value,label,icon] of [[reward.coins,'Монеты','coins'],[reward.xp,'Опыт','trophy']]){const stat=add('div','',rewardLine);picture(stat,'assets/ui/hud/'+icon+'.webp','', 'exp-reward-icon');add('strong','+'+value,stat);add('small',label,stat)}}else add('p','Не удалось сохранить награду.',rewardLine);if(reward){rewardLine.className='trip-reward-line';GameFeel.event((s.id||s.seed)+':end',null,rewardLine,'reward-reveal')}
  if(s.ending==='Экспедиция провалена'){add('h2','Спасательная эвакуация',receipt);add('p','Награда за маршрут не начисляется. Постоянное снаряжение и сюжетные находки сохранены.',receipt);if(s.lostLoot?.length)add('p','Потеряно: '+s.lostLoot.map(id=>C.get(id).name).join(', '),receipt)}
  if(reward?.base!==undefined){add('p',reward.qualified?'Результативная поездка · засчитана для улучшения чемодана':s.ending==='Досрочное возвращение'||s.ending==='Эвакуация'?'Монеты за маршрут не начислены, упакованные находки сохранены.':s.ending==='Экспедиция провалена'?'Поездка не засчитана для улучшения чемодана.':'Короткий маршрут · не засчитан для улучшения чемодана.',receipt);if(reward.coins)add('p','Маршрут '+reward.base+' · Исследование +'+reward.exploration+' · Находки +'+reward.finds,receipt);}
  if(Collections.summary(profile).ready)add('p','В музее доступно наград за коллекции: '+Collections.summary(profile).ready+'.',receipt);
@@ -99,5 +132,5 @@ if(s.ending){const reward=settle(s);const receipt=add('section','',main);receipt
   }
  }
  if(!amount&&reward?.qualified!==false&&RewardAds.available()&&RewardAds.tripBonusCount(profile)>=RewardAds.dailyTripLimit&&reward?.coins>0)add('p','Сегодня использованы все три удвоения награды за экспедицию.',main);
- btn('Вернуться домой',()=>{if(!settle(s))return;GuideUI.mark('returned');trip=null;pick=null;preparing=false;persistTrip();drawTrip()},main).dataset.guide='return'};GuideUI.trip(j,s,pick,C,Exp)}
+ btn('Вернуться домой',()=>{if(!settle(s))return;GuideUI.mark('returned');trip=null;lastHud=null;pick=null;preparing=false;persistTrip();drawTrip()},main).dataset.guide='return'};GuideUI.trip(j,s,pick,C,Exp)}
 $('depart').onclick=()=>{GuideUI.mark('departed');trip=Exp.start(placed,C,undefined,Object.fromEntries(Object.keys(Balance.upgrades).map(id=>[id,gearCapacity(profile,id)])),activeBag(),plannedRegion,Exp.storyKnown(profile));trip.id=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);trip.bag=trip.bag.map(p=>({...p,charges:gearCharge(profile,p.id)})).filter(p=>p.charges!==0);pick=null;persistTrip();drawTrip()};GuideUI.init(profile,trip);drawTrip();

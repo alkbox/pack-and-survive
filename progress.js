@@ -55,7 +55,7 @@ function drawHome(view='hub'){
  const h=$('home');h.replaceChildren();h.dataset.view=view;if(typeof GuideUI!=='undefined')GuideUI.home(h,view);if(typeof GameAudio!=='undefined'){GameAudio.scene('home');GameFeel.screen(h,'home:'+view)}
  function add(tag,t='',parent=h,cls=''){const e=document.createElement(tag);e.textContent=t;if(cls)e.className=cls;parent.append(e);return e}
  function button(t,fn,parent=h,disabled=false,cls=''){const b=add('button',t,parent,cls);b.type='button';b.onclick=fn;b.disabled=disabled;if(t==='← Дом')b.dataset.guide='back';return b}
- function icon(id,parent){const img=add('img','',parent,'home-icon');img.src='assets/ui/'+id+'.png';img.alt='';img.draggable=false;return img}
+ function icon(id,parent){const img=add('img','',parent,'home-icon');img.src=['coins','trophy','lock'].includes(id)?'assets/ui/hud/'+id+'.webp':'assets/ui/'+id+'.png';img.alt='';img.draggable=false;return img}
  function change(fn){const n=JSON.parse(JSON.stringify(profile));fn(n);if(store(n))drawHome(view)}
  function stats(parent){const bar=add('div','',parent,'home-stats');
   for(const [id,label,v] of [['coins','Монеты',profile.coins],['trophy','Опыт',profile.xp],['bag','Поездки',profile.history.length]]){
@@ -69,7 +69,7 @@ function drawHome(view='hub'){
   const img=add('img','',pic);img.src='assets/backgrounds/home_portrait.webp';img.alt='Кабинет путешественника с картой и видом на тропический остров';img.fetchPriority='high';
   const head=add('div','',hero,'home-hero-head');add('h1','Дом путешественника',head);stats(head);
   const action=add('div','',hero,'home-action');
-  add('p',activeBag().name+' · '+activeBag().w*activeBag().h+' клеток',action,'bag-current');
+  const bagMeta=add('div','',action,'home-bag-meta');icon('bag',bagMeta);add('p',activeBag().name+' · '+activeBag().w*activeBag().h+' клеток',bagMeta,'bag-current');
   const start=button('Собрать чемодан →',()=>beginPrep('island'),action,false,'home-start');
   start.title='Подготовиться к экспедиции';start.dataset.guide='start';
   const nav=add('nav','',h,'home-nav');nav.setAttribute('aria-label','Разделы дома');
@@ -87,15 +87,15 @@ function drawHome(view='hub'){
   const panel=add('section','',h,'story-panel');
   const known=Exp.storyKnown(profile),open=Exp.canTravel('city',known);
   add('h2','Экспедиции',panel);
-  const city=add('article','',panel,'region-card');const image=add('img','',city);image.src='assets/backgrounds/lost_city.webp';image.alt='Руины Затерянного города';
+  const city=add('article','',panel,'region-card'+(open?'':' region-locked'));const image=add('img','',city);image.src='assets/backgrounds/lost_city.webp?v=020a24ux';image.alt='Руины Затерянного города';
   const copy=add('div','',city,'region-copy');add('h3','Глава II · Затерянный город',copy);add('p',open?'Путь открыт · сложнее маршрут, ценнее награда':'Собери древнюю печать: '+Balance.story.shards.filter(id=>known.includes(id)).length+'/3',copy);
   button(open?'Собрать чемодан →':'Посмотреть осколки',()=>{if(open)beginPrep('city');else{museumTab='exhibits';drawHome('museum')}},copy,false,'home-start');
   const caveOpen=Exp.canTravel('caves',known),mapCount=Balance.story.mapFragments.filter(id=>known.includes(id)).length;
-  const cave=add('article','',panel,'region-card');const caveArt=add('img','',cave);caveArt.src='assets/backgrounds/crystal_caves.webp';caveArt.alt='Кристальные пещеры';
+  const cave=add('article','',panel,'region-card'+(caveOpen?'':' region-locked'));const caveArt=add('img','',cave);caveArt.src='assets/backgrounds/crystal_caves.webp';caveArt.alt='Кристальные пещеры';
   const caveCopy=add('div','',cave,'region-copy');add('h3','Глава III · Кристальные пещеры',caveCopy);
   add('p',caveOpen?'Путь открыт · переходы на 35% дороже по энергии':open?'Собери карту города: '+mapCount+'/4':'Сначала открой Затерянный город',caveCopy);
   button(caveOpen?'Собрать чемодан →':'Посмотреть карту',()=>{if(caveOpen)beginPrep('caves');else{museumTab='exhibits';drawHome('museum')}},caveCopy,false,'home-start');
-  const templeOpen=Exp.canTravel('temple',known),temple=add('article','',panel,'region-card'),templeArt=add('img','',temple);templeArt.src='assets/backgrounds/star_temple.webp';templeArt.alt='Храм звёзд под ночным небом';const templeCopy=add('div','',temple,'region-copy');add('h3','Глава IV · Храм звёзд',templeCopy);add('p',templeOpen?'Путь открыт · переходы на 50% дороже по энергии':'Привези Астральное ядро из Кристальных пещер',templeCopy);button(templeOpen?'Собрать чемодан →':'Посмотреть артефакт',()=>{if(templeOpen)beginPrep('temple');else{museumTab='exhibits';drawHome('museum')}},templeCopy,false,'home-start');
+  const templeOpen=Exp.canTravel('temple',known),temple=add('article','',panel,'region-card'+(templeOpen?'':' region-locked')),templeArt=add('img','',temple);templeArt.src='assets/backgrounds/star_temple.webp';templeArt.alt='Храм звёзд под ночным небом';const templeCopy=add('div','',temple,'region-copy');add('h3','Глава IV · Храм звёзд',templeCopy);add('p',templeOpen?'Путь открыт · переходы на 50% дороже по энергии':'Привези Астральное ядро из Кристальных пещер',templeCopy);button(templeOpen?'Собрать чемодан →':'Посмотреть артефакт',()=>{if(templeOpen)beginPrep('temple');else{museumTab='exhibits';drawHome('museum')}},templeCopy,false,'home-start');
   return;
  }
  if(view==='daily'){
@@ -189,7 +189,7 @@ function drawHome(view='hub'){
   const slots=add('div','',story,'story-shards');
   for(const [index,id] of Balance.story.shards.entries()){
    const got=known.includes(id),slot=add('div','',slots,'story-shard'+(got?' has-shard':''));
-   const art=add('img','',slot);art.src=got?itemSrc(id):'assets/ui/lock.png';art.alt='';
+   const art=add('img','',slot);art.src=got?itemSrc(id):'assets/ui/hud/lock.webp';art.alt='';
    add('strong',C.get(id).name.split(': ')[1],slot);add('small',got?'Привезён':Balance.story.clues[index],slot);
   }
   if(open){const art=add('img','',story,'story-seal');art.src=itemSrc('seal_complete');art.alt='Восстановленная печать';button('В Затерянный город →',()=>beginPrep('city'),story,false,'home-start')}
@@ -199,7 +199,7 @@ function drawHome(view='hub'){
   const mapMeter=add('progress','',mapPanel,'museum-meter');mapMeter.max=4;mapMeter.value=mapCount;mapMeter.setAttribute('aria-label','Части карты');
   add('p',mapCount+'/4 части карты',mapPanel);const fragments=add('div','',mapPanel,'story-shards map-fragments');
   for(const [index,id] of Balance.story.mapFragments.entries()){
-   const got=known.includes(id),slot=add('div','',fragments,'story-shard'+(got?' has-shard':''));const art=add('img','',slot);art.src=got?itemSrc(id):'assets/ui/lock.png';art.alt='';
+   const got=known.includes(id),slot=add('div','',fragments,'story-shard'+(got?' has-shard':''));const art=add('img','',slot);art.src=got?itemSrc(id):'assets/ui/hud/lock.webp';art.alt='';
    add('strong',C.get(id).name.split(': ')[1],slot);add('small',got?'Привезён':Balance.story.mapClues[index],slot);
   }
   if(mapOpen){const art=add('img','',mapPanel,'story-seal');art.src=itemSrc('map_complete');art.alt='Собранная карта';button('В Кристальные пещеры →',()=>beginPrep('caves'),mapPanel,false,'home-start')}
@@ -223,7 +223,7 @@ function drawHome(view='hub'){
    const frame=add('div','',card,'museum-case');
    frame.dataset.frame=known?frameInfo[0]:'common';
    const specimen=add('img','',frame,'museum-specimen');
-   specimen.src=known?itemSrc(i.id):'assets/ui/lock.png';specimen.alt='';specimen.draggable=false;
+   specimen.src=known?itemSrc(i.id):'assets/ui/hud/lock.webp';specimen.alt='';specimen.draggable=false;
    if(known&&count)add('span','×'+count,frame,'museum-count');
    add('h3',known?i.name:'Неизвестная находка',card);
    add('p',!known?'Не обнаружено':count?frameInfo[1]:'Обнаружено · не в витрине',card,'museum-state');

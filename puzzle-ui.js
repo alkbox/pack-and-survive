@@ -48,7 +48,7 @@ function drawPuzzle(s,parent,update){
  }
  const status=add('p','Ходы: '+p.moves+(['lock','sequence'].includes(p.type)?' · Попытки: '+p.attempts:''),panel,'puzzle-status');status.setAttribute('role','status');
  const help=add('section','',panel,'puzzle-help');
- const helpHead=add('div','',help,'puzzle-help-head');add('h3','Помощь',helpHead);const wallet=add('span','',helpHead,'puzzle-wallet');const coin=add('img','',wallet);coin.src='assets/ui/coins.png';coin.alt='';add('span',String(profile.coins),wallet);wallet.setAttribute('aria-label','Монеты: '+profile.coins);
+ const helpHead=add('div','',help,'puzzle-help-head');add('h3','Помощь',helpHead);const wallet=add('span','',helpHead,'puzzle-wallet');const coin=add('img','',wallet);coin.src='assets/ui/hud/coins.webp';coin.alt='';add('span',String(profile.coins),wallet);wallet.setAttribute('aria-label','Монеты: '+profile.coins);
  if(hinted)add('p',Puzzles.coinHint(p),help,'puzzle-hint');
  else{const buy=button('Подсказка · '+Puzzles.hintPrice+' монет',()=>{if(purchasePuzzleHint(s))update()},help);buy.classList.add('puzzle-hint-button');buy.disabled=profile.coins<Puzzles.hintPrice}
  if(p.adMessage)add('p',p.adMessage,help,'puzzle-hint');

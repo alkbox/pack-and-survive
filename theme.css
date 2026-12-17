@@ -1,0 +1,165 @@
+/* Alpha 26 — illustrated adventure chrome. All state, actions and mechanics remain in the existing modules. */
+:root{
+ --brass-edge:#c9954d;--brass-light:#f6d594;--parchment:#fff0d4;
+ --panel-bg:linear-gradient(148deg,#594128 0%,#39291c 52%,#291e16 100%);
+ --card-bg:radial-gradient(ellipse at 50% 0%,#9a704145 0%,transparent 65%),linear-gradient(145deg,#62472f,#38281c 80%);
+ --panel-shadow:inset 0 1px 0 #f7d99a45,inset 0 0 0 2px #24170d55,0 5px 13px #130a074d;
+ --button-shine:linear-gradient(180deg,#ffffff22 0%,#ffffff0d 44%,#00000012 45%,#00000000 60%);
+ --button-face:linear-gradient(180deg,#a16a38,#744523 53%,#50301d);
+ --button-edge:#d6a86a;--button-foot:#271a11;--button-ink:#fff1d7;
+}
+body{background:radial-gradient(ellipse at 50% 0%,#3f3222,#211b16 68%);color:var(--parchment)}
+/* Gold-rimmed controls. Semantic colors are used consistently, not just for decoration. */
+main button:where(:not(.cell,.mosaic-tile,.lock-dial,.crystal-switch,.star-key,.exp-route-card,.exp-route-locked,.guide-skip,.ring-controls button)),
+:where(.game-settings,.game-modal,.reward-dialog) button{
+ color:var(--button-ink);background:var(--button-shine),var(--button-face);border:1px solid var(--button-edge);
+ border-radius:12px;box-shadow:inset 0 1px 0 #fff8, inset 0 -2px 0 #0003,0 3px 0 var(--button-foot),0 5px 8px #0005;
+ text-shadow:0 1px 2px #0007;font-weight:700;min-height:44px;
+}
+main #depart:not(:disabled),
+main :is(button.home-start,.shop-buy,.shop-free,.collection-claim,.daily-primary,.daily-entry-button,.guide-action,.exp-ended [data-guide="return"],.exp-find [data-guide="pack"]):not(:disabled),
+main #journey .puzzle-panel .puzzle-primary:not(:disabled),
+.game-modal #game-modal-accept:not(:disabled),
+.reward-dialog .reward-dialog-actions button:first-child:not(:disabled){
+ --button-face:linear-gradient(180deg,#609e3e 0%,#347735 47%,#24512b 100%);
+ --button-edge:#e9c77b;--button-foot:#18331b;--button-ink:#ffffdf;
+ color:var(--button-ink);background:var(--button-shine),var(--button-face);border:1px solid var(--button-edge);
+ box-shadow:inset 0 1px 0 #f4ffc2a3,inset 0 0 0 2px #d5ef852b,inset 0 -2px 0 #10371777,0 4px 0 var(--button-foot),0 6px 12px #0005;
+}
+main :is(.museum-sell,.region-locked .home-start):not(:disabled),
+main #journey .puzzle-panel .puzzle-hint-button:not(:disabled){
+ --button-face:linear-gradient(180deg,#a47735,#805020 48%,#553416);--button-edge:#f1ce7b;--button-foot:#3c2515;
+ background:var(--button-shine),var(--button-face);border-color:var(--button-edge);color:#fff3d4;
+ box-shadow:inset 0 1px 0 #ffefb599,inset 0 -2px 0 #0002,0 3px 0 var(--button-foot),0 5px 10px #0004;
+}
+main .reward-button:not(:disabled),main #journey .puzzle-panel .puzzle-ad-button:not(:disabled){
+ --button-face:linear-gradient(180deg,#448f90,#2d6468 48%,#23484d);--button-edge:#a8e4d7;--button-foot:#17353b;
+ background:var(--button-shine),var(--button-face);border-color:var(--button-edge);color:#f0fffa;
+ box-shadow:inset 0 1px 0 #c6ffeb8c,inset 0 -2px 0 #15353c66,0 3px 0 var(--button-foot),0 5px 10px #0004;
+}
+main #prep #reset:not(:disabled),
+main :is(.exp-retreat,.exp-discard):not(:disabled),
+main #journey .puzzle-panel .puzzle-controls .exp-discard:not(:disabled),
+.game-modal[data-tone="danger"] #game-modal-accept:not(:disabled){
+ --button-face:linear-gradient(180deg,#a35d4e,#733e35 50%,#4e2b27);--button-edge:#d99b7c;--button-foot:#351e1c;
+ background:var(--button-shine),var(--button-face);border-color:var(--button-edge);color:#ffe8da;
+ box-shadow:inset 0 1px 0 #ffd2be66,0 3px 0 var(--button-foot),0 5px 10px #0004;
+}
+main button:where(:not(.cell,.mosaic-tile,.lock-dial,.crystal-switch,.star-key)):disabled,
+:where(.game-settings,.game-modal,.reward-dialog) button:disabled{
+ background:linear-gradient(#4b4237,#373029);color:#c1b19a;border-color:#786a54;
+ box-shadow:inset 0 1px 0 #ffffff0f;opacity:1;text-shadow:none;filter:none;
+}
+main button:where(:not(.cell,.mosaic-tile,.lock-dial,.crystal-switch,.star-key,.exp-route-card,.guide-skip)):not(:disabled):active,
+:where(.game-settings,.game-modal,.reward-dialog) button:not(:disabled):active{
+ transform:translateY(2px);box-shadow:inset 0 2px 4px #0005,0 1px 0 var(--button-foot);filter:brightness(.95);
+}
+main button:focus-visible,dialog button:focus-visible{outline:2px solid #fff4bc;outline-offset:3px}
+main #prep #test,.guide-panel .guide-skip{background:transparent;box-shadow:none;text-shadow:none;border-color:#8e7655;color:#e3cda9}
+main .guide-panel .guide-skip{border:0}
+main button.home-start{min-height:58px;font-family:Georgia,serif;letter-spacing:.01em}
+main .home-action .home-start{width:min(100%,360px)}
+#depart{min-height:56px;font-family:Georgia,serif}
+
+/* Home — keep the artwork, emphasize the interactive areas. */
+#home[data-view="hub"]{border:1px solid var(--brass-edge);border-radius:17px;box-shadow:0 9px 28px #0007,inset 0 0 0 2px #4c3422;background:#2c2118}
+.home-hero h1,.museum-hero h1{color:#fff0bf;text-shadow:0 2px 0 #432b10,0 3px 10px #000c;letter-spacing:.01em}
+.home-stat{background:linear-gradient(145deg,#664725ef,#38271be8);border-color:#d4a961;border-radius:12px;box-shadow:inset 0 1px 0 #ffd99166,0 3px 7px #0006}
+.home-stat span{color:#f4dfb7}
+.home-nav{background:linear-gradient(#66482d,#38261a);border-top:1px solid #d5ac6c;gap:8px}
+main button.home-nav-button{background:radial-gradient(ellipse at 50% 0%,#aa743b50,transparent 70%),linear-gradient(#775234,#48301e);border-color:#c49b62;border-radius:12px;color:#ffe9bd;box-shadow:inset 0 1px 0 #ffe3b466,0 3px 0 #26180f,0 5px 6px #0005}
+main button.home-nav-button .home-icon{filter:drop-shadow(0 3px 3px #0007)}
+.home-nav-button .museum-nav-ready{background:#65451e;border:1px solid #e8c278;padding:2px 5px;border-radius:7px;color:#ffe0a2}
+.story-panel{margin:12px;padding:12px;background:var(--panel-bg);border:1px solid var(--brass-edge);border-radius:15px;box-shadow:var(--panel-shadow)}
+.story-panel h2,.daily-panel h2{color:#ffe6ad;font-family:Georgia,serif}
+.story-panel .region-card{position:relative;background:var(--card-bg);border-color:#d0a76a;border-radius:12px;box-shadow:0 3px 9px #0004}
+.story-panel .region-card>img{border-bottom:1px solid #d0a76a}
+.story-panel .region-card h3{color:#fff0ca}
+.story-panel .region-copy p{color:#eed8b4}
+.story-panel .region-locked::before{content:"";position:absolute;top:8px;right:8px;width:36px;height:36px;background:#281a12df url('assets/ui/hud/lock.webp') center/80% no-repeat;border:1px solid #e6bd77;border-radius:10px;box-shadow:0 2px 4px #0008;pointer-events:none;z-index:1}
+main .story-panel .region-copy .home-start{width:100%;margin-top:auto;min-width:0;min-height:44px;font:700 13px/1.3 system-ui}
+.daily-entry{margin:12px;padding:12px;background:radial-gradient(ellipse at 0% 50%,#8d652d88,transparent 90%),var(--panel-bg);border-color:#d4a663;box-shadow:var(--panel-shadow)}
+.daily-entry h2{color:#ffebbd}
+
+/* Shop, museum and preparation — warmer wood, lighter cards, clear tabs and gold details. */
+.museum-gallery,.shop-panel{background:linear-gradient(140deg,#5b4028,#38271c 70%);border-top-color:#e4b770}
+main .museum-tabs,main .shop-tabs{gap:7px;padding:5px;border:1px solid #9c7749;border-radius:13px;background:#2b2017}
+main :is(.museum-tab,.museum-filter):not(:disabled){background:linear-gradient(#5c4530,#392b20);border-color:#9c7d54;color:#e8d4b0;box-shadow:inset 0 1px 0 #ffe9b222,0 2px 0 #241910}
+main :is(.museum-tab,.museum-filter).active:not(:disabled){background:linear-gradient(#bc8647,#80501f);border-color:#ffdf91;color:#fff4d7;box-shadow:inset 0 1px 0 #fff5bdaa,0 2px 0 #4e3019}
+.museum-filters{background:#3a2a1e;border-color:#bd985f;box-shadow:var(--panel-shadow)}
+.museum-card,.shop-card,.collection-card,.daily-day{border:1px solid #be955b;background:var(--card-bg);border-radius:13px;box-shadow:var(--panel-shadow)}
+.shop-card,.museum-card{padding:10px 8px}
+.shop-card h3,.museum-card h3,.collection-card h3{color:#ffebc5;text-shadow:0 1px 1px #351d0d}
+.shop-product-info,.shop-product-notice,.museum-state,.museum-note{color:#ebd5b2}
+.shop-upgrade{border-color:#c4c58a;background:radial-gradient(ellipse at 50% 20%,#74874855,transparent 70%),linear-gradient(#51452e,#362b1f)}
+.shop-stock-meter{accent-color:#9cce56}
+.shop-status{background:linear-gradient(145deg,#405a2b,#283a23);border-color:#b9cf79;color:#eef6cd}
+.museum-card .museum-count{background:linear-gradient(#8d6535,#402719);border-color:#e6c084;color:#fff1d2}
+.museum-case,.shop-product-art{filter:drop-shadow(0 3px 4px #0005)}
+.collection-card.ready{border:1px solid #ffe199;box-shadow:inset 0 0 15px #e8bd4e26,0 0 0 1px #d0a452,0 4px 10px #0004}
+.collection-card.claimed{border-color:#9eb86a}
+.collection-slot.has-item{background:linear-gradient(#53613a,#303a25);border-color:#aebd72}
+.collection-progress{background:#35261a;border:1px solid #b68b51;padding:4px 8px;border-radius:8px}
+.daily-panel,.daily-claim{background:var(--panel-bg);border-color:#c79b61;box-shadow:var(--panel-shadow)}
+.daily-day.daily-active{background:radial-gradient(ellipse at 50% 25%,#bd8b3c70,#795227 65%),linear-gradient(#9b733b,#64401e);border-color:#ffe19b;box-shadow:inset 0 0 0 1px #edba58,0 0 12px #e3b24d55}
+.daily-day.daily-done{background:linear-gradient(#4d6436,#303b26);border-color:#a9bf72}
+.daily-day.daily-final:not(.daily-done){border-color:#efc575;background:radial-gradient(ellipse at 50% 0%,#ad7836,#62431f 75%)}
+#prep,#prep .layout>section{background:var(--panel-bg);border-color:#c49b65;box-shadow:var(--panel-shadow)}
+#prep .stock button{background:radial-gradient(ellipse at 50% 25%,#99703d,#523922 70%);border-color:#c69c61;border-radius:12px;box-shadow:inset 0 1px 0 #ffdda14d,0 2px 4px #0004}
+#prep .stock button.selected{background:radial-gradient(ellipse at 50% 25%,#ae843e,#6d4c24 70%);border-color:#ffe18b}
+#prep .stock button:disabled{background:#3e3429;border-color:#7c6a50;color:#b9a98e}
+#prep #region-tip{background:#3e3020;border-color:#b58d57;color:#ffe4b2}
+
+/* Journey — illustrated route cards stay readable, resource chips retain their own colors. */
+.exp-hero{border-color:#d1a96b;border-radius:15px;box-shadow:0 4px 11px #0004}
+.exp-desc,.exp-bag,.exp-supplies,.exp-artifacts,.exp-receipt,.exp-journal{background:var(--panel-bg);border-color:#bb915b;box-shadow:var(--panel-shadow);border-radius:13px}
+.exp-desc{color:#ffebc8}
+.exp-event{background:linear-gradient(#805b30,#50371f);border-color:#d8ab64;color:#ffe7b9}
+.exp-bag h2,.exp-supplies h3,.exp-artifacts h2{color:#ffe4b0}
+.exp-route-grid{gap:10px}
+main button.exp-route-card:not(:disabled){border:1px solid #d5ad6c;background:linear-gradient(#704d2a,#42301f);box-shadow:inset 0 1px 0 #fff3,0 3px 0 #28190f,0 5px 10px #0004;border-radius:12px}
+.exp-route-card .exp-route-media{border-bottom:1px solid #d5ad6c}
+.exp-route-card .exp-route-arrow{background:linear-gradient(#5a8b3f,#365c2c);color:#fff7d4;border-color:#edd398;box-shadow:0 2px 5px #0009}
+.exp-route-card .exp-choice-copy strong{color:#fff0d4}
+.exp-route-card .exp-route-requirement{color:#eed9b4}
+.exp-locked-routes{background:#35291d;border-color:#947a56}
+main button.exp-route-locked:disabled{background:#3b3228;border-color:#827257;color:#c6b8a1;box-shadow:none}
+.exp-find{background:radial-gradient(ellipse at 50% 36%,#815a29,#4a321f 75%);box-shadow:inset 0 1px 0 #fff2,0 4px 10px #0004}
+.exp-find.rarity-rare{background:radial-gradient(ellipse at 50% 35%,#366385,#2d2b37 75%)}
+.exp-find.rarity-epic{background:radial-gradient(ellipse at 50% 35%,#6a4b86,#3a2846 75%)}
+.exp-find.rarity-legendary,.exp-find.rarity-story{background:radial-gradient(ellipse at 50% 35%,#966c30,#4c3220 75%)}
+.exp-artifact{background:radial-gradient(ellipse,#614835,#32261d 80%)}
+.exp-receipt .trip-reward-line{background:radial-gradient(ellipse at 50% 0%,#aa773b,#684724 70%);border-color:#f1ce83;box-shadow:inset 0 1px 0 #ffe4a970,0 4px 10px #0004}
+.trip-reward-line strong{color:#fff0a8;text-shadow:0 2px 2px #40240e}
+.reward-card{background:radial-gradient(ellipse at 0% 0%,#96703d40,transparent 80%),var(--panel-bg);border-color:#dcaf69;box-shadow:var(--panel-shadow)}
+.reward-card h3{color:#ffebba}
+
+/* Dialogue frames are live CSS, not flattened images with fixed wording. */
+.game-settings,.reward-dialog,.game-modal{
+ background:radial-gradient(ellipse at 50% 0%,#866036,#46301e 68%,#33251a);
+ border:2px solid #e3bd78;border-radius:17px;box-shadow:inset 0 0 0 3px #342118,inset 0 0 0 4px #ba915570,0 20px 60px #000b;
+ color:#fff0d2;
+}
+.game-settings::backdrop,.reward-dialog::backdrop,.game-modal::backdrop{background:#140e0cba}
+.game-modal-emblem{background:radial-gradient(#9a7138,#4f3923);border:2px solid #e3b975;box-shadow:inset 0 0 8px #39250f,0 3px 10px #0005}
+.game-modal h2,.game-settings h2,.reward-dialog h2{color:#fff0be;text-shadow:0 1px 2px #33200e}
+.game-modal p,.reward-dialog p{color:#f2dec0}
+.game-modal[data-tone="danger"] .game-modal-emblem{background:radial-gradient(#995c44,#583329);border-color:#d49b7c}
+.game-settings input[type="range"],.game-settings input[type="checkbox"]{accent-color:#e4b66b}
+.guide-panel{background:var(--panel-bg);border-color:#c89e5e;border-left:4px solid #ffe09a;box-shadow:var(--panel-shadow)}
+#journey .puzzle-panel{border-color:var(--puzzle-rim);box-shadow:inset 0 1px 0 #fff2,inset 0 0 0 3px #140d0855,0 6px 15px #0006}
+@media(min-width:700px){.story-panel{margin:16px;padding:15px}.daily-entry{margin:16px;padding:14px}}
+@media(max-width:420px){.story-panel{margin:8px;padding:9px}.daily-entry{margin:8px;padding:9px}.shop-card,.museum-card{padding:8px 6px}.home-nav{gap:6px;padding:8px}.home-stat{gap:3px;padding:6px 4px}.home-nav-button .home-icon{width:clamp(34px,11vw,49px);height:clamp(34px,11vw,49px)}.home-action .home-start{min-height:52px}}
+@media(hover:hover) and (pointer:fine){main button.exp-route-card:not(:disabled):hover{filter:brightness(1.13);border-color:#ffe199}}
+
+main :is(button.museum-back,.game-topbar button,#settings-close):not(:disabled),
+main #prep>button:first-of-type:not(:disabled),
+main #prep .controls button:not(#reset,#test):not(:disabled),
+main :is(.exp-supply,.exp-repair,.exp-bag-actions button,.exp-bag-shortcut):not(.exp-discard):not(:disabled),
+.game-modal #game-modal-cancel:not(:disabled),.game-settings .settings-actions button:not(:disabled),.game-settings #settings-close:not(:disabled){
+ background:var(--button-shine),linear-gradient(#805b37,#583c28 53%,#3d291b);border:1px solid #d5ab73;color:#fff0d3;
+ box-shadow:inset 0 1px 0 #ffe1af77,0 3px 0 #2a1b12,0 5px 8px #0004;border-radius:11px;
+}
+main :is(.shop-buy,.museum-sell,.collection-claim,.daily-primary,.daily-entry-button):disabled{
+ background:linear-gradient(#4b4237,#373029);color:#cabca6;border-color:#85745a;box-shadow:inset 0 1px 0 #fff1;opacity:1;
+}
