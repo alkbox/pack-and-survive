@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),fs=require('fs'),vm=require('vm');
 const C=require('../inventory.js').Core,Balance=require('../balance.js').Balance,Exp=require('../expedition.js').Exp;
 let saved=JSON.stringify({coins:200,xp:100,owned:{coin:1},history:[],paid:{}});
-const ctx=vm.createContext({C,Balance,Exp,localStorage:{getItem:()=>saved,setItem:(k,v)=>saved=v},alert:()=>{},placed:[],save:()=>{}});
+const ctx=vm.createContext({C,Balance,Exp,GameCelebration:require('../celebration.js'),localStorage:{getItem:()=>saved,setItem:(k,v)=>saved=v},alert:()=>{},placed:[],save:()=>{}});
 const run=s=>vm.runInContext(s,ctx);vm.runInContext(fs.readFileSync(require.resolve('../progress.js'),'utf8'),ctx);
 assert(!Exp.canTravel('city',[]));assert.equal(Exp.start([],C,1,{},C.defaultSize,'city',[]).node,'I01');
 const shards=Balance.story.shards;
@@ -16,10 +16,10 @@ for(const [i,route] of routes.entries()){
  assert(!Exp.canTravel('city',Exp.storyKnown(before)));
  const p={id:shards[i],x:3,y:0,r:0,charges:null};s.bag=C.put(s.bag,p,s.size);s.pending=null;
  assert(Exp.choose(s,0));assert.equal(s.ending,'Успешное возвращение');
- ctx.s=s;const reward=run('settle(s)');assert.equal(reward.coins,[115,135,135][i]);assert(reward.qualified);
+ ctx.s=s;const reward=run('settle(s)');assert.equal(reward.coins,[115,135,135][i]);assert(reward.qualified);assert.equal(reward.storyProgress.length,1);assert.equal(reward.storyProgress[0].id,'city');assert.deepEqual(Array.from(reward.storyProgress[0].added),[shards[i]]);assert.equal(reward.storyProgress[0].owned.length,i+1);
  assert.equal(JSON.parse(saved).owned[shards[i]],1);
  assert.equal(JSON.parse(saved).history.length,i+1);
- run('settle(s)');assert.equal(JSON.parse(saved).history.length,i+1);
+ const savedOnce=saved;run('settle(s)');assert.equal(saved,savedOnce);assert.equal(JSON.parse(saved).history.length,i+1);
  assert.equal(Exp.canTravel('city',Exp.storyKnown(JSON.parse(saved))),i===2);
  assert.equal(reward.unlocked,i===2?'city':undefined);
 }

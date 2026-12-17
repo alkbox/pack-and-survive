@@ -34,7 +34,7 @@ function puzzleHintKey(s){return s?.puzzle&&((s.id||('legacy-'+s.seed))+'|'+s.pu
 function hasPuzzleHint(s){const key=puzzleHintKey(s);return !!key&&!!profile.puzzleHints?.[key]}
 function purchasePuzzleHint(s){const key=puzzleHintKey(s);if(!key||s.ending||hasPuzzleHint(s)||profile.coins<Puzzles.hintPrice)return false;const n=JSON.parse(JSON.stringify(profile));n.puzzleHints??={};n.puzzleHints[key]=true;n.coins-=Puzzles.hintPrice;return store(n)}
 function tripKey(s){return s.id||'legacy-'+JSON.stringify(s.log)}
-function settle(s){const id=tripKey(s);if(profile.paid[id])return profile.paid[id];const n=JSON.parse(JSON.stringify(profile));const early=s.ending==='Досрочное возвращение';const region=Balance.story.regions[s.region]?s.region:'island';const reward=Exp.reward(s);const wasOpen=Exp.canTravel('city',Exp.storyKnown(profile)),cavesOpen=Exp.canTravel('caves',Exp.storyKnown(profile)),templeOpen=Exp.canTravel('temple',Exp.storyKnown(profile));n.coins+=reward.coins;n.xp+=reward.xp;const loot=s.bag.filter(p=>C.get(p.id).loot);for(const id of s.discovered||[])if(C.get(id)?.loot)n.seen[id]=true;for(const p of loot){n.owned[p.id]=Balance.story.unique.includes(p.id)?1:(n.owned[p.id]||0)+1;n.seen[p.id]=true}for(const id of Object.keys(costs)){if(placed.some(p=>p.id===id))n.supplies[id]=s.bag.find(p=>p.id===id)?.charges||0}if(!wasOpen&&Exp.canTravel('city',Exp.storyKnown(n)))reward.unlocked='city';if(!cavesOpen&&Exp.canTravel('caves',Exp.storyKnown(n)))reward.unlocked='caves';if(!profile.owned.astral_core&&n.owned.astral_core)reward.astralCore=true;if(!templeOpen&&Exp.canTravel('temple',Exp.storyKnown(n)))reward.unlocked='temple';if(!profile.owned.star_navigator&&n.owned.star_navigator)reward.starNavigator=true;n.history.unshift({tripId:id,region,ending:s.ending,loot:loot.map(p=>p.id),log:s.log.slice(),reward});n.paid[id]=reward;return store(n)?reward:null}
+function settle(s){const id=tripKey(s);if(profile.paid[id])return profile.paid[id];const n=JSON.parse(JSON.stringify(profile));const early=s.ending==='Досрочное возвращение';const region=Balance.story.regions[s.region]?s.region:'island';const reward=Exp.reward(s);const wasOpen=Exp.canTravel('city',Exp.storyKnown(profile)),cavesOpen=Exp.canTravel('caves',Exp.storyKnown(profile)),templeOpen=Exp.canTravel('temple',Exp.storyKnown(profile));n.coins+=reward.coins;n.xp+=reward.xp;const loot=s.bag.filter(p=>C.get(p.id).loot);for(const id of s.discovered||[])if(C.get(id)?.loot)n.seen[id]=true;for(const p of loot){n.owned[p.id]=Balance.story.unique.includes(p.id)?1:(n.owned[p.id]||0)+1;n.seen[p.id]=true}for(const id of Object.keys(costs)){if(placed.some(p=>p.id===id))n.supplies[id]=s.bag.find(p=>p.id===id)?.charges||0}if(!wasOpen&&Exp.canTravel('city',Exp.storyKnown(n)))reward.unlocked='city';if(!cavesOpen&&Exp.canTravel('caves',Exp.storyKnown(n)))reward.unlocked='caves';if(!profile.owned.astral_core&&n.owned.astral_core)reward.astralCore=true;if(!templeOpen&&Exp.canTravel('temple',Exp.storyKnown(n)))reward.unlocked='temple';if(!profile.owned.star_navigator&&n.owned.star_navigator)reward.starNavigator=true;if(typeof GameCelebration!=='undefined'){const changes=GameCelebration.storyChanges(Exp.storyKnown(profile),Exp.storyKnown(n),Balance.story);if(changes.length)reward.storyProgress=changes}n.history.unshift({tripId:id,region,ending:s.ending,loot:loot.map(p=>p.id),log:s.log.slice(),reward});n.paid[id]=reward;return store(n)?reward:null}
 function beginPrep(region){if(!Exp.canTravel(region,Exp.storyKnown(profile)))return false;plannedRegion=region;preparing=true;if(typeof GameAudio!=='undefined')GameAudio.play('open');placed=placed.filter(p=>profile.supplies[p.id]!==0);save();render();drawTrip();return true}
 function currentDailyProfile(){try{const raw=localStorage.getItem(pk);if(raw){const old=JSON.parse(raw);return {...fresh(),...old,supplies:{...fresh().supplies,...old.supplies},upgrades:{...old.upgrades}}}}catch(e){}return profile}
 function claimCollection(id){
@@ -259,7 +259,7 @@ function drawHome(view='hub'){
   const section=id=>{const el=add('section','',panel,'shop-section');el.hidden=shopTab!=='all'&&shopTab!==id;return el};
   const status=add('p','',panel,'shop-status');status.setAttribute('role','status');
   const suppliesSection=section('supplies'),upgradesSection=section('upgrades'),gearSection=section('gear'),bagsSection=section('bags');
-  function refresh(message){drawHome('shop');const feedback=$('home').querySelector('.shop-status');if(feedback)feedback.textContent=message}
+  function refresh(message,purchased=false){drawHome('shop');const feedback=$('home').querySelector('.shop-status');if(feedback)feedback.textContent=message;if(purchased&&typeof GameCelebration!=='undefined')GameCelebration.purchase(message)}
   function product(id,title,info,price,disabled,fn,notice,upgrade=false){
    const card=add('article','',grid,'shop-card'+(upgrade?' shop-upgrade':''));
    const frame=add('div','',card,'shop-product-art');
@@ -286,7 +286,7 @@ function drawHome(view='hub'){
   let grid=add('div','',suppliesSection,'shop-grid');
   for(const id of Object.keys(costs)){
    const cost=refillPrice(profile,id),max=gearCapacity(profile,id),current=gearCharge(profile,id),full=current>=max;
-   const body=product(id,C.get(id).name,`Запас: ${current}/${max}`,cost,full||profile.coins<cost,()=>{if(purchaseSupply(id))refresh(C.get(id).name+': запас пополнен.')},full?'Запас полон':profile.coins<cost?'Недостаточно монет':'');
+   const body=product(id,C.get(id).name,`Запас: ${current}/${max}`,cost,full||profile.coins<cost,()=>{if(purchaseSupply(id))refresh(C.get(id).name+': запас пополнен.',true)},full?'Запас полон':profile.coins<cost?'Недостаточно монет':'');
    add('p',Balance.supplyInfo[id]+' · '+C.get(id).w+'×'+C.get(id).h,body,'shop-product-info');const m=add('progress','',body,'shop-stock-meter');m.max=max;m.value=current;m.setAttribute('aria-label','Текущий запас');
   }
   if(profile.coins<refillPrice(profile,'water')&&gearCharge(profile,'water')===0)button('Бесплатный базовый запас воды',()=>{if(emergencyWater())refresh('Получена одна порция воды.')},suppliesSection,false,'shop-free');
@@ -315,12 +315,12 @@ function drawHome(view='hub'){
   grid=add('div','',upgradesSection,'shop-grid');
   for(const [id,base] of Object.entries(Balance.upgrades)){
    const u=nextUpgrade(profile,id),lvl=upgradeLevel(profile,id),max=1+Balance.levels[id].length;
-   product(id,base.name,'Уровень '+(lvl+1)+'/'+(max+1)+' · '+gearCapacity(profile,id)+' зарядов'+(u?' → '+u.capacity:''),u?.price??null,!u||!gearOwned(id)||profile.coins<u.price,()=>{if(purchaseUpgrade(id))refresh(base.name+': улучшение куплено.')},!u?'Максимальный уровень':!gearOwned(id)?'Сначала купи инструмент':profile.coins<u.price?'Недостаточно монет':'Новый запас при выходе',true);
+   product(id,base.name,'Уровень '+(lvl+1)+'/'+(max+1)+' · '+gearCapacity(profile,id)+' зарядов'+(u?' → '+u.capacity:''),u?.price??null,!u||!gearOwned(id)||profile.coins<u.price,()=>{if(purchaseUpgrade(id))refresh(base.name+': улучшение куплено.',true)},!u?'Максимальный уровень':!gearOwned(id)?'Сначала купи инструмент':profile.coins<u.price?'Недостаточно монет':'Новый запас при выходе',true);
   }
   add('h2','Новое снаряжение',gearSection);grid=add('div','',gearSection,'shop-grid');
   for(const [id,g] of Object.entries(Balance.gear)){
    const bought=gearOwned(id),i=C.get(id),requirement=gearRequirement(id);
-   product(id,i.name,i.w+'×'+i.h+' · '+g.description,bought?null:g.price,bought||!!requirement||profile.coins<g.price,()=>{if(purchaseGear(id))refresh(i.name+' доступен на складе.')},bought?'На складе':requirement|| (profile.coins<g.price?'Недостаточно монет':'Доступно для покупки'),true);
+   product(id,i.name,i.w+'×'+i.h+' · '+g.description,bought?null:g.price,bought||!!requirement||profile.coins<g.price,()=>{if(purchaseGear(id))refresh(i.name+' доступен на складе.',true)},bought?'На складе':requirement|| (profile.coins<g.price?'Недостаточно монет':'Доступно для покупки'),true);
   }
   add('h2','Чемоданы',bagsSection);add('p','Больше места — редкая привилегия. Требуются результативные поездки с находками или исследованием минимум четырёх участков, а также предыдущий чемодан.',bagsSection,'shop-intro');grid=add('div','',bagsSection,'shop-grid');
   for(const [i,b] of Balance.bags.entries()){
@@ -329,7 +329,7 @@ function drawHome(view='hub'){
    const frame=add('div','',card,'shop-product-art');icon('bag',frame);
    const body=add('div','',card,'shop-product-copy');add('h3',b.name,body);add('p',b.w+'×'+b.h+' · '+b.w*b.h+' клеток',body,'shop-product-info');
    add('p',bought?(active?'Используется':'В коллекции'):'Результативные поездки: '+completedTrips()+'/'+b.trips+(!profile.bags.includes(i-1)?' · нужен предыдущий чемодан':''),body,'shop-product-notice');
-   button(bought?(active?'Выбран':'Выбрать'):'Купить за '+b.price,()=>{if(bought){if(selectBag(i))refresh('Чемодан выбран. Не поместившиеся вещи возвращены на склад.')}else if(purchaseBag(i))refresh('Чемодан куплен. Его можно выбрать.')},card,active||(!bought&&(locked||profile.coins<b.price)),'shop-buy');
+   button(bought?(active?'Выбран':'Выбрать'):'Купить за '+b.price,()=>{if(bought){if(selectBag(i))refresh('Чемодан выбран. Не поместившиеся вещи возвращены на склад.')}else if(purchaseBag(i))refresh('Чемодан куплен. Его можно выбрать.',true)},card,active||(!bought&&(locked||profile.coins<b.price)),'shop-buy');
   }
   return;
  }

@@ -1,0 +1,53 @@
+/* Alpha 31 — unobtrusive, one-shot presentation of already-computed game results. */
+.celebration-find-stage{position:relative;isolation:isolate;display:grid;place-items:center;min-height:155px;overflow:hidden;border-radius:12px;--loot-glow:#e9dfc2}
+.rarity-uncommon .celebration-find-stage{--loot-glow:#add96b}
+.rarity-rare .celebration-find-stage{--loot-glow:#82cfff}
+.rarity-epic .celebration-find-stage{--loot-glow:#c793ff;min-height:188px}
+.rarity-legendary .celebration-find-stage,.rarity-story .celebration-find-stage{--loot-glow:#ffdc81;min-height:202px}
+.celebration-find-stage::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at center,color-mix(in srgb,var(--loot-glow) 28%,transparent),transparent 65%)}
+.celebration-find-stage::after{content:"";position:absolute;inset:-25%;pointer-events:none;z-index:-1;opacity:0;background:radial-gradient(circle at 37% 40%,#fff5cd 0 1px,transparent 2.5px),radial-gradient(circle at 57% 33%,#fff5cd 0 1.5px,transparent 3px),radial-gradient(circle at 66% 52%,#fff5cd 0 1px,transparent 2px),radial-gradient(circle at 39% 61%,#fff5cd 0 1.5px,transparent 2.5px),repeating-conic-gradient(from 6deg,transparent 0 15deg,color-mix(in srgb,var(--loot-glow) 26%,transparent) 16deg 19deg,transparent 21deg 40deg);mask-image:radial-gradient(circle,#000 3%,transparent 53%)}
+.celebration-find-stage .found-art{position:relative;z-index:1;filter:drop-shadow(0 3px 12px color-mix(in srgb,var(--loot-glow) 55%,transparent))}
+.rarity-epic .celebration-find-stage .found-art,.rarity-legendary .celebration-find-stage .found-art,.rarity-story .celebration-find-stage .found-art{height:185px;max-width:250px}
+.celebration-find-live .found-art{animation:celebration-item .45s cubic-bezier(.15,.83,.3,1) both}
+.celebration-sparkles::after{animation:celebration-rays .9s ease-out both}
+.celebration-sparkles::before{animation:celebration-halo .8s ease-out both}
+.rarity-legendary .celebration-find-live .found-art,.rarity-story .celebration-find-live .found-art{animation-duration:.78s}
+@keyframes celebration-item{0%{opacity:.45;transform:scale(.7) translateY(8px)}66%{opacity:1;transform:scale(1.07) translateY(-2px)}100%{opacity:1;transform:none}}
+@keyframes celebration-rays{0%{opacity:0;transform:rotate(-18deg) scale(.8)}40%{opacity:1}100%{opacity:.28;transform:rotate(12deg) scale(1.1)}}
+@keyframes celebration-halo{0%{opacity:.25;transform:scale(.6)}55%{opacity:1;transform:scale(1.2)}100%{transform:none}}
+.celebration-story{padding:12px;margin:12px 0;border:1px solid #c39b57;border-radius:13px;background:radial-gradient(ellipse at 50% 0%,#6a4b2f,#332519 72%);text-align:center;overflow:hidden}
+.celebration-story.complete{border-color:#f5d17c;background:radial-gradient(ellipse at 50% 20%,#90703f,#38281c 75%)}
+.celebration-story-title{font:700 clamp(18px,4.5vw,25px)/1.2 Georgia,serif;color:#ffdfa0;margin:0 0 10px}
+.celebration-fragments{display:grid;grid-template-columns:repeat(var(--parts),minmax(0,1fr));gap:7px;max-width:500px;margin:auto}
+.celebration-fragment{display:grid;justify-items:center;gap:4px;padding:7px 3px;border:1px solid #806448;border-radius:9px;background:#31271d;min-width:0}
+.celebration-fragment.has-part{border-color:#b4ad76;background:#45462c}
+.celebration-fragment.fresh-part{border-color:#f5d17c;background:radial-gradient(ellipse,#826a3a,#49341e)}
+.celebration-fragment-art{width:100%;height:clamp(35px,10vw,62px);object-fit:contain;filter:drop-shadow(0 3px 3px #0008)}
+.celebration-fragment small{font-size:11px;line-height:1.2;overflow-wrap:anywhere;color:#f2dfb5}
+.celebration-progress{font-weight:700;color:#ffdc90!important;text-align:center;margin:8px 0}
+.celebration-complete-art{position:relative;isolation:isolate;display:grid;place-items:center;min-height:140px;background:radial-gradient(ellipse,#ffda673c,transparent 65%)}
+.celebration-assembled{height:140px;width:min(100%,240px);object-fit:contain;filter:drop-shadow(0 0 12px #f7ce6970)}
+.celebration-chapter{position:relative;isolation:isolate;overflow:hidden;min-height:130px;display:grid;align-items:end;border:1px solid #e6bc6c;border-radius:10px;text-align:left;background:#34291a}
+.celebration-cover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.celebration-chapter::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#1d150eea,transparent 85%)}
+.celebration-chapter-copy{padding:13px;color:#fff4cf;text-shadow:0 2px 6px #000;display:grid;gap:4px}
+.celebration-chapter-copy small{color:#ffdc8c;font-weight:700}
+.celebration-chapter-copy strong{font:700 clamp(20px,5vw,28px)/1.2 Georgia,serif}
+.celebration-receipt-live .trip-reward-line>div{animation:celebration-stat .45s ease-out both}
+.celebration-receipt-live .trip-reward-line>div+div{animation-delay:.2s}
+.celebration-receipt-live .fresh-part .celebration-fragment-art{animation:celebration-item .6s var(--part-delay) ease-out both}
+.celebration-receipt-live .celebration-assembled{animation:celebration-item .65s .28s ease-out both}
+.celebration-receipt-live .celebration-chapter{animation:celebration-stat .6s .45s ease-out both}
+@keyframes celebration-stat{0%{opacity:.5;transform:translateY(7px) scale(.96)}100%{opacity:1;transform:none}}
+main .celebration-skip{width:100%;font-size:12px;min-height:44px;background:transparent;color:#e8cfa6;box-shadow:none;border:1px solid #8e7655}
+.celebration-toast{position:fixed;z-index:40;bottom:max(15px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(420px,calc(100% - 24px));display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #dfcf86;border-radius:14px;background:#34492a;color:#fff5d5;box-shadow:0 7px 20px #0008;pointer-events:none}
+.celebration-toast-icon{width:44px;height:44px;object-fit:contain}
+.celebration-toast>div{display:grid;gap:3px;min-width:0}
+.celebration-toast span{font-size:13px;overflow-wrap:anywhere}
+.celebration-toast-live{animation:celebration-toast .35s ease-out both}
+@keyframes celebration-toast{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translate(-50%,0)}}
+.reduce-game-motion .celebration-sparkles::after,.reduce-game-motion .celebration-sparkles::before,.reduce-game-motion :is(.celebration-find-live .found-art,.celebration-receipt-live .trip-reward-line>div,.celebration-receipt-live .fresh-part .celebration-fragment-art,.celebration-receipt-live .celebration-assembled,.celebration-receipt-live .celebration-chapter,.celebration-toast-live){animation:none}
+@media(prefers-reduced-motion:reduce){.celebration-find-live .found-art,.celebration-sparkles::after,.celebration-sparkles::before,.celebration-receipt-live .trip-reward-line>div,.celebration-receipt-live .fresh-part .celebration-fragment-art,.celebration-receipt-live .celebration-assembled,.celebration-receipt-live .celebration-chapter,.celebration-toast-live{animation:none}}
+
+.celebration-fragment-name{font-size:11px;line-height:1.2;color:#fff4d3;overflow-wrap:anywhere}
+.celebration-fragments.single-part .celebration-fragment-art{height:110px}
