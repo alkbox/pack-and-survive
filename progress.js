@@ -8,7 +8,7 @@ function nextUpgrade(data,id){const first=Balance.upgrades[id];if(!first)return 
 function gearCapacity(data,id){const base=C.get(id)?.charges;const level=upgradeLevel(data,id);return level&&Balance.upgrades[id]?[Balance.upgrades[id],...Balance.levels[id]][level-1]?.capacity??base:base}
 function activeBag(){return Balance.bags[profile.activeBag]||Balance.bags[0]}
 function gearOwned(id){return !Balance.gear[id]||!!profile.gear?.[id]}
-function completedTrips(){return profile.history.filter(t=>t.ending!=='Досрочное возвращение'&&t.reward?.qualified!==false).length}
+function completedTrips(){return profile.history.filter(t=>!['Досрочное возвращение','Эвакуация','Экспедиция провалена'].includes(t.ending)&&t.reward?.qualified!==false).length}
 function gearRequirement(id){const g=Balance.gear[id];if(!g)return null;if(g.trips&&completedTrips()<g.trips)return 'Результативные поездки: '+completedTrips()+'/'+g.trips;if(g.region&&!Exp.canTravel(g.region,Exp.storyKnown(profile)))return 'Открой регион: '+Balance.story.regions[g.region].name;return null}
 function purchaseGear(id){const g=Balance.gear[id];if(!g||gearOwned(id)||gearRequirement(id)||profile.coins<g.price)return false;const n=JSON.parse(JSON.stringify(profile));n.coins-=g.price;n.gear[id]=true;return store(n)}
 function purchaseBag(i){const b=Balance.bags[i];if(!b||profile.bags.includes(i)||!profile.bags.includes(i-1)||completedTrips()<b.trips||profile.coins<b.price)return false;const n=JSON.parse(JSON.stringify(profile));n.coins-=b.price;n.bags.push(i);return store(n)}

@@ -23,9 +23,10 @@ function step(s,c){
   return make(3,'Оставь место для находок','Не заполняй чемодан до краёв: артефакты занимают клетки. Когда готов — отправляйся на остров.','depart');
  }
  if(c.screen==='trip'){
-  if(c.ending)return make(5,'Экспедиция завершена',c.ending==='Досрочное возвращение'?'При досрочном возвращении сохраняются упакованные находки, но нет награды за маршрут. Попробуй снова после возвращения домой.':'Монеты и опыт начисляются за исследование и привезённые вещи. Теперь вернись домой.','return');
+  if(c.ending)return make(5,'Экспедиция завершена',c.ending==='Экспедиция провалена'?'Часть добычи потеряна. Снаряжение и сюжетные находки сохранены. Вернись домой и подготовься к следующей поездке.':['Досрочное возвращение','Эвакуация'].includes(c.ending)?'Упакованные находки сохранены, но награда за маршрут не начислена.':'Монеты и опыт начисляются за исследование и привезённые вещи. Теперь вернись домой.','return');
   if(c.puzzle)return make(4,'Древний тайник','Реши загадку, чтобы получить сюжетную находку. Можно пробовать сколько угодно раз или продолжить путь без неё.','puzzle');
   if(c.pending)return make(4,'Ты нашёл сокровище!',c.pick?'Выбери свободные клетки в чемодане. Если не хватает места, поверни предмет или оставь ненужное снаряжение.':'Нажми «Упаковать находку», затем выбери свободную клетку. Только помещённый в чемодан предмет вернётся домой.',c.pick?'loot-cell':'pack');
+  if(c.exhausted)return make(3,'Энергия исчерпана','Восстанови силы или эвакуируйся с упакованными находками.',c.water?'use:water':null);
   if(c.node==='I01')return make(3,'Выбери маршрут','На каждом переходе расходуется энергия. Попробуй путь к кораблю — там можно найти сокровище.','choice:1');
   if(c.node==='I06')return make(3,'Снаряжение меняет выбор',c.shovel?'С лопатой можно откопать сундук, потратив меньше энергии.':'Без лопаты придётся потратить больше энергии. Можно выкопать сундук руками.','choice:'+(c.shovel?0:1));
   if(!c.packed&&c.energy<75&&c.water)return make(3,'Восстанови силы','Вода из чемодана возвращает энергию. Нажми, чтобы использовать один заряд.','use:water');
@@ -61,7 +62,7 @@ root.GuideUI={
  mark,
  home(container,view){render(container,{screen:'home',view})},
  prep(container,placed,selected,available){render(container,{screen:'prep',placed,selected,available})},
- trip(container,s,pick,C,Exp){const choices=Exp.nodes[s.node]?.[2]||[];const returnChoice=choices.findIndex(a=>['I09','I10','C06','V07','T07'].includes(a[1])&&(!a[4]||Exp.has(s,a[4]))&&!Exp.choiceBlocked(s,choices.indexOf(a))&&s.energy>=Exp.choiceCost(s,choices.indexOf(a)));render(container,{screen:'trip',node:s.node,pending:s.pending,puzzle:!!s.puzzle,ending:s.ending,pick,shovel:Exp.has(s,'shovel'),water:Exp.has(s,'water'),energy:s.energy,packed:s.bag.some(p=>C.get(p.id)?.loot),returnChoice:returnChoice<0?null:returnChoice})},
+ trip(container,s,pick,C,Exp){const choices=Exp.nodes[s.node]?.[2]||[];const returnChoice=Exp.exhausted(s)?-1:choices.findIndex(a=>['I09','I10','C06','V07','T07'].includes(a[1])&&(!a[4]||Exp.has(s,a[4]))&&!Exp.choiceBlocked(s,choices.indexOf(a))&&s.energy>=Exp.choiceCost(s,choices.indexOf(a)));render(container,{screen:'trip',node:s.node,pending:s.pending,puzzle:!!s.puzzle,ending:s.ending,pick,shovel:Exp.has(s,'shovel'),water:Exp.has(s,'water'),energy:s.energy,exhausted:Exp.exhausted(s),packed:s.bag.some(p=>C.get(p.id)?.loot),returnChoice:returnChoice<0?null:returnChoice})},
  restart(){mark('restart');if(context&&current?.isConnected)render(current,context)},
  get:()=>state&&({...state})
 };

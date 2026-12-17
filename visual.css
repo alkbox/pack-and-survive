@@ -222,3 +222,10 @@ button:not(:disabled){transition:filter .14s,box-shadow .14s}button:not(:disable
 .region-copy button{width:auto;min-width:140px;max-width:100%;min-height:44px;aspect-ratio:auto;background:linear-gradient(#65783c,#36491f);border:1px solid #bd9b60;border-radius:8px;padding:10px 16px;font:700 14px system-ui;filter:none;text-shadow:none}.region-copy button:disabled{background:#342b21}
 @media(min-width:701px){.exp-side{position:sticky;top:8px}}
 @media(max-width:700px){.exp-layout{grid-template-columns:minmax(0,1fr)}.exp-hero{min-height:155px;height:clamp(155px,48vw,220px)}.exp-title{padding:12px 14px}.exp-title small{font-size:12px}.exp-bag-shortcut{display:block;min-height:44px;padding:8px;font-size:13px;color:#f2d9a8;background:#3e3022;border-color:#967346}.exp-side{gap:8px}.exp-bag .suitcase-frame{max-width:300px}.exp-meters{gap:6px}.exp-meter{padding:8px}.exp-meter-line{font-size:12px}.exp-main{gap:8px}.exp-desc{font-size:14px;padding:10px}.exp-choice{min-height:51px;padding:9px}.exp-artifact-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Survival alerts — distinct from regular descriptions. */
+.exp-meter.exp-meter-critical{border-color:#e09a65;background:#542e24}
+.exp-survival-warning{display:grid;gap:6px;border:1px solid #d59565;border-left:4px solid #e6a478;padding:12px;border-radius:9px;background:linear-gradient(125deg,#573324,#2e2119);color:#ffe1b3}
+.exp-survival-warning strong{font-size:15px;color:#ffd2a2}
+.exp-survival-warning p{margin:0;color:#f0d7b6;font-size:13px;line-height:1.4}
+.exp-survival-warning button{min-height:44px;background:#60442b;border-color:#c49a60;font-weight:600}

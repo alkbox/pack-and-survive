@@ -22,12 +22,12 @@ assert.equal(r('purchaseUpgrade("torch")'),false);
 const p={id:'coin',x:3,y:5,r:0},size=Balance.bags[1];
 assert(!C.valid([],p));assert(C.valid([],p,size));assert.deepEqual(C.restore(JSON.stringify({version:1,placed:[p]}),size),[p]);
 r('placed=[{id:"coin",x:3,y:5,r:0}];selectBag(0)');assert.equal(r('placed.length'),0);
-const gear=[{id:'binoculars',x:0,y:0,r:0},{id:'torch',x:2,y:0,r:0},{id:'telescope',x:3,y:0,r:0},{id:'provisions',x:0,y:2,r:0}];
+const gear=[{id:'binoculars',x:0,y:0,r:0},{id:'torch',x:2,y:0,r:0},{id:'telescope',x:3,y:0,r:0},{id:'provisions',x:0,y:2,r:0},{id:'water',x:3,y:3,r:0}];
 const s=Exp.start(gear,C,1,{torch:15},size);
 assert.equal(s.size.h,6);assert(Exp.choose(s,3));assert.equal(s.pending,'Ключ хранителя');
 s.bag=C.put(s.bag,{id:'ancient_key',x:1,y:3,r:0,charges:null},s.size);s.pending=null;
 assert(Exp.choose(s,0));assert(Exp.choose(s,3));assert.equal(s.pending,'Ритуальный сосуд');s.pending=null;
-assert(Exp.choose(s,1));assert(Exp.choose(s,0));assert.equal(s.pending,'Звёздная астролябия');
+assert(Exp.choose(s,1));while(s.energy<Exp.choiceCost(s,0))assert(Exp.use(s,'water'));assert(Exp.choose(s,0));assert.equal(s.pending,'Звёздная астролябия');
 s.energy=50;s.hp=80;assert(Exp.use(s,'provisions'));assert.equal(s.energy,70);assert.equal(s.hp,90);assert(!Exp.has(s,'provisions'));
 for(const [id,b] of Balance.bags.entries())assert.equal(b.w*b.h,[20,24,30,36,42,48][id]);
 for(const [,node] of Object.entries(Exp.nodes))for(const [,next,,,id,loot] of node[2]){assert(Exp.nodes[next]);if(id)assert(C.get(id));if(loot)assert(loot.startsWith("@")?require("../loot-catalog.js").LootCatalog.pools[loot.slice(1)]:C.loot.some(l=>l.name===loot))}

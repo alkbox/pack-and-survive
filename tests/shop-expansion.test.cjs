@@ -20,7 +20,7 @@ s.energy=70;s.hp=90;assert(Exp.use(s,'thermos'));assert.equal(s.energy,100);asse
 s.bag.find(p=>p.id==='rope').charges=0;assert(Exp.repairTargets(s).includes('rope'));assert(!Exp.use(s,'repair_kit','med'));assert(Exp.use(s,'repair_kit','rope'));assert.equal(s.bag.find(p=>p.id==='rope').charges,2);assert(!Exp.has(s,'repair_kit'));
 s.node='I04';s.events=['old1','old2'];assert.equal(Exp.choiceDamage(s,1),15);assert(Exp.choose(s,1));assert.equal(s.hp,85);
 let g=Exp.start([{id:'gloves',x:0,y:0,r:0}],C,1);g.node='I04';assert.equal(Exp.choiceDamage(g,1),20);g.bag=[];assert.equal(Exp.choiceDamage(g,1),25);assert(!Exp.choose(g,4));
-g.bag=[{id:'grappling_hook',x:0,y:0,r:0,charges:3}];assert(Exp.choose(g,4));assert.equal(g.node,'I05');assert.equal(g.energy,82);assert.equal(g.bag[0].charges,2);
+g.bag=[{id:'grappling_hook',x:0,y:0,r:0,charges:3}];assert(Exp.choose(g,4));assert.equal(g.node,'I05');assert.equal(g.energy,71);assert.equal(g.bag[0].charges,2);
 ctx.placed=placed;ctx.s=s;r('settle({...s,id:"shop-expansion-trip",ending:"Успешное возвращение"})');for(const id of ['thermos','bandage','repair_kit'])assert.equal(r('profile.supplies.'+id),0);
 for(const id of ['thermos','bandage','repair_kit','gloves','helmet','grappling_hook'])assert(fs.statSync(require.resolve('../assets/items/'+id+'.webp')).size>1000);
 console.log('PASS: new supplies, gear gates, duplicate purchases, 9 upgrades, repair, protection without stacking, hook route, settlement, new art');
