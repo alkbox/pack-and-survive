@@ -33,7 +33,7 @@ function puzzleHintKey(s){return s?.puzzle&&((s.id||('legacy-'+s.seed))+'|'+s.pu
 function hasPuzzleHint(s){const key=puzzleHintKey(s);return !!key&&!!profile.puzzleHints?.[key]}
 function purchasePuzzleHint(s){const key=puzzleHintKey(s);if(!key||s.ending||hasPuzzleHint(s)||profile.coins<Puzzles.hintPrice)return false;const n=JSON.parse(JSON.stringify(profile));n.puzzleHints??={};n.puzzleHints[key]=true;n.coins-=Puzzles.hintPrice;return store(n)}
 function tripKey(s){return s.id||'legacy-'+JSON.stringify(s.log)}
-function settle(s){const id=tripKey(s);if(profile.paid[id])return profile.paid[id];const n=JSON.parse(JSON.stringify(profile));const early=s.ending==='Досрочное возвращение';const region=Balance.story.regions[s.region]?s.region:'island';const reward=Exp.reward(s);const wasOpen=Exp.canTravel('city',Exp.storyKnown(profile));n.coins+=reward.coins;n.xp+=reward.xp;const loot=s.bag.filter(p=>C.get(p.id).loot);for(const id of s.discovered||[])if(C.get(id)?.loot)n.seen[id]=true;for(const p of loot){n.owned[p.id]=Balance.story.shards.includes(p.id)?1:(n.owned[p.id]||0)+1;n.seen[p.id]=true}for(const id of Object.keys(costs)){if(placed.some(p=>p.id===id))n.supplies[id]=s.bag.find(p=>p.id===id)?.charges||0}if(!wasOpen&&Exp.canTravel('city',Exp.storyKnown(n)))reward.unlocked='city';n.history.unshift({tripId:id,region,ending:s.ending,loot:loot.map(p=>p.id),log:s.log.slice(),reward});n.paid[id]=reward;return store(n)?reward:null}
+function settle(s){const id=tripKey(s);if(profile.paid[id])return profile.paid[id];const n=JSON.parse(JSON.stringify(profile));const early=s.ending==='Досрочное возвращение';const region=Balance.story.regions[s.region]?s.region:'island';const reward=Exp.reward(s);const wasOpen=Exp.canTravel('city',Exp.storyKnown(profile)),cavesOpen=Exp.canTravel('caves',Exp.storyKnown(profile));n.coins+=reward.coins;n.xp+=reward.xp;const loot=s.bag.filter(p=>C.get(p.id).loot);for(const id of s.discovered||[])if(C.get(id)?.loot)n.seen[id]=true;for(const p of loot){n.owned[p.id]=Balance.story.unique.includes(p.id)?1:(n.owned[p.id]||0)+1;n.seen[p.id]=true}for(const id of Object.keys(costs)){if(placed.some(p=>p.id===id))n.supplies[id]=s.bag.find(p=>p.id===id)?.charges||0}if(!wasOpen&&Exp.canTravel('city',Exp.storyKnown(n)))reward.unlocked='city';if(!cavesOpen&&Exp.canTravel('caves',Exp.storyKnown(n)))reward.unlocked='caves';if(!profile.owned.astral_core&&n.owned.astral_core)reward.astralCore=true;n.history.unshift({tripId:id,region,ending:s.ending,loot:loot.map(p=>p.id),log:s.log.slice(),reward});n.paid[id]=reward;return store(n)?reward:null}
 function beginPrep(region){if(!Exp.canTravel(region,Exp.storyKnown(profile)))return false;plannedRegion=region;preparing=true;placed=placed.filter(p=>profile.supplies[p.id]!==0);save();render();drawTrip();return true}
 function currentDailyProfile(){try{const raw=localStorage.getItem(pk);if(raw){const old=JSON.parse(raw);return {...fresh(),...old,supplies:{...fresh().supplies,...old.supplies},upgrades:{...old.upgrades}}}}catch(e){}return profile}
 function claimCollection(id){
@@ -87,8 +87,13 @@ function drawHome(view='hub'){
   const known=Exp.storyKnown(profile),open=Exp.canTravel('city',known);
   add('h2','Экспедиции',panel);
   const city=add('article','',panel,'region-card');const image=add('img','',city);image.src='assets/backgrounds/lost_city.webp';image.alt='Руины Затерянного города';
-  const copy=add('div','',city,'region-copy');add('h3','Глава II · Затерянный город',copy);add('p',open?'Путь открыт · сложнее маршрут, ценнее награда':'Собери древнюю печать: '+known.length+'/3',copy);
-  button(open?'Собрать чемодан →':'Посмотреть осколки',()=>open?beginPrep('city'):drawHome('museum'),copy,false,'home-start');
+  const copy=add('div','',city,'region-copy');add('h3','Глава II · Затерянный город',copy);add('p',open?'Путь открыт · сложнее маршрут, ценнее награда':'Собери древнюю печать: '+Balance.story.shards.filter(id=>known.includes(id)).length+'/3',copy);
+  button(open?'Собрать чемодан →':'Посмотреть осколки',()=>{if(open)beginPrep('city');else{museumTab='exhibits';drawHome('museum')}},copy,false,'home-start');
+  const caveOpen=Exp.canTravel('caves',known),mapCount=Balance.story.mapFragments.filter(id=>known.includes(id)).length;
+  const cave=add('article','',panel,'region-card');const caveArt=add('img','',cave);caveArt.src='assets/backgrounds/crystal_caves.webp';caveArt.alt='Кристальные пещеры';
+  const caveCopy=add('div','',cave,'region-copy');add('h3','Глава III · Кристальные пещеры',caveCopy);
+  add('p',caveOpen?'Путь открыт · переходы на 35% дороже по энергии':open?'Собери карту города: '+mapCount+'/4':'Сначала открой Затерянный город',caveCopy);
+  button(caveOpen?'Собрать чемодан →':'Посмотреть карту',()=>{if(caveOpen)beginPrep('caves');else{museumTab='exhibits';drawHome('museum')}},caveCopy,false,'home-start');
   return;
  }
  if(view==='daily'){
@@ -178,7 +183,7 @@ function drawHome(view='hub'){
   }
   const story=add('section','',gallery,'story-panel');const known=Exp.storyKnown(profile),open=Exp.canTravel('city',known);
   add('h2','Древняя печать',story);add('p',open?'Печать восстановлена! Открыт Затерянный город.':'Привези домой три разных осколка, чтобы открыть Затерянный город.',story);
-  const track=add('progress','',story,'museum-meter');track.max=3;track.value=known.length;track.setAttribute('aria-label','Осколки печати');add('p',known.length+'/3 осколка',story);
+  const track=add('progress','',story,'museum-meter');track.max=3;track.value=Balance.story.shards.filter(id=>known.includes(id)).length;track.setAttribute('aria-label','Осколки печати');add('p',Balance.story.shards.filter(id=>known.includes(id)).length+'/3 осколка',story);
   const slots=add('div','',story,'story-shards');
   for(const [index,id] of Balance.story.shards.entries()){
    const got=known.includes(id),slot=add('div','',slots,'story-shard'+(got?' has-shard':''));
@@ -186,15 +191,26 @@ function drawHome(view='hub'){
    add('strong',C.get(id).name.split(': ')[1],slot);add('small',got?'Привезён':Balance.story.clues[index],slot);
   }
   if(open){const art=add('img','',story,'story-seal');art.src=itemSrc('seal_complete');art.alt='Восстановленная печать';button('В Затерянный город →',()=>beginPrep('city'),story,false,'home-start')}
+  const mapPanel=add('section','',gallery,'story-panel'),mapOpen=Exp.canTravel('caves',known),mapCount=Balance.story.mapFragments.filter(id=>known.includes(id)).length;
+  add('h2','Древняя карта подземелий',mapPanel);
+  add('p',mapOpen?'Карта восстановлена! Открыты Кристальные пещеры.':open?'Найди четыре части карты в городе и привези их домой.':'Открой Затерянный город, чтобы начать поиски карты.',mapPanel);
+  const mapMeter=add('progress','',mapPanel,'museum-meter');mapMeter.max=4;mapMeter.value=mapCount;mapMeter.setAttribute('aria-label','Части карты');
+  add('p',mapCount+'/4 части карты',mapPanel);const fragments=add('div','',mapPanel,'story-shards map-fragments');
+  for(const [index,id] of Balance.story.mapFragments.entries()){
+   const got=known.includes(id),slot=add('div','',fragments,'story-shard'+(got?' has-shard':''));const art=add('img','',slot);art.src=got?itemSrc(id):'assets/ui/lock.png';art.alt='';
+   add('strong',C.get(id).name.split(': ')[1],slot);add('small',got?'Привезён':Balance.story.mapClues[index],slot);
+  }
+  if(mapOpen){const art=add('img','',mapPanel,'story-seal');art.src=itemSrc('map_complete');art.alt='Собранная карта';button('В Кристальные пещеры →',()=>beginPrep('caves'),mapPanel,false,'home-start')}
+  if(mapOpen){const core=add('section','',gallery,'story-panel');add('h2','Астральный механизм',core);const got=known.includes('astral_core');add('p',got?'Астральное ядро найдено. Странный компас теперь указывает на звёздный знак.':'Найди зал механизма в пещерах. Зажги девять кристаллов и привези ядро домой.',core);if(got){const img=add('img','',core,'story-seal');img.src=itemSrc('astral_core');img.alt='Астральное ядро'}}
   const filters=add('div','',gallery,'museum-filters');
   function filterRow(label,values,current,set){
    const row=add('div','',filters,'museum-filter-row');add('span',label,row);
    const options=add('div','',row,'museum-filter-options');
    for(const [id,title] of values){const b=button(title,()=>{set(id);drawHome('museum')},options,false,'museum-filter'+(current===id?' active':''));b.setAttribute('aria-pressed',String(current===id))}
   }
-  filterRow('Регион',[['all','Все'],['island','Остров'],['city','Город']],museumRegion,id=>museumRegion=id);
+  filterRow('Регион',[['all','Все'],['island','Остров'],['city','Город'],['caves','Пещеры']],museumRegion,id=>museumRegion=id);
   filterRow('Редкость',[['all','Все'],...Object.entries(LootCatalog.rarity).map(([id,r])=>[id,r.label])],museumRarity,id=>museumRarity=id);
-  const visible=C.loot.filter(i=>!Balance.story.shards.includes(i.id)&&(museumRegion==='all'||[museumRegion,'both'].includes(LootCatalog.region(i.id)))&&(museumRarity==='all'||LootCatalog.tier(i.id)===museumRarity));
+  const visible=C.loot.filter(i=>!Balance.story.unique.includes(i.id)&&(museumRegion==='all'||[museumRegion,'both'].includes(LootCatalog.region(i.id)))&&(museumRarity==='all'||LootCatalog.tier(i.id)===museumRarity));
   add('p','Экспонатов: '+visible.length,filters,'museum-filter-count');
   const grid=add('div','',gallery,'museum-grid');
   for(const i of visible){

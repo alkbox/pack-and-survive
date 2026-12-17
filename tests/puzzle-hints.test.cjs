@@ -27,5 +27,5 @@ assert(JSON.parse(saved).puzzleHints['hint-trip|seal_sun']);
  assert.equal(await adapter.request('puzzle',()=>Exp.puzzleAd(s,0)),'ineligible');
  assert.equal(await adapter.request('puzzle',()=>Exp.puzzleAd(s,1)),'granted');assert(!s.puzzle);assert.equal(s.pending,'Осколок печати: Солнце');assert(!s.bag.some(p=>p.id==='seal_sun'));assert(!Exp.puzzleAd(s,1));
  assert.equal(r('profile.owned.seal_sun'),undefined);
- console.log('PASS: 300 variants, partial vs complete, near-solved edge cases, reset checkpoint, coin spending once, cancellation/error, stages and packing');
+ console.log('PASS: 800 variants, partial vs complete, near-solved edge cases, reset checkpoint, coin spending once, cancellation/error, stages and packing');
 })().catch(e=>{console.error(e);process.exitCode=1});

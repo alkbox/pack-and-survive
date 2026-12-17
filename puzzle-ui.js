@@ -14,10 +14,14 @@ function drawPuzzle(s,parent,update){
  }else if(p.type==='mosaic'){
   const board=add('div','',panel,'mosaic-board');
   p.board.forEach((v,i)=>{const b=button('',()=>move('tap',i),board,'mosaic-tile'+(p.selected===i?' tile-selected':''));
-   if(hinted&&v===0){b.classList.add('hint-tile');const mark=add('span','✦',b,'puzzle-tile-mark');mark.setAttribute('aria-hidden','true')}b.style.backgroundPosition=(v%2*100)+'% '+(Math.floor(v/2)*100)+'%';b.setAttribute('aria-label','Плита '+(i+1));b.setAttribute('aria-pressed',String(p.selected===i));
+   if(hinted&&v===0){b.classList.add('hint-tile');const mark=add('span','✦',b,'puzzle-tile-mark');mark.setAttribute('aria-hidden','true')}if(d.art)b.style.backgroundImage='url('+itemSrc(d.art)+')';b.style.backgroundPosition=(v%2*100)+'% '+(Math.floor(v/2)*100)+'%';b.setAttribute('aria-label','Плита '+(i+1));b.setAttribute('aria-pressed',String(p.selected===i));
   });
   const guide=add('div','',panel,'mosaic-guide');
-  const img=add('img','',guide);img.src=itemSrc('seal_complete');img.alt='Образец целой печати';add('small','Образец рисунка',guide);
+  const img=add('img','',guide);img.src=itemSrc(d.art||'seal_complete');img.alt='Образец целого рисунка';add('small','Образец рисунка',guide);
+ }else if(p.type==='lights'){
+  const board=add('div','',panel,'crystal-board');
+  p.board.forEach((v,i)=>{const b=button('',()=>move('tap',i),board,'crystal-switch'+(v?' lit':''));add('span','◆',b,'crystal-symbol');add('small',String(i+1),b);b.setAttribute('aria-label','Кристалл '+(i+1)+': '+(v?'горит':'погашен'));b.setAttribute('aria-pressed',String(!!v))});
+  add('p','Горит: '+p.board.filter(Boolean).length+'/9',panel,'puzzle-feedback');
  }else{
   const face=add('div','',panel,'rings-face');
   add('span','▼',face,'rings-pointer').setAttribute('aria-hidden','true');
@@ -52,5 +56,5 @@ function drawPuzzle(s,parent,update){
  }else add('small','Видео пока недоступно. Загадку можно решить самостоятельно.',help);
  const controls=add('div','',panel,'puzzle-controls');
  button('Сначала',()=>move('reset'),controls);
- button('Оставить загадку',()=>{if(confirm('Оставить загадку? Осколок останется здесь, но его можно будет найти в следующей экспедиции.')){Exp.abandonPuzzle(s);update()}},controls);
+ button('Оставить загадку',()=>{if(confirm('Оставить загадку? Находка останется здесь, но его можно будет найти в следующей экспедиции.')){Exp.abandonPuzzle(s);update()}},controls);
 }

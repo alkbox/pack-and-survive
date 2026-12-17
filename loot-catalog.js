@@ -33,16 +33,29 @@ const rows=[
  ['sundial','Каменные солнечные часы',2,2,'rare',360,'archive','Шкала не совпадает с известными календарями.'],
  ['lapis_orb','Лазуритовая сфера',2,2,'legendary',1000,'archive','Внутри камня видны тонкие золотые прожилки.'],
  ['gold_bird','Золотая птица',2,3,'epic',580,'market','Статуэтка с крыльями, сложенными над грудью.'],
- ['crystal_prism','Хрустальная призма',1,2,'uncommon',220,'palace','Грани преломляют свет в необычные оттенки.']
+ ['crystal_prism','Хрустальная призма',1,2,'uncommon',220,'palace','Грани преломляют свет в необычные оттенки.'],
+ ['moonstone','Лунный камень',1,1,'common',120,'cavern','Мягкое голубое сияние сохраняется даже в темноте.'],
+ ['amethyst_geode','Аметистовая жеода',2,2,'uncommon',280,'cavern','Кристаллы выросли внутри полости древней породы.'],
+ ['fern_fossil','Окаменевший папоротник',2,2,'rare',390,'cavern','Отпечаток растения, существовавшего до появления города.'],
+ ['amber_insect','Янтарь с насекомым',1,1,'epic',650,'cavern','В золотистой смоле застыло древнее насекомое.'],
+ ['crystal_lantern','Кристальный светильник',2,3,'legendary',1150,'cavern','Вместо пламени он хранит свет кристалла.']
 ];
-const entries=rows.map(([id,name,w,h,tier,price,pool,description])=>({id,name,w,h,tier,price,pool,description,region:['wreck','jungle','shrine'].includes(pool)?'island':'city',weight:rarity[tier].weight}));
+const entries=rows.map(([id,name,w,h,tier,price,pool,description])=>({id,name,w,h,tier,price,pool,description,region:['wreck','jungle','shrine'].includes(pool)?'island':pool==='cavern'?'caves':'city',weight:rarity[tier].weight}));
 const byId=Object.fromEntries(entries.map(e=>[e.id,e]));
-const pools=Object.fromEntries(['wreck','jungle','shrine','market','archive','palace'].map(k=>[k,entries.filter(e=>e.pool===k)]));
+const pools=Object.fromEntries(['wreck','jungle','shrine','market','archive','palace','cavern'].map(k=>[k,entries.filter(e=>e.pool===k)]));
+const storyItems=[
+ {id:'map_west',name:'Часть карты: Запад',w:1,h:1,region:'city',description:'Западная часть карты подземелий.'},
+ {id:'map_east',name:'Часть карты: Восток',w:1,h:1,region:'city',description:'Восточная часть карты подземелий.'},
+ {id:'map_north',name:'Часть карты: Север',w:1,h:1,region:'city',description:'Северная часть карты подземелий.'},
+ {id:'map_south',name:'Часть карты: Юг',w:1,h:1,region:'city',description:'Южная часть карты подземелий.'},
+ {id:'astral_core',name:'Астральное ядро',w:2,h:2,region:'caves',description:'Сердце механизма, чей свет напоминает стрелку странного компаса.'}
+];
+const storyById=Object.fromEntries(storyItems.map(e=>[e.id,e]));
 const oldTiers={coin:'common',ring:'uncommon',shell:'uncommon',crystal:'epic',idol:'epic',vase:'uncommon',astrolabe:'legendary',odd_compass:'story',map:'story',ancient_key:'story',seal_sun:'story',seal_moon:'story',seal_star:'story'};
-function tier(id){return byId[id]?.tier||oldTiers[id]||'common'}
-function region(id){return byId[id]?.region||(['coin','ring','crystal','idol','vase','astrolabe'].includes(id)?'both':'island')}
-function info(id){const e=byId[id],r=rarity[tier(id)];return [r.frame,r.label+' находка',e?.description||'']}
+function tier(id){return byId[id]?.tier||(storyById[id]?'story':oldTiers[id])||'common'}
+function region(id){return byId[id]?.region||storyById[id]?.region||(['coin','ring','crystal','idol','vase','astrolabe'].includes(id)?'both':'island')}
+function info(id){const e=byId[id]||storyById[id],r=rarity[tier(id)];return [r.frame,r.label+' находка',e?.description||'']}
 function available(pool,bag=[]){return (pools[pool]||[]).filter(e=>!bag.some(p=>p.id===e.id))}
 function draw(pool,value,bag=[]){const a=available(pool,bag);if(!a.length)return null;let n=Math.max(0,Math.min(.999999999,value))*a.reduce((s,e)=>s+e.weight,0);return a.find(e=>(n-=e.weight)<0)||a.at(-1)}
-root.LootCatalog={rarity,entries,byId,pools,tier,region,info,available,draw};
+root.LootCatalog={rarity,entries,byId,storyItems,storyById,pools,tier,region,info,available,draw};
 })(typeof module==='object'?module.exports:window);
