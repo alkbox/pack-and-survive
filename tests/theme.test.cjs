@@ -64,3 +64,8 @@ assert(brand.includes('grid-template-columns:38px minmax(0,1fr)'));
 assert(brand.includes('max-width:calc(100% - 24px)'));
 assert(brand.includes('.settings-toggle input[type="checkbox"]:checked'));
 assert.equal([...brand.matchAll(/\{/g)].length,[...brand.matchAll(/\}/g)].length);
+
+const mystic=fs.readFileSync(path.join(root,'mystic.css'),'utf8');
+assert(mystic.includes('#journey{\n background:#0b2637e8;'));
+assert(mystic.includes('#journey{padding-inline:7px;padding-top:7px}'));
+assert(html.includes('mystic.css?v=020a575glass'));
