@@ -48,7 +48,20 @@ for(const [from,id,label,cost,tool,title,description,loot,exit,exitCost] of secr
  nodes[from][2].push([label,id,cost,0,tool,null,'secret']);
  nodes[id]=[title,description,[['Забрать находку',exit,exitCost,0,null,loot],['Уйти без находки',exit,Math.max(3,exitCost-4)]]];
 }
+// Paid charts open a side route, never a shortcut to a story gate.
+const chartRoutes=[
+ ['I01','I17','island','Старая гавань','wreck','I09',16,18],
+ ['C01','C09','city','Двор ремесленника','market','C06',18,20],
+ ['V01','V10','caves','Минеральный тоннель','cavern','V07',20,18],
+ ['T01','T10','temple','Небесный архив','temple','T07',20,20]
+];
+for(const [from,node,region,title,pool,exit,cost,search] of chartRoutes){
+ nodes[from][2].push(['По карте: '+title,node,cost,0,null,null,'chart:'+region]);
+ nodes[node]=[title,'Старая карта привела тебя к скрытому тайнику.',[['Исследовать тайник',exit,search,0,'torch','@'+pool],['Уйти без находки',exit,10]]];
+}
+function routeVisible(s,i){const kind=nodes[s.node]?.[2]?.[i]?.[6];return !kind?.startsWith('chart:')||!!s.extraCharts?.includes(kind.slice(6))}
 const secretNodes=new Set(secretRoutes.map(r=>r[1]));
+const repeatPools={I16:'jungle',I15:'wreck',C07:'market',C08:'archive',V08:'cavern',V09:'cavern',T08:'temple',T09:'temple'};
 const B=typeof module==='object'?require('./balance.js').Balance:root.Balance;
 const Core=typeof module==="object"?require("./inventory.js").Core:root.Core;
 const coreLootName=id=>Core.get(id)?.loot?Core.get(id).name:null;
@@ -59,20 +72,31 @@ const shardId=loot=>({...Object.fromEntries(LC.storyItems.map(e=>[e.name,e.id]))
 const shardName=id=>({...Object.fromEntries(LC.storyItems.map(e=>[e.id,e.name])),'seal_sun':'Осколок печати: Солнце','seal_moon':'Осколок печати: Луна','seal_star':'Осколок печати: Звезда'})[id];
 function init(s,seed){if(!Number.isInteger(s.seed)){s.seed=(seed??Math.floor(Math.random()*4294967296))>>>0;s.rng=s.seed;s.events=[];s.negative=0;}return s}
 function roll(s){init(s);s.rng=(Math.imul(s.rng,1664525)+1013904223)>>>0;return s.rng/4294967296}
-function event(s){init(s);if(s.events.length>=2)return;const newIsland=modern(s)&&s.region==='island';const pool=(newIsland?[...B.events,...B.survival.events]:B.events).filter(e=>(['caves','temple'].includes(s.region)?e.region===s.region:!e.region)&&!s.events.includes(e.id)&&(!(e.energy<0||e.hp<0)||(s.negative<(newIsland?2:1)&&s.energy>=15&&s.hp>=15)));if(!pool.length)return;let r=roll(s)*pool.reduce((n,e)=>n+e.weight,0);const e=pool.find(e=>(r-=e.weight)<0)||pool[pool.length-1];s.events.push(e.id);if(e.energy<0||e.hp<0)s.negative++;const previousEnergy=s.energy,previousHp=s.hp;s.energy=Math.max(0,Math.min(100,s.energy+(e.energy||0)));s.hp=Math.max(1,Math.min(100,s.hp+(e.hp||0)));s.lastEvent={id:e.id,node:s.node,seq:s.events.length,energy:s.energy-previousEnergy,hp:s.hp-previousHp};s.log.push(e.text)}
+function event(s){init(s);if(s.events.length>=2)return;const newIsland=modern(s)&&s.region==='island';const pool=(newIsland?[...B.events,...B.survival.events]:B.events).filter(e=>(e.routeNodes?(s.eventVersion===53&&e.region===s.region&&e.routeNodes.includes(s.node)):(['caves','temple'].includes(s.region)?e.region===s.region:!e.region))&&!s.events.includes(e.id)&&(!(e.energy<0||e.hp<0)||(s.negative<(newIsland?2:1)&&s.energy>=15&&s.hp>=15)));if(!pool.length)return;let r=roll(s)*pool.reduce((n,e)=>n+e.weight,0);const e=pool.find(e=>(r-=e.weight)<0)||pool[pool.length-1];s.events.push(e.id);if(e.energy<0||e.hp<0)s.negative++;const previousEnergy=s.energy,previousHp=s.hp;s.energy=Math.max(0,Math.min(100,s.energy+(e.energy||0)));s.hp=Math.max(1,Math.min(100,s.hp+(e.hp||0)));s.lastEvent={id:e.id,node:s.node,seq:s.events.length,energy:s.energy-previousEnergy,hp:s.hp-previousHp};s.log.push(e.text)}
 function storyKnown(data){return B.story.unique.filter(id=>Number(data?.owned?.[id])>0)}
 function canTravel(region,known=[]){const city=B.story.shards.every(id=>known.includes(id));const caves=city&&B.story.mapFragments.every(id=>known.includes(id));return region==='island'||(region==='city'&&city)||(region==='caves'&&caves)||(region==='temple'&&caves&&known.includes('astral_core'))}
-function choiceBlocked(s,i){const route=nodes[s.node]?.[2]?.[i],loot=route?.[5];if(route?.[6]==='secret'&&s.explored?.includes(route[1]))return true;if(secretNodes.has(s.node)&&loot&&s.bag.some(p=>coreLootName(p.id)===loot))return true;const id=shardId(loot);if(loot?.startsWith("@"))return LC.available(loot.slice(1),s.bag).length===0;return !!id&&((s.knownShards||[]).includes(id)||s.bag.some(p=>p.id===id))}
+// Only delivered artifacts count: finding or leaving a secret behind does not change it.
+function repeatSecret(s,i=0){const name=nodes[s.node]?.[2]?.[i]?.[5];const entry=name&&LC.entries.find(e=>e.name===name);return !!(i===0&&s.economyPolicy===B.economy.policy&&repeatPools[s.node]&&entry&&s.deliveredFinds?.includes(entry.id))}
+function description(s){return repeatSecret(s)?'Ты уже привозил реликвию из этого тайника. При повторном поиске находки меняются, но реликвию можно найти снова.':nodes[s.node]?.[1]||''}
+function secretFind(s,loot){
+ if(!repeatSecret(s))return loot;
+ const signature=LC.entries.find(e=>e.name===loot),pool=repeatPools[s.node];
+ const available=!s.bag.some(p=>p.id===signature.id);
+ if(available&&roll(s)<B.economy.repeatSecretChance)return loot;
+ const found=LC.draw(pool,roll(s),s.bag);
+ return found?.name||(available?loot:null);
+}
+function choiceBlocked(s,i){if(!routeVisible(s,i))return true;const route=nodes[s.node]?.[2]?.[i],loot=route?.[5];if(route?.[6]==='secret'&&s.explored?.includes(route[1]))return true;if(secretNodes.has(s.node)&&loot&&s.bag.some(p=>coreLootName(p.id)===loot)&&(!repeatSecret(s,i)||!LC.available(repeatPools[s.node],s.bag).length))return true;const id=shardId(loot);if(loot?.startsWith("@"))return LC.available(loot.slice(1),s.bag).length===0;return !!id&&((s.knownShards||[]).includes(id)||s.bag.some(p=>p.id===id))}
 function modern(s){return s.survivalVersion===B.survival.version}
 function exhausted(s){return modern(s)&&s.energy<=0&&!s.ending}
 function choiceCost(s,i){const a=nodes[s.node]?.[2]?.[i];if(a&&modern(s)&&s.region==='island'&&a[2]>0)return Math.ceil(a[2]*B.survival.islandMultiplier)+B.survival.islandOverhead;return a?Math.ceil(a[2]*(s.balanceVersion===B.economy.version&&s.region==="city"?B.economy.cityEnergyMultiplier:s.balanceVersion===B.economy.version&&s.region==="caves"?B.economy.caveEnergyMultiplier:s.balanceVersion===B.economy.version&&s.region==="temple"?B.economy.templeEnergyMultiplier:1)):Infinity}
 function choiceDamage(s,i){const h=(nodes[s.node]?.[2]?.[i]?.[3]||0)+(modern(s)&&s.region==='island'?(B.survival.islandDamage[s.node]?.[i]||0):0);const protection=Math.max(0,...Object.entries(B.protection).map(([id,v])=>has(s,id)?v:0));return Math.max(0,h-protection)}
-function start(placed,core,seed,capacities={},size={w:4,h:5},region='island',known=[]){if(!canTravel(region,known))region='island';return init({region,economyRevision:B.economy.revision,encounterVersion:1,encounterSeen:false,encounter:null,survivalVersion:B.survival.version,balanceVersion:B.economy.version,explored:[],discovered:[],knownShards:known.filter(id=>B.story.unique.includes(id)),size:{w:size.w,h:size.h},node:B.story.regions[region].start,hp:100,energy:100,capacities:{...capacities},bag:placed.map(p=>({...p,charges:capacities[p.id]??core.get(p.id).charges})),loot:[],pending:null,log:[],ending:null},seed)}
+function start(placed,core,seed,capacities={},size={w:4,h:5},region='island',known=[],delivered=[]){if(!canTravel(region,known))region='island';return init({region,economyPolicy:B.economy.policy,deliveredFinds:[...new Set(delivered)].filter(id=>Core.get(id)?.loot),economyRevision:B.economy.revision,eventVersion:53,encounterVersion:2,encounterSeen:false,encounter:null,survivalVersion:B.survival.version,balanceVersion:B.economy.version,explored:[],discovered:[],knownShards:known.filter(id=>B.story.unique.includes(id)),size:{w:size.w,h:size.h},node:B.story.regions[region].start,hp:100,energy:100,capacities:{...capacities},bag:placed.map(p=>({...p,charges:capacities[p.id]??core.get(p.id).charges})),loot:[],pending:null,log:[],ending:null},seed)}
 function has(s,id){return s.bag.some(p=>p.id===id&&(p.charges===null||p.charges>0))}
 function spend(s,id){const p=s.bag.find(p=>p.id===id);if(p.charges!==null){p.charges--;if(p.charges===0&&Object.hasOwn(B.costs,id))s.bag=s.bag.filter(q=>q.id!==id)}}
 function fail(s){if(s.ending)return;const ordinary=s.bag.filter(p=>Core.get(p.id)?.loot&&!B.story.unique.includes(p.id)&&LC.tier(p.id)!=='story');s.lostLoot=ordinary.slice(-Math.ceil(ordinary.length/2)).map(p=>p.id);s.bag=s.bag.filter(p=>!s.lostLoot.includes(p.id));s.pending=null;s.puzzle=null;s.node='I10';s.ending='Экспедиция провалена';s.log.push('Здоровье исчерпано. Спасатели вернули снаряжение и сохранили сюжетные находки.');if(s.lostLoot.length)s.log.push('Потеряно: '+s.lostLoot.map(id=>Core.get(id).name).join(', '))}
 function finish(s,early){if(s.ending)return;const evacuation=early&&exhausted(s);s.pending=null;s.puzzle=null;s.node='I10';s.ending=evacuation?'Эвакуация':early?'Досрочное возвращение':s.bag.some(p=>p.id==='odd_compass')?'Секретное возвращение':'Успешное возвращение'}
-function choose(s,i){if(s.ending||s.pending||s.puzzle||exhausted(s))return false;const a=nodes[s.node][2][i];if(!a||choiceBlocked(s,i))return false;const [label,next,,,id,loot]=a,e=choiceCost(s,i),h=choiceDamage(s,i);if(s.energy<e||(id&&!has(s,id)))return false;s.lastEvent=null;E.leave(s);if(id)spend(s,id);s.energy-=e;s.hp=Math.max(0,s.hp-h);s.log.push(label);if(s.balanceVersion===B.economy.version&&next!=="I10"){s.explored??=[];if(!s.explored.includes(next))s.explored.push(next)}if(s.hp===0){if(modern(s))fail(s);else finish(s,true);return true}if(shardId(loot)){s.puzzle=P.create(shardId(loot),s.rng);s.log.push('Обнаружена загадка: '+P.definitions[s.puzzle.id].title)}else if(loot?.startsWith("@")){const found=LC.draw(loot.slice(1),roll(s),s.bag);if(found){s.pending=found.name;recordFind(s,found.name);s.log.push("Найдено: "+found.name)}}else if(loot){if(!s.bag.some(p=>coreLootName(p.id)===loot)){s.pending=loot;recordFind(s,loot)}else s.log.push("Такой предмет уже в чемодане")};s.node=next;if(['I02','I04','I07','I08','C02','C03','C04','C05','V02','V03','V04','V05','V06','T02','T03','T04','T05','T06'].includes(next))event(s);if(next==='I10')finish(s,false);else E.offer(s);return true}
+function choose(s,i){if(s.ending||s.pending||s.puzzle||exhausted(s))return false;const a=nodes[s.node][2][i];if(!a||choiceBlocked(s,i))return false;const [label,next,,,id,originalLoot]=a,e=choiceCost(s,i),h=choiceDamage(s,i);if(s.energy<e||(id&&!has(s,id)))return false;const loot=repeatSecret(s,i)?secretFind(s,originalLoot):originalLoot;s.lastEvent=null;E.leave(s);if(id)spend(s,id);s.energy-=e;s.hp=Math.max(0,s.hp-h);s.log.push(label);if(s.balanceVersion===B.economy.version&&next!=="I10"){s.explored??=[];if(!s.explored.includes(next))s.explored.push(next)}if(s.hp===0){if(modern(s))fail(s);else finish(s,true);return true}if(shardId(loot)){s.puzzle=P.create(shardId(loot),s.rng);s.log.push('Обнаружена загадка: '+P.definitions[s.puzzle.id].title)}else if(loot?.startsWith("@")){const found=LC.draw(loot.slice(1),roll(s),s.bag);if(found){s.pending=found.name;recordFind(s,found.name);s.log.push("Найдено: "+found.name)}}else if(loot){if(!s.bag.some(p=>coreLootName(p.id)===loot)){s.pending=loot;recordFind(s,loot)}else s.log.push("Такой предмет уже в чемодане")};s.node=next;if(['I02','I04','I07','I08','C02','C03','C04','C05','V02','V03','V04','V05','V06','T02','T03','T04','T05','T06'].includes(next))event(s);if(next==='I10')finish(s,false);else E.offer(s);return true}
 function encounterOptions(s){return E.choices(s,{has,name:id=>Core.get(id)?.name||id})}
 function resolveEncounter(s,index){return E.resolve(s,index,{has,spend,recordFind,name:id=>Core.get(id)?.name||id})}
 function recordFind(s,name){const id=Core.loot.find(i=>i.name===name)?.id;if(id){s.discovered??=[];if(!s.discovered.includes(id))s.discovered.push(id)}}
@@ -85,14 +109,17 @@ const repairable=["rope","shovel","knife","pickaxe","grappling_hook"];
 function toolLimit(s,id){return s.capacities?.[id]??Core.get(id)?.charges}
 function repairTargets(s){return s.bag.filter(p=>repairable.includes(p.id)&&p.charges!==null&&p.charges<toolLimit(s,p.id)).map(p=>p.id)}
 function use(s,id,target){if(s.ending||!has(s,id))return false;if(id==='thermos'&&s.energy<100)s.energy=Math.min(100,s.energy+45);else if(id==='bandage'&&s.hp<100)s.hp=Math.min(100,s.hp+20);else if(id==='repair_kit'&&repairTargets(s).includes(target)){const p=s.bag.find(p=>p.id===target);p.charges=Math.min(toolLimit(s,target),p.charges+2);s.log.push('Ремонт: '+Core.get(target).name)}else if(id==='provisions'&&(s.hp<100||s.energy<100)){s.energy=Math.min(100,s.energy+20);s.hp=Math.min(100,s.hp+10)}else if(id==='water'&&s.energy<100)s.energy=Math.min(100,s.energy+30);else if(id==='med'&&s.hp<100)s.hp=Math.min(100,s.hp+35);else if(id==='battery'&&s.bag.some(p=>p.id==='torch'&&p.charges<torchLimit(s)))s.bag.find(p=>p.id==='torch').charges=torchLimit(s);else return false;spend(s,id);return true}
+// Preserve the reward promised to expeditions already started before Alpha 44.
+function economyFor(s){return s.economyRevision===B.economy.revision?B.economy:{...B.economy,...B.economy.previous}}
+function discoveryRules(s){return [B.economy.revision,B.economy.previous.revision].includes(s.economyRevision)?economyFor(s):null}
 function reward(s){
  const region=B.story.regions[s.region]?s.region:"island",early=['Досрочное возвращение','Эвакуация','Экспедиция провалена'].includes(s.ending);
  if(s.balanceVersion!==B.economy.version)return {...B.story.regions[region][early?"early":"normal"]};
  const loot=new Set(s.bag.filter(p=>Core.get(p.id)?.loot).map(p=>p.id)).size;
- const steps=s.explored?.length||0,c=B.economy.regions[region],qualified=!early&&(loot>0||steps>=B.economy.qualifyingSteps);
+ const e=economyFor(s),steps=s.explored?.length||0,c=e.regions[region],qualified=!early&&(loot>0||steps>=e.qualifyingSteps);
  if(early)return {coins:0,xp:0,qualified:false,base:0,exploration:0,finds:0};
- if(!qualified){const revised=s.economyRevision===B.economy.revision,base=revised?B.economy.shortReturn[region]:c.base;return {coins:base,xp:revised?B.economy.shortXP[region]:c.xp,qualified:false,base,exploration:0,finds:0}}
- const base=c.base,exploration=Math.min(steps,B.economy.maxSteps)*c.step,finds=Math.min(loot,B.economy.maxLoot)*c.loot;
- return {coins:base+exploration+finds,xp:c.xp*(1+Math.min(steps,B.economy.maxSteps)+Math.min(loot,B.economy.maxLoot)),qualified,base,exploration,finds};
+ if(!qualified){const revised=!!discoveryRules(s),base=revised?e.shortReturn[region]:c.base;return {coins:base,xp:revised?e.shortXP[region]:c.xp,qualified:false,base,exploration:0,finds:0}}
+ const base=c.base,exploration=Math.min(steps,e.maxSteps)*c.step,finds=Math.min(loot,e.maxLoot)*c.loot;
+ return {coins:base+exploration+finds,xp:c.xp*(1+Math.min(steps,e.maxSteps)+Math.min(loot,e.maxLoot)),qualified,base,exploration,finds};
 }
-root.Exp={nodes,secretRoutes,secretNodes,start,encounterOptions,resolveEncounter,modern,exhausted,choiceCost,choiceDamage,repairTargets,toolLimit,reward,has,choose,use,finish,init,torchLimit,storyKnown,canTravel,choiceBlocked,puzzleMove,abandonPuzzle,puzzleAd};})(typeof module==='object'?module.exports:window);
+root.Exp={nodes,secretRoutes,secretNodes,chartRoutes,routeVisible,repeatSecret,description,start,encounterOptions,resolveEncounter,modern,exhausted,choiceCost,choiceDamage,repairTargets,toolLimit,reward,discoveryRules,has,choose,use,finish,init,torchLimit,storyKnown,canTravel,choiceBlocked,puzzleMove,abandonPuzzle,puzzleAd};})(typeof module==='object'?module.exports:window);

@@ -18,3 +18,27 @@ main .packing-toolbar .packing-rotate:disabled{min-width:72px;min-height:46px;bo
 #prep .controls:has(>#remove){grid-template-columns:1fr}
 @media(max-width:420px){.packing-toolbar{grid-template-columns:40px minmax(0,1fr) auto;padding:6px;gap:6px;min-height:54px}.packing-thumb{width:40px;height:40px}.packing-thumb-shape{width:29px;max-height:33px}.packing-toolbar .packing-selection,#prep .packing-toolbar #detail{font-size:12px}main .packing-toolbar .packing-rotate:not(:disabled){min-width:66px;font-size:16px;padding:8px}}
 .packing-hint[data-tone="error"]{padding:7px 9px;color:#ffcbb3!important;background:#66392f;border:1px solid #c08066;border-radius:8px}
+
+/* Optional regional prep notes, deliberately independent of suitcase geometry. */
+.prep-guide{margin:8px 0 12px;border:1px solid #aa8652;border-radius:12px;background:linear-gradient(145deg,#44331f,#30251a);overflow:hidden}
+.prep-guide summary{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:11px 12px;min-height:44px;cursor:pointer;list-style:none;color:#f7dba4}
+.prep-guide summary::-webkit-details-marker{display:none}
+.prep-guide summary::before{content:'▸';color:#dfb46c;font-size:17px}
+.prep-guide[open] summary::before{content:'▾'}
+.prep-guide-title{font:700 16px/1.2 Georgia,serif;flex:1 1 130px;overflow-wrap:anywhere;min-width:0}
+.prep-guide-count,.prep-guide-free{font:600 12px/1.4 system-ui;color:#d9e6ba}
+.prep-guide[data-reserve="tight"] .prep-guide-free{color:#ffcb86}
+.prep-guide-body{padding:0 10px 10px;display:grid;gap:8px}
+.prep-guide-reserve{margin:0!important;color:#ddc8a9!important;font-size:13px!important}
+.prep-guide[data-reserve="tight"] .prep-guide-reserve{color:#ffce94!important}
+.prep-guide-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.prep-guide-card{min-width:0;padding:8px;display:grid;grid-template-columns:38px minmax(0,1fr);align-items:center;gap:6px 8px;border:1px solid #7d6544;border-radius:9px;background:#30261c}
+.prep-guide-card[data-state="packed"]{border-color:#879e61;background:#313824}
+.prep-guide-icon{width:38px;height:38px;object-fit:contain;filter:drop-shadow(0 2px 3px #0007)}
+.prep-guide-copy{min-width:0;display:grid;gap:3px}
+.prep-guide-copy strong{font-size:13px;color:#ffe1a6;overflow-wrap:anywhere}
+.prep-guide-copy small,.prep-guide-note{font-size:11px;color:#d7c6ae;overflow-wrap:anywhere}
+.prep-guide-status{font-size:12px;color:#edc689;overflow-wrap:anywhere}
+.prep-guide-card[data-state="packed"] .prep-guide-status{color:#c6e5a0}
+main button.prep-guide-select{grid-column:1/-1;width:100%;min-height:44px;padding:6px;font-size:12px;white-space:normal;overflow-wrap:anywhere;border:1px solid #b49b68;border-radius:8px;background:#50402b;color:#ffe7b5}
+@media(max-width:480px){.prep-guide-grid{grid-template-columns:1fr}.prep-guide summary{padding:9px}.prep-guide-title{flex-basis:calc(100% - 28px)}.prep-guide-count,.prep-guide-free{font-size:12px}}

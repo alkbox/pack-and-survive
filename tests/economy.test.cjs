@@ -7,7 +7,7 @@ function trip(region,gear,route,seed){
  assert(s.ending);return s
 }
 const shovel=[{id:'shovel',x:0,y:0,r:0}],rope=[{id:'rope',x:0,y:0,r:0},{id:'water',x:1,y:0,r:0}],empty=trip('island',[],[2,2,0],7);
-assert.equal(Exp.reward(empty).coins,15);assert(!Exp.reward(empty).qualified);
+assert.equal(Exp.reward(empty).coins,5);assert(!Exp.reward(empty).qualified);
 const abort=Exp.start([],C,7);Exp.finish(abort,true);assert.equal(Exp.reward(abort).coins,0);assert(!Exp.reward(abort).qualified);
 const city=Exp.start(rope,C,6,{},C.defaultSize,'city',Balance.story.shards);
 assert.equal(Exp.choiceCost(city,1),22);

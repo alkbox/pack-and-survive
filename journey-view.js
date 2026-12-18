@@ -1,5 +1,5 @@
 (function(root){
- const sceneNames={I01:'beach',I02:'jungle',I03:'jungle',I04:'ruins',I05:'shrine',I06:'shore',I07:'market',I08:'cave',I09:'camp',I10:'camp',I11:'jungle',I12:'shrine',I13:'cave',I14:'ruins'};
+ const sceneNames={I01:'beach',I02:'jungle',I03:'jungle',I04:'ruins',I05:'shrine',I06:'shore',I07:'market',I08:'cave',I09:'camp',I10:'camp',I11:'jungle',I12:'shrine',I13:'cave',I14:'ruins',I17:'shore'};
  const regionNames={city:'lost_city',caves:'crystal_caves',temple:'star_temple'};
  const secretScenes={I15:'assets/scenes/shore.webp',I16:'assets/scenes/ruins.webp',C07:'assets/scenes/market.webp',C08:'assets/scenes/shrine.webp',V08:'assets/backgrounds/crystal_caves.webp',V09:'assets/scenes/cave.webp',T08:'assets/scenes/shrine.webp',T09:'assets/backgrounds/star_temple.webp'};
  function scene(node,region,ending){
@@ -63,7 +63,7 @@
   if(record===undefined&&lastId){const old=list.find(e=>e.id===lastId);if(old&&s.log?.at(-1)===old.text)record={id:lastId,node:s.node,seq:s.events.length,legacy:true}}
   if(!record||record.node!==s.node||record.id!==lastId)return null;
   const definition=list.find(e=>e.id===record.id);if(!definition)return null;
-  const [title,description,art,effect]=eventArt[record.id]||[definition.text,'Последствия отражены в шкалах.',scene(s.node,s.region,false),'none'];
+  const [title,description,art,effect]=eventArt[record.id]||(definition.title?[definition.title,definition.description,definition.art,definition.effect]:null)||[definition.text,'Последствия отражены в шкалах.',scene(s.node,s.region,false),'none'];
   const deltas=record.legacy?[]:[['energy',record.energy],['hp',record.hp]].filter(([,n])=>Number.isFinite(n)&&n!==0);
   const tone=deltas.some(([,n])=>n<0)?'danger':deltas.some(([,n])=>n>0)?'gain':'neutral';
   return {key:(s.id||s.seed)+':'+record.seq+':'+record.id,title,description,art:art.startsWith('assets/')?art:'assets/events/'+art+'.webp',effect,deltas,tone,legacy:!!record.legacy};
@@ -75,10 +75,10 @@
   const returning=next==='I10'||['I09','C06','V07','T07'].includes(next)&&!loot&&!tool;
   // A local action is illustrated by its current scene, not by the reward or a future discovery.
   const island=!s.region||s.region==='island';
-  const location=returning?'I09':kind==='secret'?next:s.node==='I01'?next:island&&(tool||loot)?s.node:next;
+  const location=returning?'I09':(kind==='secret'||kind?.startsWith('chart:'))?next:s.node==='I01'?next:island&&(tool||loot)?s.node:next;
   const art=returning?'assets/scenes/camp.webp':scene(location,s.region,false);
   const position=['50% 50%','76% 48%','24% 54%','62% 72%','38% 30%','90% 50%'][i%6];
-  return {index:i,label,tool,energy,damage,reason,art,position,returning,secret:kind==='secret'};
+  return {index:i,label,tool,energy,damage,reason,art,position,returning,secret:kind==='secret'||!!kind?.startsWith('chart:')};
  }
  function used(s,C){return s.bag.reduce((n,p)=>{const [w,h]=C.dims(p.id,p.r);return n+w*h},0)}
  function supplies(s,Exp){return [

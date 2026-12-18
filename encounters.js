@@ -36,6 +36,31 @@ const definitions=[
  {id:'temple_steps',region:'temple',title:'Смотровая площадка',description:'Над ступенями разбит каменный жёлоб. Можно отыскать упавший жетон.',art:backgrounds+'star_temple.webp',options:[
   {label:'Осмотреть ступени',energy:-11,hp:-5,loot:'star_coin'},{label:'Спуститься с верёвкой',tool:'rope',energy:-4,loot:'star_coin'}]}
 ];
+// New events are tied to the scene and never replace a saved encounter.
+definitions.push(
+ {id:'island_fishing',region:'island',nodes:['I06','I15','I17'],title:'Рыбацкий ящик',description:'В ящике остался зуб акулы. Верёвка поможет подтянуть крышку.',art:scenes+'shore.webp',options:[
+  {label:'Поднять крышку',energy:-9,hp:-2,loot:'shark_tooth'},{label:'Подтянуть верёвкой',tool:'rope',energy:-4,loot:'shark_tooth'}]},
+ {id:'island_coral',region:'island',nodes:['I02','I04','I08','I12','I13'],title:'Следы древнего моря',description:'В мягкой породе виден аммонит.',art:scenes+'cave.webp',options:[
+  {label:'Освободить находку',energy:-11,hp:-3,loot:'ammonite'},{label:'Аккуратно извлечь киркой',tool:'pickaxe',energy:-5,loot:'ammonite'}]},
+ {id:'city_courtyard',region:'city',nodes:['C02','C05','C07'],title:'Крытый двор',description:'Старая арка защищает от солнца. Здесь можно отдохнуть.',art:backgrounds+'lost_city.webp',options:[
+  {label:'Передохнуть',energy:9},{label:'Промыть ссадины',hp:7,energy:-2}]},
+ {id:'city_glaze',region:'city',nodes:['C03','C04','C08'],title:'Ящик архивариуса',description:'Между табличками сохранилась костяная флейта.',art:scenes+'shrine.webp',options:[
+  {label:'Разобрать содержимое',energy:-9,hp:-2,loot:'bone_flute'},{label:'Подсветить фонариком',tool:'torch',energy:-4,loot:'bone_flute'}]},
+ {id:'cave_ledge',region:'caves',nodes:['V03','V05','V09'],title:'Выступ над рекой',description:'На сухом выступе лежит лунный камень.',art:scenes+'cave.webp',options:[
+  {label:'Дотянуться до камня',energy:-10,hp:-4,loot:'moonstone'},{label:'Достать с крюком',tool:'grappling_hook',energy:-4,loot:'moonstone'}]},
+ {id:'cave_breath',region:'caves',nodes:['V02','V04','V06','V08'],title:'Сухая камера',description:'В боковой камере теплее, чем в тоннеле.',art:backgrounds+'crystal_caves.webp',options:[
+  {label:'Передохнуть',energy:9},{label:'Отдохнуть в укрытии',energy:5,hp:5}]},
+ {id:'temple_mosaic',region:'temple',nodes:['T02','T04','T08'],title:'Мозаика паломников',description:'В трещине мозаики лежит звёздный жетон.',art:backgrounds+'star_temple.webp',options:[
+  {label:'Осмотреть трещину',energy:-9,hp:-2,loot:'star_coin'},{label:'Расчистить ножом',tool:'knife',energy:-4,loot:'star_coin'}]},
+ {id:'temple_niche',region:'temple',nodes:['T03','T05','T06','T09'],title:'Зал тишины',description:'Внутренние стены защищают от горного ветра.',art:scenes+'shrine.webp',options:[
+  {label:'Передохнуть',energy:10},{label:'Отдохнуть в укрытии',energy:5,hp:5}]}
+);
+const preferred={
+ island_shelter:['I02','I04'],island_vines:['I02','I04','I11'],island_boulder:['I04','I08','I13'],island_shade:['I02','I07'],
+ city_workshop:['C02','C07'],city_niche:['C04','C05','C08'],city_garden:['C02','C05'],city_balcony:['C03','C05'],
+ cave_spring:['V03','V05','V09'],cave_vein:['V02','V04','V08'],cave_dark:['V04','V06'],cave_dusty:['V02','V05'],
+ temple_constellation:['T02','T04'],temple_lens:['T03','T05','T06'],temple_warmth:['T02','T04'],temple_steps:['T04','T05']
+};
 const byId=Object.fromEntries(definitions.map(d=>[d.id,d]));
 const excluded=new Set(['I01','I03','I09','I10','C01','C06','V01','V07','T01','T07']);
 function hash(seed,node,salt=0){
@@ -44,10 +69,12 @@ function hash(seed,node,salt=0){
  h=Math.imul(h^(h>>>16),0x45d9f3b)>>>0;return (h^(h>>>16))>>>0;
 }
 function offer(s){
- if(s.encounterVersion!==1||s.encounterSeen||s.ending||excluded.has(s.node)||s.energy<12||s.hp<12||(s.explored?.length||0)<2)return null;
+ if(![1,2].includes(s.encounterVersion)||s.encounterSeen||s.ending||excluded.has(s.node)||s.energy<12||s.hp<12||(s.explored?.length||0)<2)return null;
  const odds=s.explored.length>=3?75:55;
  if(hash(s.seed,s.node,0x236f21)%100>=odds)return null;
- const pool=definitions.filter(d=>d.region===s.region);if(!pool.length)return null;
+ const eligible=definitions.filter(d=>d.region===s.region&&(!d.nodes||(s.encounterVersion===2&&d.nodes.includes(s.node))));
+ const pool=s.encounterVersion===2?eligible.flatMap(d=>(d.nodes||preferred[d.id]||[]).includes(s.node)?[d,d,d]:[d]):eligible;
+ if(!pool.length)return null;
  const def=pool[hash(s.seed,s.node,0x62a19f)%pool.length];
  s.encounterSeen=true;s.encounter={id:def.id,node:s.node,status:'offered'};return s.encounter;
 }

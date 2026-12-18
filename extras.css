@@ -1,0 +1,43 @@
+.club-entry{margin:12px 0;padding:12px;display:grid;grid-template-columns:46px minmax(0,1fr) auto;align-items:center;gap:10px;background:linear-gradient(140deg,#493724,#2c2118);border:1px solid #ab8853;border-radius:12px}
+.club-entry .home-icon{width:42px;height:42px;object-fit:contain}.club-entry-copy h2{font:700 19px/1.2 Georgia,serif;margin:0;color:#ffdf9a}.club-entry-copy p{font-size:13px;margin:5px 0 0;color:#e5ccaa}
+.club-panel{display:grid;gap:12px;padding:12px;background:#30251a;border:1px solid #98774c;border-radius:12px}.club-panel h2{font:700 21px/1.2 Georgia,serif;color:#f5d69c;margin:0}
+.club-goal{display:grid;gap:8px;padding:15px;background:linear-gradient(145deg,#4c4027,#302219);border:1px solid #c7a86c;border-radius:12px}.club-goal p{margin:0;color:#f3dec1}.club-goal progress{width:100%;accent-color:#b3ca75;height:13px}
+.club-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.club-tabs button{min-width:0;font:700 13px/1.2 system-ui}
+.club-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:10px}.club-card{min-width:0;display:flex;flex-direction:column;gap:7px;padding:9px;border:1px solid #a68652;border-radius:12px;background:radial-gradient(ellipse at 50% 20%,#645035,#30241a 75%)}.club-card h3{margin:0;text-align:center;font:700 17px/1.2 Georgia,serif;color:#ffe4b2}.club-card p{color:#e4caa1;font-size:12px;margin:0;text-align:center;line-height:1.4}.club-card button{margin-top:auto;width:100%;font-size:13px;min-height:44px}
+.club-art{border-radius:8px;display:grid;place-items:center;aspect-ratio:1.65;overflow:hidden;background:radial-gradient(#9b733b55,#2b2117);border:1px solid #ba9a5d60}.club-art img{width:100%;height:100%;max-height:150px;object-fit:contain}.club-art[data-kind="home"] img,.club-art[data-kind="museum"] img{object-fit:cover}
+.club-art[data-variant="olive"] img,.club-art[data-variant="jade"] img,.club-art[data-variant="fern"] img{filter:hue-rotate(42deg) saturate(.85)}.club-art[data-variant="ocean"] img,.club-art[data-variant="night"] img,.club-art[data-variant="stars"] img{filter:hue-rotate(170deg) saturate(.8)}.club-art[data-variant="royal"] img,.club-art[data-variant="amber"] img,.club-art[data-variant="brass"] img{filter:sepia(.4) saturate(1.4) brightness(1.12)}
+#home[data-home-skin="fern"] .home-scene img,#home[data-museum-skin="jade"] .museum-hero:not(.shop-hero) .museum-scene img{filter:hue-rotate(35deg) saturate(.85)}
+#home[data-home-skin="stars"] .home-scene img,#home[data-museum-skin="night"] .museum-hero:not(.shop-hero) .museum-scene img{filter:hue-rotate(160deg) brightness(.8)}
+#home[data-home-skin="brass"] .home-scene img,#home[data-museum-skin="amber"] .museum-hero:not(.shop-hero) .museum-scene img{filter:sepia(.4) saturate(1.4)}
+.suitcase-frame[data-skin="olive"]{box-shadow:0 0 0 3px #899458,inset 0 0 0 5px #8e9b6740;border-radius:12px}.suitcase-frame[data-skin="ocean"]{box-shadow:0 0 0 3px #78a5bd,inset 0 0 0 5px #77a6b940;border-radius:12px}.suitcase-frame[data-skin="royal"]{box-shadow:0 0 0 4px #d5ad5d,inset 0 0 0 6px #e4c37855;border-radius:12px}
+.club-shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0;padding:10px;background:#392a1b;border:1px solid #aa8955;border-radius:12px}.club-shelf h3{grid-column:1/-1;margin:0;color:#eed5a3}.club-souvenir{text-align:center}.club-souvenir img{width:100%;height:55px;object-fit:contain}.club-souvenir small{display:block;color:#f4deaf;font-size:11px}
+.club-shop-link{width:100%;margin-bottom:9px}
+@media(max-width:380px){.club-entry{grid-template-columns:38px minmax(0,1fr)}.club-entry button{grid-column:1/-1;width:100%}.club-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.suitcase-frame[data-skin]:not([data-skin=""])::before{content:"";position:absolute;inset:0;border-radius:inherit;background:inherit;pointer-events:none;z-index:0}
+.suitcase-frame[data-skin]:not([data-skin=""]) .board{z-index:1}
+.suitcase-frame[data-skin="olive"]::before{filter:hue-rotate(35deg) saturate(.8)}
+.suitcase-frame[data-skin="ocean"]::before{filter:hue-rotate(165deg) saturate(.85)}
+.suitcase-frame[data-skin="royal"]::before{filter:sepia(.4) saturate(1.35) brightness(1.08)}
+
+/* Expedition atlas: compact cards, no new downloads or geometry changes. */
+.mastery-entry{border-color:#d6b36a;background:linear-gradient(125deg,#4d3b20,#29251a)}
+.mastery-week,.mastery-panel{margin:12px 0;padding:14px;border:1px solid #aa8955;border-radius:12px;background:#30251a;display:grid;gap:12px;min-width:0}
+.mastery-week h2,.mastery-panel h2,.mastery-card h3,.mastery-week h3{margin:0;color:#ffe1a0;font-family:Georgia,serif}
+.mastery-date,.mastery-hint,.mastery-reward{margin:0;color:#e5ccaa;font-size:14px}
+.mastery-reward{color:#ffdc81;font-weight:700}
+.mastery-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.mastery-card{min-width:0;padding:10px;display:grid;gap:10px;border:1px solid #9a7b49;border-radius:12px;background:linear-gradient(145deg,#493522,#2c2118)}
+.mastery-card[data-medal="earned"]{border-color:#e4c675;box-shadow:inset 0 0 14px #c79a4020}
+.mastery-card button,.mastery-week button{width:100%;margin-top:auto;white-space:normal;overflow-wrap:anywhere}
+.mastery-scene{position:relative;overflow:hidden;border-radius:8px;aspect-ratio:3/1;background:#261e14}
+.mastery-scene>img:first-child{width:100%;height:100%;object-fit:cover}
+.mastery-scene .mastery-medal{position:absolute;right:8px;bottom:6px;width:50px;height:50px;object-fit:contain;filter:grayscale(1) brightness(.8);opacity:.85}
+.mastery-card[data-medal="earned"] .mastery-medal{filter:drop-shadow(0 0 8px #f4cf67);opacity:1}
+.mastery-goal{display:grid;gap:4px;min-width:0}
+.mastery-line{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:#e8d2b2}
+.mastery-line span{min-width:0;overflow-wrap:anywhere}
+.mastery-line strong{white-space:nowrap;color:#ffe1a0}
+.mastery-goal progress{width:100%;height:9px;accent-color:#b3ca75}
+.mastery-champion{display:flex;gap:10px;align-items:center;color:#ffdd91;background:#594624;padding:10px;border-radius:9px}
+.mastery-champion img{width:44px;height:44px;object-fit:contain}
+@media(max-width:550px){.mastery-grid{grid-template-columns:1fr}}

@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'), fs=require('node:fs'), path=require('node:path'), vm=require('node:vm');
 const source=fs.readFileSync(require.resolve('../journey.js'),'utf8');
-const block=source.slice(source.indexOf("const meters=add('div','')"),source.indexOf('const layout='));
+const block=source.slice(source.indexOf("if(!s.ending){const meters=add('div','')"),source.indexOf('const layout='));
 assert(block.includes('hud-meter-fill'));
 const nodes=[];
 function node(tag,text,parent){const n={tag,textContent:text,className:'',children:[],attrs:{},style:{values:{},setProperty(k,v){this.values[k]=v}},setAttribute(k,v){this.attrs[k]=v}};parent?.children.push(n);nodes.push(n);return n}

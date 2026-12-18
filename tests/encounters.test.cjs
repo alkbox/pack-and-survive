@@ -4,12 +4,12 @@ const regions=['island','city','caves','temple'],nodes=['I07','C03','V03','T03']
 const item=id=>({id,x:0,y:0,r:0,charges:C.get(id).charges});
 const start=(r,seed=5,bag=[])=>Exp.start(bag,C,seed,{},undefined,r,known);
 function at(d,bag=[]){const s=start(d.region,5,bag);s.node=nodes[regions.indexOf(d.region)];s.explored=['first',s.node];s.hp=60;s.energy=60;s.encounterSeen=true;s.encounter={id:d.id,node:s.node,status:'offered'};return s}
-assert.equal(E.definitions.length,16);assert.equal(new Set(E.definitions.map(d=>d.id)).size,16);
+assert.equal(E.definitions.length,24);assert.equal(new Set(E.definitions.map(d=>d.id)).size,24);
 const seen=new Set(),counts={};
 for(const [i,region] of regions.entries()){
- const defs=E.definitions.filter(d=>d.region===region);assert.equal(defs.length,4);let offers=0;
+ const defs=E.definitions.filter(d=>d.region===region);assert.equal(defs.length,6);let offers=0;
  for(let seed=0;seed<2000;seed++){
-  const s=start(region,seed);s.node=nodes[i];s.explored=['first',s.node];s.energy=80;s.hp=80;
+  const s=start(region,seed);s.encounterVersion=1;s.node=nodes[i];s.explored=['first',s.node];s.energy=80;s.hp=80;
   const snapshot=JSON.parse(JSON.stringify(s)),rng=s.rng,r=E.offer(s);
   assert.deepEqual(E.offer(snapshot),r,'save/reload must not reroll');assert.equal(s.rng,rng);
   if(r){offers++;seen.add(r.id);assert.equal(E.byId[r.id].region,region);assert.equal(E.offer(s),null);assert(E.current(s))}
@@ -55,5 +55,5 @@ for(let seed=0;seed<300;seed++){
 }
 assert(offered>100&&offered<220,offered);
 const html=fs.readFileSync(path.resolve(__dirname,'../index.html'),'utf8'),js=fs.readFileSync(path.resolve(__dirname,'../journey.js'),'utf8');
-assert(html.indexOf('encounters.js')<html.indexOf('expedition.js'));assert(js.includes("trip.encounterVersion=0"));
-console.log('PASS: 16 encounters, 8000 deterministic offers '+JSON.stringify(counts)+', exact costs and charges, skip/reload, no duplicate, low resources, tutorial, legacy, existing RNG, '+offered+' real-route offers');
+assert(html.indexOf('encounters.js')<html.indexOf('expedition.js'));assert(js.includes("next.encounterVersion=0"));
+console.log('PASS: 24 encounters, 8000 deterministic offers '+JSON.stringify(counts)+', exact costs and charges, skip/reload, no duplicate, low resources, tutorial, legacy, existing RNG, '+offered+' real-route offers');

@@ -4,6 +4,12 @@ const defaults={music:true,sound:true,musicVolume:35,soundVolume:65,ambient:true
 const key='alkor.pack.settings.v1',tracks=['home','island','city','caves','temple'],ambiences=['room','coast','jungle','rain','ruins','cave','camp','temple'];
 function normalize(raw){const o=raw&&typeof raw==='object'?raw:{};return Object.fromEntries(Object.entries(defaults).map(([k,v])=>[k,typeof v==='boolean'?(typeof o[k]==='boolean'?o[k]:v):Number.isFinite(o[k])?Math.round(Math.max(0,Math.min(100,o[k]))):v]))}
 function read(storage){try{return normalize(JSON.parse(storage.getItem(key)))}catch(_){return normalize(null)}}
+// Limit decoded PCM buffers, not the browser's compressed download cache.
+function cached(map,id,load,limit){
+ if(map.has(id)){const existing=map.get(id);map.delete(id);map.set(id,existing);return existing}
+ let pending;pending=Promise.resolve().then(load).catch(error=>{if(map.get(id)===pending)map.delete(id);throw error});
+ map.set(id,pending);while(map.size>limit)map.delete(map.keys().next().value);return pending
+}
 function createEngine(env){
  let prefs=read(env.storage),ctx=null,musicGain=null,sfxGain=null,source=null,ambientGain=null,ambientSource=null,ambientScene='room',activeAmbient=null,ambientEpoch=0,ambientCache=new Map(),noiseBuffer=null,scene='home',activeScene=null,epoch=0,unlocked=false,paused=new Set(),cache=new Map();
  function stop(){epoch++;if(source){try{source.stop();source.disconnect()}catch(_){}source=null}activeScene=null}
@@ -14,8 +20,7 @@ function createEngine(env){
   if(activeAmbient===ambientScene)return;
   stopAmbient();const token=ambientEpoch,target=ambientScene;activeAmbient=target;
   try{
-   if(!ambientCache.has(target))ambientCache.set(target,env.loadAmbient(target,ctx).catch(e=>{ambientCache.delete(target);throw e}));
-   const buffer=await ambientCache.get(target);
+   const buffer=await cached(ambientCache,target,()=>env.loadAmbient(target,ctx),3);
    if(token!==ambientEpoch||!ambientAllowed()||ambientScene!==target)return;
    ambientSource=ctx.createBufferSource();ambientSource.buffer=buffer;ambientSource.loop=true;ambientSource.connect(ambientGain);ambientSource.start();
   }catch(_){if(token===ambientEpoch)activeAmbient=null}
@@ -28,8 +33,7 @@ function createEngine(env){
   if(activeScene===scene)return;
   stop();const token=epoch,target=scene;activeScene=scene;
   try{
-   if(!cache.has(target))cache.set(target,env.load(target,ctx).catch(e=>{cache.delete(target);throw e}));
-   const buffer=await cache.get(target);
+   const buffer=await cached(cache,target,()=>env.load(target,ctx),2);
    if(token!==epoch||!allowed()||scene!==target)return;
    source=ctx.createBufferSource();source.buffer=buffer;source.loop=true;source.connect(musicGain);source.start();
   }catch(_){if(token===epoch)activeScene=null}
@@ -80,7 +84,7 @@ function createEngine(env){
  function play(name){if(!unlocked||paused.size||!prefs.sound||!prefs.soundVolume||ctx?.state!=='running'||!fx[name])return false;
   try{texture(name);for(const [f,d,a,type,delay] of fx[name]){const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+delay+.007;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(a,t+.009);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(sfxGain);o.onended=()=>{o.disconnect();g.disconnect()};o.start(t);o.stop(t+d+.02)}return true}catch(_){return false}
  }
- return {settings:()=>({...prefs}),set,unlock,scene:setScene,ambient:setAmbient,suspend,resume,play,active:()=>activeScene,activeAmbient:()=>activeAmbient}
+ return {settings:()=>({...prefs}),set,unlock,scene:setScene,ambient:setAmbient,suspend,resume,play,active:()=>activeScene,activeAmbient:()=>activeAmbient,cacheSizes:()=>({music:cache.size,ambience:ambientCache.size})}
 }
 root.AudioCore={defaults,normalize,read,createEngine,tracks,ambiences};
 if(typeof window==='undefined'||typeof document==='undefined')return;
@@ -105,7 +109,7 @@ document.addEventListener('click',e=>{void audio.unlock();const b=e.target.close
 document.addEventListener('visibilitychange',()=>document.hidden?audio.suspend('hidden'):audio.resume('hidden'));
 window.addEventListener('pagehide',()=>audio.suspend('page'));window.addEventListener('pageshow',()=>audio.resume('page'));
 const dialog=document.getElementById('game-settings'),open=document.getElementById('settings-open');
-function paint(){const p=audio.settings();for(const id of ['music','sound','ambient','motion'])document.getElementById('setting-'+id).checked=p[id];for(const id of ['musicVolume','soundVolume','ambientVolume']){document.getElementById('setting-'+id).value=p[id];document.getElementById('value-'+id).textContent=p[id]+'%'}applyMotion()}
+function paint(){const status=document.getElementById('settings-save-status');if(status&&typeof SaveManager!=='undefined'){const issues=SaveManager.issues();status.textContent=issues.length?'Сохранения: '+(issues.some(x=>x.status==='recovered')?'восстановлена копия':'требуется проверка хранилища'):'Сохранения: локальные резервные копии включены'}const p=audio.settings();for(const id of ['music','sound','ambient','motion'])document.getElementById('setting-'+id).checked=p[id];for(const id of ['musicVolume','soundVolume','ambientVolume']){document.getElementById('setting-'+id).value=p[id];document.getElementById('value-'+id).textContent=p[id]+'%'}applyMotion()}
 if(dialog&&open){open.onclick=()=>{paint();dialog.showModal()};document.getElementById('settings-close').onclick=()=>dialog.close();
  for(const id of ['music','sound','ambient','motion'])document.getElementById('setting-'+id).onchange=e=>{audio.set({[id]:e.target.checked});paint()};
  for(const id of ['musicVolume','soundVolume','ambientVolume'])document.getElementById('setting-'+id).oninput=e=>{audio.set({[id]:Number(e.target.value)});document.getElementById('value-'+id).textContent=e.target.value+'%'};

@@ -3,7 +3,7 @@ const C=require('../inventory.js').Core,Balance=require('../balance.js').Balance
 let saved=JSON.stringify({coins:30000,xp:0,history:[],supplies:{water:2,med:2,battery:1}});
 const ctx=vm.createContext({C,Balance,Exp,localStorage:{getItem:()=>saved,setItem:(k,v)=>saved=v},alert:()=>{},placed:[],save:()=>{}});
 vm.runInContext(fs.readFileSync(require.resolve('../progress.js'),'utf8'),ctx);const r=s=>vm.runInContext(s,ctx);
-for(const [id,price] of [['thermos',55],['bandage',25],['repair_kit',75]]){
+for(const [id,price] of [['thermos',35],['bandage',20],['repair_kit',50]]){
  assert.equal(r('profile.supplies.'+id),0);let before=r('profile.coins');assert(r('purchaseSupply("'+id+'")'));assert.equal(r('profile.coins'),before-price);assert.equal(r('profile.supplies.'+id),1);assert(!r('purchaseSupply("'+id+'")'));
 }
 for(const id of ['gloves','helmet','grappling_hook'])assert(!r('purchaseGear("'+id+'")'));

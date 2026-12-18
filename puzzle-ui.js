@@ -15,7 +15,7 @@ function drawPuzzle(s,parent,update){
   const solved=!s.puzzle||s.puzzle.solved;
   if(!solved)puzzleReactions.set(s,{id:p.id,board:before,action,index:i});
   if(!solved)GameAudio.play(action==='submit'?'error':action==='rotate'?'rotate':'puzzle');
-  update();
+  if(update()===false)return;
   if(solved&&typeof GameFeedback!=='undefined')GameFeedback.show({title:'Тайник открыт',icon:itemSrc(p.id),detail:'Упакуй находку, чтобы забрать её с собой.',tone:'positive'});
   if(!solved&&keyboard&&control){const next=document.querySelector?.('[data-puzzle-control="'+control+'"]');if(next&&!next.disabled)next.focus?.({preventScroll:true})}
  };

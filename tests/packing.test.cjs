@@ -31,7 +31,7 @@ for(const size of [d,{w:4,h:6},{w:5,h:6},{w:6,h:8}]){
  }
 }
 const read=name=>fs.readFileSync(path.resolve(__dirname,'..',name),'utf8');
-assert(read('index.html').includes('packing.css?v=020a28snap'));
+assert(read('index.html').includes('packing.css?v=020a54prep'));
 assert(read('app.js').includes('C.snap(placed,selected,rot,x,y,size)'));
 assert(read('journey.js').includes('C.snap(s.bag,pick,angle,x,y,size)'));
 assert(read('journey.js').includes('C.rotateNear(s.bag,old,r,size)'));

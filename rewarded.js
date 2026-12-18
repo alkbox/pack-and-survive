@@ -9,12 +9,12 @@ function createAdapter(initialProvider=null,initialTest=false){
   async request(placement,grant){
    if(busy)return 'busy';
    if(!provider)return 'unavailable';
-   busy=true;root.GameAudio?.suspend('ad');
+   busy=true;try{root.GameAudio?.suspend('ad')}catch(_){}
    try{
     let result=await provider(placement);
     if(result!=='completed')return result==='cancelled'?'cancelled':result==='unavailable'?'unavailable':'error';
     return grant()?'granted':'ineligible';
-   }catch(_){return 'error'}finally{busy=false;root.GameAudio?.resume('ad')}
+   }catch(_){return 'error'}finally{busy=false;try{root.GameAudio?.resume('ad')}catch(_){}}
   }
  }
 }
@@ -27,7 +27,7 @@ function bonusAmount(p,s,id,day=dayKey()){
  if(!s||!['Успешное возвращение','Секретное возвращение'].includes(s.ending)||!p.history.some(t=>t.tripId===id))return 0;
  if(p.paid[id]?.qualified===false)return 0;
  if(!bonusClaimed(p,id)&&tripBonusCount(p,day)>=dailyTripLimit)return 0;
- const v=p.paid[id]?.coins;return Number.isSafeInteger(v)&&v>0?v:0
+ const v=p.adClaims?.tripCoins?.[id]??p.paid[id]?.adCoins??p.paid[id]?.coins;return Number.isSafeInteger(v)&&v>0?v:0
 }
 function bonusClaimed(p,id){return !!p.adClaims?.tripCoins?.[id]}
 function grantBonus(p,s,id,day=dayKey()){

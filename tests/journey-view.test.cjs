@@ -15,6 +15,7 @@ for(const [node,[,,choices]] of Object.entries(E.nodes)){
  const region=node.startsWith('C')?'city':node.startsWith('V')?'caves':node.startsWith('T')?'temple':'island';
  const trip=E.start([],C,7);trip.region=region;trip.node=node;
  for(let i=0;i<choices.length;i++){
+  if(!E.routeVisible(trip,i)){assert(E.choiceBlocked(trip,i));continue}
   const before=JSON.stringify(trip),r=V.route(trip,i,E);
   assert.equal(JSON.stringify(trip),before,'UI cannot mutate expedition');
   assert.equal(r.label,choices[i][0]);assert.equal(r.index,i);
