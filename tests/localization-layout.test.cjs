@@ -29,7 +29,7 @@ test('resize-dependent bar height, safe areas and feedback clearance',()=>{
 });
 test('wrapping overrides loaded last and inventory geometry untouched',()=>{
  const html=read('index.html'),css=read('localization.css');
- assert.equal([...html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].at(-1)[1],'localization.css?v=020a50layout');
+ assert.equal([...html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].at(-1)[1],'mobile-polish.css?v=020a65mobile');assert(html.indexOf('localization.css')<html.indexOf('mobile-polish.css'));
  assert(html.indexOf('locale-interface.js')<html.indexOf('locale-init.js'));
  assert(css.includes('overflow-wrap:anywhere'));assert(css.includes('repeat(2,minmax(0,1fr))'));assert(css.includes('white-space:nowrap'));
  assert(css.includes('not(.cell,.piece,.packing-rotate,.mosaic-tile,.crystal-switch,.star-slot)'));

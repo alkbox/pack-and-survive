@@ -7,6 +7,8 @@ const MobileUI=(()=>{
  function syncBar(root,nav){
   if(!root.style||!nav?.getBoundingClientRect)return;
   const height=Math.ceil(nav.getBoundingClientRect().height||0);
+  const hud=root.querySelector?.('.exp-meters');
+  root.style.setProperty('--mobile-hud-height',Math.max(0,Math.ceil(hud?.getBoundingClientRect?.().height||0))+'px');
   root.style.setProperty('--quickbar-height',Math.max(0,height)+'px');
   // The feedback toast is outside the active screen; share only the visible bar height.
   const active=document.querySelector?.('.has-mobile-quickbar:not([hidden]) .mobile-quickbar');
@@ -17,7 +19,7 @@ const MobileUI=(()=>{
   syncBar(root,nav);
   if(typeof ResizeObserver==='function'){
    const observer=new ResizeObserver(()=>syncBar(root,nav));
-   observer.observe(nav);measurements.set(root,observer);
+   observer.observe(nav);const hud=root.querySelector?.('.exp-meters');if(hud)observer.observe(hud);measurements.set(root,observer);
   }
  }
  function jump(target){if(target)target.scrollIntoView({block:'start',behavior:'auto'})}
@@ -25,7 +27,7 @@ const MobileUI=(()=>{
   measurements.get(root)?.disconnect();measurements.delete(root);
   root.querySelector('.mobile-quickbar')?.remove();
   root.classList.toggle('has-mobile-quickbar',items.length>0);
-  if(!items.length){root.style?.removeProperty('--quickbar-height');return;}
+  if(!items.length){root.style?.removeProperty('--quickbar-height');root.style?.removeProperty('--mobile-hud-height');const active=document.querySelector?.('.has-mobile-quickbar:not([hidden]) .mobile-quickbar');document.documentElement?.style?.setProperty('--quickbar-height',Math.max(0,Math.ceil(active?.getBoundingClientRect?.().height||0))+'px');return;}
   const nav=document.createElement('nav');nav.className='mobile-quickbar';nav.setAttribute('aria-label','Быстрые действия');
   for(const {text,icon,action,primary=false} of items){
    const b=document.createElement('button');b.type='button';b.className=primary?'mobile-action mobile-primary':'mobile-action';
@@ -45,7 +47,7 @@ const MobileUI=(()=>{
  function trip(root,ending,used){
   if(ending){bar(root,[]);return}
   const items=[
-   {text:'Маршрут',icon:'journal.png',action:()=>jump(root)},
+   {text:'Маршрут',icon:'journal.png',action:()=>jump(root.querySelector('.exp-main')||root)},
    {text:'Чемодан '+used,icon:'bag.png',action:()=>jump(root.querySelector('.exp-bag'))}
   ];
   if(root.querySelector('.exp-supplies button'))items.push({text:'Расходники',icon:'hud/energy.webp',action:()=>jump(root.querySelector('.exp-supplies'))});

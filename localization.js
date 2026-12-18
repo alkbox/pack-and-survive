@@ -2,11 +2,19 @@
 'use strict';
 const languages=[['ru','Русский'],['en','English'],['de','Deutsch'],['fr','Français'],['es','Español'],['pt','Português (Brasil)'],['it','Italiano'],['tr','Türkçe']];
 const key='alkor.pack.language.v1',codes=languages.map(x=>x[0]),cyr=/[А-Яа-яЁё]/;
-const table=new Map();let keys=[];const patterns=new Map();
-function add(rows){for(const line of rows.trim().split('\n')){if(!line.trim()||line.startsWith('#'))continue;const [ru,...values]=line.split('|');if(ru&&values[0])table.set(ru,values)}keys=[...table.keys()].sort((a,b)=>b.length-a.length)}
+const table=new Map();let keys=[];const patterns=new Map(),translationCache=new Map(),cacheLimit=1024;
+function add(rows){translationCache.clear();for(const line of rows.trim().split('\n')){if(!line.trim()||line.startsWith('#'))continue;const [ru,...values]=line.split('|');if(ru&&values[0])table.set(ru,values)}keys=[...table.keys()].sort((a,b)=>b.length-a.length)}
 function language(value){const code=String(value||'').toLowerCase().split(/[-_]/)[0];return codes.includes(code)?code:null}
 function selectLanguage(storage,prefs=[]){try{const saved=language(storage?.getItem(key));if(saved)return saved}catch(_){}return prefs.map(language).find(Boolean)||'en'}
 function translate(text,lang){
+ if(typeof text!=='string'||lang==='ru'||!cyr.test(text)||text.length>512)return translateUncached(text,lang);
+ const cacheKey=lang+'\0'+text;
+ if(translationCache.has(cacheKey)){const hit=translationCache.get(cacheKey);translationCache.delete(cacheKey);translationCache.set(cacheKey,hit);return hit}
+ const value=translateUncached(text,lang);translationCache.set(cacheKey,value);
+ if(translationCache.size>cacheLimit)translationCache.delete(translationCache.keys().next().value);
+ return value
+}
+function translateUncached(text,lang){
  if(typeof text!=='string'||lang==='ru'||!cyr.test(text))return text;
  const index=codes.indexOf(lang)-1;if(index<0)return text;
  const value=row=>row?.[index]||row?.[0];
@@ -42,5 +50,5 @@ function create(env){
   observer=new env.MutationObserver(records=>{for(const r of records){if(r.type==='childList')for(const node of r.addedNodes)visit(node);else visit(r.target)}});observer.observe(doc.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:attrNames})}
  return {init,set,language:()=>lang,visit}
 }
-root.I18n={languages,add,translate,create,selectLanguage,language,key,coverage:()=>table.size};
+root.I18n={languages,add,translate,create,selectLanguage,language,key,coverage:()=>table.size,cacheSize:()=>translationCache.size};
 })(typeof module==='object'?module.exports:window);

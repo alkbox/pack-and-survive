@@ -3,6 +3,9 @@ function itemSrc(id){return 'assets/items/'+id+'.webp?v='+assetVersion}
 // Keep original high resolution art; select smaller variants only for compact displays.
 const backgroundWidths={home_landscape:1672,home_portrait:1086,museum_landscape:1672,museum_portrait:941,shop_landscape:1672,shop_portrait:941,lost_city:1671,crystal_caves:959,star_temple:1200};
 function backgroundSet(src,compact=false){
+ const scene=src.match(/^assets\/scenes\/(beach|camp|cave|jungle|market|ruins|shore|shrine)\.webp(?:\?.*)?$/);
+ if(scene){const base='assets/scenes/optimized/'+scene[1];return base+'-480.webp 480w, '+base+'-640.webp 640w, assets/scenes/'+scene[1]+'.webp 900w'}
+
  const cosmetic=src.match(/^assets\/cosmetics\/((?:home|museum)_[a-z]+)\.webp$/);
  if(cosmetic)return 'assets/cosmetics/'+cosmetic[1]+'-800.webp 800w, '+src+' 1672w';
  const match=src.match(/^assets\/backgrounds\/([a-z_]+)\.webp(?:\?.*)?$/);if(!match||!backgroundWidths[match[1]])return null;
@@ -13,8 +16,8 @@ function backgroundSet(src,compact=false){
 function photoSrc(img,src,thumb=false){
  const compact=thumb||(typeof matchMedia==='function'&&matchMedia('(max-width: 700px)').matches);
  const set=backgroundSet(src,compact);
- if(set){img.sizes=thumb?'(max-width: 700px) 45vw, 280px':'(max-width: 700px) 100vw, 1100px';img.srcset=set}
- img.src=src;img.decoding='async';
+ if(set){img.sizes=thumb?'(max-width: 350px) 100vw, (max-width: 820px) 45vw, 280px':'(max-width: 700px) 100vw, 1100px';img.srcset=set}
+ img.src=/^assets\/scenes\/[a-z_]+\.webp\?/.test(src)?src.split('?')[0]:src;img.decoding='async';
 }
 // Coalesce high-frequency pointer moves; the final drop is still computed synchronously.
 function frameGate(run,request=requestAnimationFrame,cancel=cancelAnimationFrame){
@@ -53,9 +56,9 @@ function paintPackingPreview(board,p,size,bad=false){
  decoratePiece(e,p,Core.get(p.id),true);e.removeAttribute('aria-label');e.removeAttribute('title');
  position(e,p.x,p.y,...Core.dims(p.id,p.r),size);board.append(e);
 }
-function packingCell(board,cell,list,id,r,x,y,size){
+function packingCell(board,cell,list,id,r,x,y,size,precomputed){
  if(!id)return null;
- const p=Core.snap(list,id,r,x,y,size);
+ const p=precomputed===undefined?Core.snap(list,id,r,x,y,size):precomputed;
  cell.classList.toggle('packing-target',!!p);
  if(p){
   cell.setAttribute('aria-label','Разместить '+Core.get(id).name+' · клетка '+(x+1)+', '+(y+1));

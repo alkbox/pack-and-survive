@@ -13,6 +13,20 @@ function snap(list,id,r,x,y,size=defaultSize,preferred=null){
  }
  return best;
 }
+// Batch hover targets: validate each anchor once, preserving the exact snap tie order.
+function snapMap(list,id,r,size=defaultSize){
+ const out=Array(size.w*size.h).fill(null),scores=Array(out.length).fill(Infinity),ties=Array(out.length).fill(Infinity);
+ if(!get(id)||!Number.isInteger(r)||r<0||r>3)return out;
+ const [w,h]=dims(id,r);
+ for(let ay=0;ay<=size.h-h;ay++)for(let ax=0;ax<=size.w-w;ax++){
+  const p={id,x:ax,y:ay,r};if(!valid(list,p,size))continue;
+  for(let y=ay;y<ay+h;y++)for(let x=ax;x<ax+w;x++){
+   const k=y*size.w+x,distance=(ax-x+(w-1)/2)**2+(ay-y+(h-1)/2)**2,anchor=(ax-x)**2+(ay-y)**2;
+   if(distance<scores[k]||(distance===scores[k]&&anchor<ties[k])){out[k]=p;scores[k]=distance;ties[k]=anchor}
+  }
+ }
+ return out;
+}
 // Rotate near the current footprint; do not jump to a remote empty corner.
 function rotateNear(list,p,r,size=defaultSize){
  if(!p||!get(p.id)||!Number.isInteger(r)||r<0||r>3)return null;
@@ -28,4 +42,4 @@ function rotateNear(list,p,r,size=defaultSize){
  }
  return best;
 }
-function put(list,p,size=defaultSize){return valid(list,p,size)?[...list.filter(q=>q.id!==p.id),p]:list}function restore(raw,size=defaultSize){const s=JSON.parse(raw);if(s.version!==1||!Array.isArray(s.placed))throw Error('schema');let out=[];for(const p of s.placed){if(out.some(q=>q.id===p.id)||!valid(out,p,size))throw Error('invalid');out=put(out,p,size)}return out}root.Core={items,loot,get,dims,valid,snap,rotateNear,put,restore,defaultSize};})(typeof module==='object'?module.exports:window);
+function put(list,p,size=defaultSize){return valid(list,p,size)?[...list.filter(q=>q.id!==p.id),p]:list}function restore(raw,size=defaultSize){const s=JSON.parse(raw);if(s.version!==1||!Array.isArray(s.placed))throw Error('schema');let out=[];for(const p of s.placed){if(out.some(q=>q.id===p.id)||!valid(out,p,size))throw Error('invalid');out=put(out,p,size)}return out}root.Core={items,loot,get,dims,valid,snap,snapMap,rotateNear,put,restore,defaultSize};})(typeof module==='object'?module.exports:window);

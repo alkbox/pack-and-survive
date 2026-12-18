@@ -135,7 +135,7 @@ function drawHome(view='hub'){
   ];
   for(const [id,name,src,alt,openText,lockedText,lockedAction,story] of regions){
    const open=Exp.canTravel(id,known),card=add('article','',panel,'region-card'+(open?'':' region-locked'));card.dataset.region=id;
-   const image=add('img','',card);image.loading=compact?'eager':'lazy';image.decoding='async';bg(image,src);image.alt=alt;
+   const image=add('img','',card);image.loading=compact&&id==='island'?'eager':'lazy';image.decoding='async';bg(image,src);image.alt=alt;
    const copy=add('div','',card,'region-copy');add('h3',name,copy);add('p',open?openText:lockedText,copy);
    const action=button(open?'Собрать чемодан →':lockedAction,()=>{
     if(open){if(beginPrep(id))$('prep')?.scrollIntoView?.({block:'start',behavior:'auto'});}

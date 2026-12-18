@@ -100,3 +100,51 @@ main .celebration-skip{width:100%;font-size:12px;min-height:44px;background:tran
 .reduce-game-motion #journey .exp-ended:has(.celebration-receipt-live) .receipt-loot[data-discovery="new"]{animation:none}
 @media(prefers-reduced-motion:reduce){#journey .exp-ended:has(.celebration-receipt-live) .receipt-loot[data-discovery="new"]{animation:none}}
 @media(max-width:700px){#journey .exp-hero-result{height:132px;min-height:132px}.receipt-polished,.receipt-gallery{padding:10px}.receipt-gallery h2{font-size:19px}}
+
+/* Alpha 66: brief, rarity-coded glints and real resource deltas; no animated work after the burst. */
+.celebration-burst{
+ position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:inherit;z-index:2;
+ color:var(--loot-glow,#ffe2a0);
+}
+.celebration-burst.burst-receipt{color:#ffdc81}
+.celebration-particle{
+ position:absolute;left:50%;top:50%;width:var(--spark-size,6px);height:var(--spark-size,6px);
+ border-radius:1px;background:currentColor;box-shadow:0 0 7px currentColor;opacity:0;
+ animation:reward-spark-flight .85s var(--spark-delay,0ms) cubic-bezier(.16,.68,.31,1) both;
+}
+.celebration-particle:nth-child(3n){border-radius:50%;background:#fff4d3}
+@keyframes reward-spark-flight{
+ 0%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(45deg)}
+ 22%{opacity:.95}
+ 65%{opacity:.8}
+ 100%{opacity:0;transform:translate(-50%,-50%) translate(var(--spark-x),var(--spark-y)) scale(.35) rotate(135deg)}
+}
+.celebration-receipt-live .trip-reward-line{position:relative;isolation:isolate}
+.celebration-receipt-live[data-tone="success"] .receipt-status{
+ animation:receipt-success-glow .8s ease-out both;
+}
+@keyframes receipt-success-glow{
+ 0%{box-shadow:inset 0 0 0 1px #e6ffc600,0 0 0 #b5eb6e00}
+ 45%{box-shadow:inset 0 0 0 1px #e6ffc6a0,0 0 14px #b5eb6e40}
+ 100%{box-shadow:inset 0 0 0 1px #e6ffc600,0 0 0 #b5eb6e00}
+}
+.exp-meter{position:relative}
+.hud-delta{
+ position:absolute;z-index:3;right:6px;bottom:2px;pointer-events:none;min-width:30px;text-align:center;
+ padding:2px 6px;border-radius:7px;border:1px solid currentColor;font:800 13px/1.1 system-ui;
+ background:#10232af5;color:#d1ffa5;box-shadow:0 2px 6px #0008;
+ animation:hud-delta-pop .9s ease-out both;
+}
+.hud-delta-loss{color:#ffc0a8;background:#442621f5}
+@keyframes hud-delta-pop{
+ 0%{opacity:0;transform:translateY(3px) scale(.8)}
+ 20%{opacity:1;transform:translateY(-7px) scale(1.05)}
+ 64%{opacity:1;transform:translateY(-14px)}
+ 100%{opacity:0;transform:translateY(-21px)}
+}
+.reduce-game-motion :is(.celebration-burst,.hud-delta){display:none}
+.reduce-game-motion .celebration-receipt-live[data-tone="success"] .receipt-status{animation:none}
+@media(prefers-reduced-motion:reduce){
+ .celebration-burst,.hud-delta{display:none}
+ .celebration-receipt-live[data-tone="success"] .receipt-status{animation:none}
+}

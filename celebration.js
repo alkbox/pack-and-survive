@@ -19,11 +19,30 @@ function create(env){
  const motion=()=>env.motion();
  function el(tag,cls,parent,text){const e=env.document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;parent?.append(e);return e}
  function image(parent,src,cls,alt=''){const e=el('img',cls,parent);e.alt=alt;e.draggable=false;if(src.includes('assets/items/'))e.onerror=()=>{e.onerror=null;e.src='assets/ui/hud/chest.webp'};e.src=src;return e}
+ // Small, finite, decorative bursts. No random numbers or game state are involved.
+ function burst(parent,kind,count){
+  if(!parent||!count||!motion())return null;
+  const layer=el('span','celebration-burst burst-'+kind,parent);layer.setAttribute('aria-hidden','true');
+  for(let i=0;i<count;i++){
+   const angle=(i/count)*Math.PI*2-Math.PI/2,dist=kind==='receipt'?45+(i%3)*15:48+(i%3)*18;
+   const spark=el('span','celebration-particle',layer);
+   spark.style.setProperty('--spark-x',Math.round(Math.cos(angle)*dist)+'px');spark.style.setProperty('--spark-y',Math.round(Math.sin(angle)*dist)+'px');
+   spark.style.setProperty('--spark-delay',i*25+'ms');spark.style.setProperty('--spark-size',(5+(i%3)*2)+'px');
+  }
+  env.setTimeout(()=>layer.remove(),1400);
+  return layer;
+ }
+ function meter(parent,delta){
+  if(!Number.isFinite(delta)||delta===0||!motion())return null;
+  const chip=el('span','hud-delta '+(delta>0?'hud-delta-gain':'hud-delta-loss'),parent,(delta>0?'+':'−')+Math.abs(delta));
+  chip.setAttribute('aria-hidden','true');env.setTimeout(()=>chip.remove(),1000);return chip;
+ }
  function find(stage,key,tier,seen){
   if(seen.has(key))return false;
   seen.add(key);if(!motion())return false;
   stage.classList.add('celebration-find-live');
   if(['rare','epic','legendary','story'].includes(tier))stage.classList.add('celebration-sparkles');
+  burst(stage,'find',({common:0,uncommon:4,rare:6,epic:8,legendary:12,story:12})[tier]||0);
   return true;
  }
  function storyCard(parent,change,unlocked,itemSrc,nameOf){
@@ -62,11 +81,12 @@ function create(env){
   for(const change of reward.storyProgress||[])storyCard(parent,change,reward.unlocked,opts.itemSrc,opts.nameOf);
   if(!fresh)return;
   parent.classList.add('celebration-receipt-live');
+  const rewardBurst=opts.tone==='success'&&reward.qualified===true&&(reward.coins>0||reward.xp>0)?burst(row,'receipt',10):null;
   const values=Array.from(row.querySelectorAll('strong'));
   const caps=[reward.coins,reward.xp];
   let done=false,frame=null,timer=null;
   const skip=el('button','celebration-skip',parent,'Пропустить анимацию');skip.type='button';
-  function finish(){if(done)return;done=true;if(frame!==null)env.cancelFrame(frame);if(timer!==null)env.clearTimeout(timer);parent.classList.remove('celebration-receipt-live');values.forEach((value,i)=>value.textContent='+'+caps[i]);skip.hidden=true}
+  function finish(){if(done)return;done=true;if(frame!==null)env.cancelFrame(frame);if(timer!==null)env.clearTimeout(timer);parent.classList.remove('celebration-receipt-live');rewardBurst?.remove();values.forEach((value,i)=>value.textContent='+'+caps[i]);skip.hidden=true}
   skip.onclick=finish;
   let start=null;
   function step(now){
@@ -93,7 +113,7 @@ function create(env){
   if(motion())toast.classList.add('celebration-toast-live');
   lastToast=toast;toastTimer=env.setTimeout(()=>{toast.remove();if(lastToast===toast)lastToast=null},2500);
  }
- return {find,receipt,purchase};
+ return {find,receipt,purchase,meter};
 }
 const api={storyChanges,create,themes};
 if(typeof module==='object')module.exports=api;

@@ -19,3 +19,14 @@
 .reduce-game-motion .action-feedback,.reduce-game-motion .packing-reject,.reduce-game-motion .piece-settle::after{animation:none}
 .reduce-game-motion .piece-settle::after{display:none}
 @media(prefers-reduced-motion:reduce){.action-feedback,.packing-reject,.piece-settle::after{animation:none}.piece-settle::after{display:none}}
+
+/* Alpha 66 — readable mystic action confirmations; chips reflect actual applied deltas. */
+.action-feedback{background:linear-gradient(145deg,#285255f7,#112b3af7);border-color:#80aaa2}
+.action-feedback.action-positive{background:linear-gradient(145deg,#315943f7,#1b3835f7);border-color:#b6d59a}
+.action-feedback.action-danger{background:linear-gradient(145deg,#633a38f7,#37242cf7);border-color:#e3a18a}
+.action-feedback .action-chip{animation:action-chip-pop .3s ease-out both}
+.action-feedback .action-chip:nth-child(2){animation-delay:60ms}
+.action-feedback .action-chip:nth-child(n+3){animation-delay:120ms}
+@keyframes action-chip-pop{0%{opacity:0;transform:scale(.88)}75%{opacity:1;transform:scale(1.04)}100%{opacity:1;transform:none}}
+.reduce-game-motion .action-feedback .action-chip{animation:none}
+@media(prefers-reduced-motion:reduce){.action-feedback .action-chip{animation:none}}
