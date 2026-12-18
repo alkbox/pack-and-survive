@@ -78,5 +78,37 @@ root.I18n.add(`
 Предпросмотр|Preview|Vorschau|Aperçu|Vista previa|Prévia|Anteprima|Önizleme
 ← Назад|← Back|← Zurück|← Retour|← Atrás|← Voltar|← Indietro|← Geri
 Только внешний вид · без влияния на характеристики|Appearance only · no effect on stats|Nur Optik · keine Auswirkung auf Werte|Aspect uniquement · aucun effet sur les statistiques|Solo apariencia · sin efecto en atributos|Apenas aparência · sem efeito nos atributos|Solo estetica · nessun effetto sulle statistiche|Sadece görünüm · özellikleri değiştirmez
+Достижения|Achievements|Erfolge|Succès|Logros|Conquistas|Obiettivi|Başarılar
+Первооткрыватель|Pioneer|Pionier|Pionnier|Pionero|Pioneiro|Pioniere|Öncü
+Бывалый странник|Seasoned wanderer|Erfahrener Wanderer|Voyageur chevronné|Viajero veterano|Viajante experiente|Viaggiatore esperto|Deneyimli gezgin
+Легенда экспедиций|Expedition legend|Expeditionslegende|Légende des expéditions|Leyenda de expediciones|Lenda das expedições|Leggenda delle spedizioni|Keşif efsanesi
+Археолог|Archaeologist|Archäologe|Archéologue|Arqueólogo|Arqueólogo|Archeologo|Arkeolog
+Собиратель редкостей|Collector of rarities|Sammler seltener Stücke|Collectionneur de raretés|Coleccionista de rarezas|Colecionador de raridades|Collezionista di rarità|Nadir eser koleksiyoncusu
+Охотник за легендами|Legend hunter|Legendenjäger|Chasseur de légendes|Cazador de leyendas|Caçador de lendas|Cacciatore di leggende|Efsane avcısı
+Покоритель стихии|Tamer of the elements|Bezwinger der Elemente|Maître des éléments|Domador de los elementos|Domador dos elementos|Dominatore degli elementi|Doğa fatihi
+Куратор музея|Museum curator|Museumskurator|Conservateur du musée|Conservador del museo|Curador do museu|Curatore del museo|Müze küratörü
+Путешественник четырёх земель|Traveler of four lands|Reisender der vier Länder|Voyageur des quatre terres|Viajero de cuatro tierras|Viajante das quatro terras|Viaggiatore delle quattro terre|Dört diyar gezgini
+Следопыт|Pathfinder|Pfadfinder|Éclaireur|Explorador de rutas|Desbravador|Esploratore di sentieri|İz sürücü
+Результативные экспедиции|Successful expeditions|Erfolgreiche Expeditionen|Expéditions réussies|Expediciones exitosas|Expedições bem-sucedidas|Spedizioni riuscite|Başarılı keşifler
+Разные несюжетные находки|Distinct non-story finds|Verschiedene Nicht-Story-Funde|Trouvailles distinctes hors récit|Hallazgos distintos no narrativos|Achados distintos fora da história|Reperti distinti non narrativi|Farklı hikâye dışı buluntular
+Разные редкие и более ценные находки|Distinct rare or better finds|Verschiedene seltene oder wertvollere Funde|Trouvailles rares ou supérieures distinctes|Hallazgos raros o superiores distintos|Achados raros ou superiores distintos|Reperti rari o superiori distinti|Farklı nadir veya daha değerli buluntular
+Разные легендарные находки|Distinct legendary finds|Verschiedene legendäre Funde|Trouvailles légendaires distinctes|Hallazgos legendarios distintos|Achados lendários distintos|Reperti leggendari distinti|Farklı efsanevi buluntular
+Результативные особые экспедиции|Successful special expeditions|Erfolgreiche Spezialexpeditionen|Expéditions spéciales réussies|Expediciones especiales exitosas|Expedições especiais bem-sucedidas|Spedizioni speciali riuscite|Başarılı özel keşifler
+Награды за разные коллекции|Rewards for distinct collections|Belohnungen für verschiedene Sammlungen|Récompenses de collections distinctes|Recompensas de colecciones distintas|Recompensas de coleções distintas|Ricompense per collezioni distinte|Farklı koleksiyon ödülleri
+Разные регионы с результативной поездкой|Distinct regions with a successful trip|Verschiedene Regionen mit erfolgreicher Reise|Régions distinctes avec un voyage réussi|Regiones distintas con un viaje exitoso|Regiões distintas com viagem bem-sucedida|Regioni distinte con un viaggio riuscito|Başarılı sefer yapılan farklı bölgeler
+Результативные поездки с четырьмя исследованными точками и находкой|Successful trips with four explored stops and a find|Erfolgreiche Reisen mit vier erkundeten Orten und einem Fund|Voyages réussis avec quatre étapes explorées et une trouvaille|Viajes exitosos con cuatro paradas exploradas y un hallazgo|Viagens bem-sucedidas com quatro paradas exploradas e um achado|Viaggi riusciti con quattro tappe esplorate e un reperto|Dört keşfedilmiş nokta ve buluntuyla başarılı seferler
+Титулы:|Titles:|Titel:|Titres :|Títulos:|Títulos:|Titoli:|Unvanlar:
+Доступно титулов:|Titles available:|Verfügbare Titel:|Titres disponibles :|Títulos disponibles:|Títulos disponíveis:|Titoli disponibili:|Kullanılabilir unvanlar:
+Получить титулы|Claim titles|Titel abholen|Récupérer les titres|Reclamar títulos|Resgatar títulos|Riscatta i titoli|Unvanları al
+Полученные титулы|Claimed titles|Erhaltene Titel|Titres obtenus|Títulos obtenidos|Títulos obtidos|Titoli ottenuti|Alınan unvanlar
+Выбери титул после получения.|Choose a title after claiming it.|Wähle einen Titel, nachdem du ihn erhalten hast.|Choisis un titre après l'avoir obtenu.|Elige un título después de obtenerlo.|Escolha um título após resgatá-lo.|Scegli un titolo dopo averlo ottenuto.|Unvanı aldıktan sonra seç.
+Титул выбран|Title selected|Titel ausgewählt|Titre sélectionné|Título seleccionado|Título selecionado|Titolo selezionato|Unvan seçildi
+Титул получен|Title claimed|Titel erhalten|Titre obtenu|Título obtenido|Título obtido|Titolo ottenuto|Unvan alındı
+Титул доступен|Title available|Titel verfügbar|Titre disponible|Título disponible|Título disponível|Titolo disponibile|Unvan kullanılabilir
+Титул не открыт|Title locked|Titel gesperrt|Titre verrouillé|Título bloqueado|Título bloqueado|Titolo bloccato|Unvan kilitli
+Получить титул|Claim title|Titel abholen|Récupérer le titre|Reclamar título|Resgatar título|Riscatta il titolo|Unvanı al
+Снять титул|Remove title|Titel ablegen|Retirer le titre|Quitar título|Remover título|Rimuovi il titolo|Unvanı kaldır
+Выбрать титул|Select title|Titel auswählen|Sélectionner le titre|Seleccionar título|Selecionar título|Seleziona il titolo|Unvanı seç
+Новое достижение|New achievement|Neuer Erfolg|Nouveau succès|Nuevo logro|Nova conquista|Nuovo obiettivo|Yeni başarı
 `);
 })(typeof module==='object'?require('./localization.js'):window);

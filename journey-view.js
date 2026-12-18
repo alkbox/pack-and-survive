@@ -78,7 +78,7 @@
   const location=returning?'I09':(kind==='secret'||kind?.startsWith('chart:'))?next:s.node==='I01'?next:island&&(tool||loot)?s.node:next;
   const art=returning?'assets/scenes/camp.webp':scene(location,s.region,false);
   const position=['50% 50%','76% 48%','24% 54%','62% 72%','38% 30%','90% 50%'][i%6];
-  return {index:i,label,tool,energy,damage,reason,art,position,returning,secret:kind==='secret'||!!kind?.startsWith('chart:')};
+  return {index:i,label,tool,energy,damage,reason,art,position,returning,variation:Exp.routeVariation?.(s,i)||null,ward:Exp.wardDiscount?.(s,i)||0,secret:kind==='secret'||!!kind?.startsWith('chart:')};
  }
  function used(s,C){return s.bag.reduce((n,p)=>{const [w,h]=C.dims(p.id,p.r);return n+w*h},0)}
  function supplies(s,Exp){return [

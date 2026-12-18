@@ -21,6 +21,9 @@ function profile(raw,defaults,B,C){
  out.adClaims={...d.adClaims,...out.adClaims};for(const k of ['tripCoins','shopDays','tripDays']){if(k in out.adClaims&&!record(out.adClaims[k]))invalid('ad '+k)}
  if(out.extras!==undefined){if(!record(out.extras))invalid('extras');for(const k of ['owned','active'])if(out.extras[k]!==undefined&&!record(out.extras[k]))invalid('extras '+k)}
  if(out.mastery!==undefined&&(!record(out.mastery)||(out.mastery.lastWeek!==undefined&&(typeof out.mastery.lastWeek!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(out.mastery.lastWeek)))))invalid('mastery');
+ if(out.achievements!==undefined){
+  const a=out.achievements;if(!record(a)||a.claimed!==undefined&&(!record(a.claimed)||Object.values(a.claimed).some(v=>typeof v!=='boolean'))||a.active!==undefined&&a.active!==null&&typeof a.active!=='string')invalid('achievements');
+ }
  // A journal receipt is an independent proof of settlement, even in old saves.
  for(const t of out.history)if(typeof t.tripId==='string'&&record(t.reward)&&integer(t.reward.coins)&&integer(t.reward.xp)&&!Object.hasOwn(out.paid,t.tripId))out.paid[t.tripId]=t.reward;
  for(const r of Object.values(out.paid))if(!record(r)||!integer(r.coins)||!integer(r.xp))invalid('paid receipt');
@@ -43,11 +46,14 @@ function expedition(raw,C,B,Exp,Puzzles){
  if(s.pending!=null&&!C.loot.some(i=>i.name===s.pending))invalid('pending');
  if(s.ending!=null&&!['Успешное возвращение','Секретное возвращение','Досрочное возвращение','Эвакуация','Экспедиция провалена'].includes(s.ending))invalid('ending');
  for(const k of ['events','explored','discovered','knownShards','deliveredFinds','extraCharts','puzzlesSolved'])if(s[k]!==undefined&&!Array.isArray(s[k]))invalid(k);
+ if(s.special!=null){const special=typeof module==='object'?require('./special-routes').SpecialExpedition:window.SpecialExpedition;if(!special.valid(s.special)||s.special.region!==s.region)invalid('special expedition')}
  if(s.puzzle!=null){
-  const q=s.puzzle,d=Puzzles?.definitions[q.id];if(!record(q)||!d||d.type!==q.type||!Array.isArray(q.board)||!Array.isArray(q.initial)||!Array.isArray(q.target))invalid('puzzle');
+  const q=s.puzzle,d=Puzzles?.definition(q);if(!record(q)||!d||d.type!==q.type||!Array.isArray(q.board)||!Array.isArray(q.initial)||!Array.isArray(q.target))invalid('puzzle');
+  if(q.type==='slide'||q.type==='pipes'){if(!Puzzles.validVariant(q))invalid('puzzle variant')}else{
   const [length,max]=({lock:[3,3],rings:[3,3],mosaic:[4,3],lights:[9,1],sequence:[5,5]})[q.type];
   for(const a of [q.board,q.initial,q.target])if(!a.every(v=>integer(v)&&v<=max)||a.length>length||(q.type!=='sequence'&&a.length!==length))invalid('puzzle board');
   if(q.target.length!==length)invalid('puzzle target');
+  }
  }
  return {version:2,trip:{...s,size,bag,region:s.region||'island'}}
 }

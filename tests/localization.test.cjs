@@ -32,7 +32,7 @@ test('language switch restores original text and translates new nodes',()=>{
 test('settings contain all locale options and load dictionaries before init',()=>{
  const html=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
  for(const [lang] of I18n.languages)assert(html.includes('<option value="'+lang+'">'));
- assert(html.includes('0.2.0-alpha.57'));
+ assert(html.includes('0.2.0-alpha.63'));
  assert(html.indexOf('locale-content.js')<html.indexOf('locale-init.js'));
 });
 

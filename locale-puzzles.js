@@ -82,5 +82,24 @@ root.I18n.add(`
 Заверши две результативные экспедиции|Complete two successful expeditions|Schließe zwei erfolgreiche Expeditionen ab|Termine deux expéditions réussies|Completa dos expediciones exitosas|Conclua duas expedições bem-sucedidas|Completa due spedizioni riuscite|İki başarılı sefer tamamla
 Доставь два разных артефакта|Bring back two different artifacts|Bringe zwei verschiedene Artefakte zurück|Rapporte deux artefacts différents|Trae dos artefactos diferentes|Traga dois artefatos diferentes|Riporta due artefatti diversi|İki farklı eser getir
 Исследуй 4 места за одну успешную экспедицию|Explore 4 places in one successful expedition|Erkunde 4 Orte in einer erfolgreichen Expedition|Explore 4 lieux en une expédition réussie|Explora 4 lugares en una expedición exitosa|Explore 4 lugares em uma expedição bem-sucedida|Esplora 4 luoghi in una spedizione riuscita|Bir başarılı seferde 4 yer keşfet
+Каналы картографа|Cartographer's channels|Kanäle des Kartografen|Canaux du cartographe|Canales del cartógrafo|Canais do cartógrafo|Canali del cartografo|Haritacının kanalları
+Поворачивай плиты, чтобы соединить вход и выход через все девять каналов.|Rotate the tiles to connect the entrance and exit through all nine channels.|Drehe die Platten, um Eingang und Ausgang über alle neun Kanäle zu verbinden.|Tourne les dalles pour relier l'entrée et la sortie par les neuf canaux.|Gira las losas para conectar la entrada y la salida por los nueve canales.|Gire as placas para ligar a entrada à saída pelos nove canais.|Ruota le piastre per collegare entrata e uscita attraverso tutti e nove i canali.|Giriş ve çıkışı dokuz kanalın tümünden geçirerek birleştirmek için taşları döndür.
+Сдвижная карта|Sliding map|Schiebekarte|Carte coulissante|Mapa deslizante|Mapa deslizante|Mappa scorrevole|Kaydırmalı harita
+Передвигай соседние плиты в пустую клетку. Собери рисунок и порядок от 1 до 5.|Slide adjacent tiles into the empty space. Restore the picture and order from 1 to 5.|Schiebe benachbarte Platten ins freie Feld. Stelle das Bild und die Reihenfolge 1 bis 5 wieder her.|Fais glisser les dalles voisines dans la case vide. Reconstitue l'image et l'ordre de 1 à 5.|Desliza las losas vecinas al hueco. Reconstruye la imagen y el orden del 1 al 5.|Deslize as placas vizinhas para o espaço vazio. Restaure a imagem e a ordem de 1 a 5.|Fai scorrere le piastre adiacenti nello spazio vuoto. Ricostruisci l'immagine e l'ordine da 1 a 5.|Komşu taşları boş hücreye kaydır. Resmi ve 1 ile 5 arasındaki sırayı tamamla.
+Следующая плита:|Next tile:|Nächste Platte:|Dalle suivante :|Siguiente losa:|Próxima placa:|Prossima piastra:|Sonraki taş:
+Поверни канал:|Rotate channel:|Kanal drehen:|Tourne le canal :|Gira el canal:|Gire o canal:|Ruota il canale:|Kanalı döndür:
+Последняя плита:|Last tile:|Letzte Platte:|Dernière dalle :|Última losa:|Última placa:|Ultima piastra:|Son taş:
+Последний поворот: канал|Last turn: channel|Letzte Drehung: Kanal|Dernière rotation : canal|Último giro: canal|Último giro: canal|Ultima rotazione: canale|Son dönüş: kanal
+Пустая клетка|Empty space|Freies Feld|Case vide|Hueco|Espaço vazio|Spazio vuoto|Boş hücre
+Вход →|Entrance →|Eingang →|Entrée →|Entrada →|Entrada →|Entrata →|Giriş →
+→ Выход|→ Exit|→ Ausgang|→ Sortie|→ Salida|→ Saída|→ Uscita|→ Çıkış
+Канал|Channel|Kanal|Canal|Canal|Canal|Canale|Kanal
+Вверх|Up|Oben|Haut|Arriba|Cima|Su|Yukarı
+Вправо|Right|Rechts|Droite|Derecha|Direita|Destra|Sağ
+Вниз|Down|Unten|Bas|Abajo|Baixo|Giù|Aşağı
+Влево|Left|Links|Gauche|Izquierda|Esquerda|Sinistra|Sol
+Соединено:|Connected:|Verbunden:|Reliés :|Conectados:|Conectados:|Collegati:|Bağlanan:
+Соединённые каналы|Connected channels|Verbundene Kanäle|Canaux reliés|Canales conectados|Canais conectados|Canali collegati|Bağlanan kanallar
+Плита|Tile|Platte|Dalle|Losa|Placa|Piastra|Taş
 `);
 })(typeof module==='object'?require('./localization.js'):window);

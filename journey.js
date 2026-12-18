@@ -3,7 +3,16 @@ try{if(typeof SaveManager!=='undefined'){const saved=SaveManager.read(ek,validat
 function persistTrip(next=trip){try{if(typeof SaveManager!=='undefined')return SaveManager.write(ek,{version:2,trip:next},validateTrip);localStorage.setItem(ek,JSON.stringify({version:2,trip:next}));return true}catch(e){return false}}
 function tripSaveNotice(){GameUI.notice(typeof SaveManager!=='undefined'&&SaveManager.status(ek)==='conflict'?'Экспедиция изменилась в другой вкладке. Перезагрузи игру.':'Не удалось сохранить экспедицию. Проверь доступ к хранилищу браузера и попробуй снова.',{title:'Ошибка сохранения',danger:true})}
 function returnHome(s){if(!settle(s))return false;if(!persistTrip(null)){tripSaveNotice();return false}GuideUI.mark('returned');trip=null;lastHud=null;presented.clear();placedPulse=null;pick=null;preparing=false;drawTrip();return true}
-function drawTrip(){ $('home').hidden=!!trip||preparing;$('prep').hidden=!!trip||!preparing;if(!trip){SceneMotion.clear();GameFeedback.clear();if(!preparing)drawHome();}if(preparing&&!trip){GameAudio.scene('home');GameAudio.ambient?.('room');GameFeel.screen($('prep'),'prep');$('prep-title').textContent='Сборы · '+Balance.story.regions[plannedRegion].name;$('depart').textContent='Отправиться →';$('region-tip').hidden=false;$('region-tip').textContent=typeof PrepGuide!=='undefined'?PrepGuide.plans[plannedRegion].tip:'';if(typeof refreshPrepGuide==='function')refreshPrepGuide();}$('journey').hidden=!trip;if(!trip){if(preparing)GuideUI.prep($('prep'),placed,selected,C.items.filter(i=>profile.supplies[i.id]!==0&&gearOwned(i.id)).map(i=>i.id));return;}const s=trip,size=s.size||C.defaultSize,j=$('journey'),sceneKey=SceneMotion.key(s),retainedHero=SceneMotion.prepare(j,sceneKey);GameAudio.scene(s.ending?'home':s.region==='temple'?'temple':s.region||'island');GameAudio.ambient?.(JourneyView.ambience(s.node,s.region,s.ending));function add(tag,t,parent=j){const e=document.createElement(tag);e.textContent=t;parent.append(e);return e}function btn(t,fn,parent=j,disabled=false){const b=add('button',t,parent);b.disabled=disabled;b.onclick=fn;return b}function update(){const ok=persistTrip();if(!ok&&typeof SaveManager!=='undefined'){const saved=SaveManager.last(ek);if(saved){trip=saved.trip;pick=null;placedPulse=null}}drawTrip();if(!ok)tripSaveNotice();return ok}function select(id){pick=id;angle=s.bag.find(p=>p.id===id)?.r||0;drawTrip()}let placementNotice;function place(x,y,exact=null){if(s.ending||!pick)return;const old=s.bag.find(p=>p.id===pick);const pending=C.loot.find(i=>i.name===s.pending);if(!old&&pending?.id!==pick)return;const target=exact||C.snap(s.bag,pick,angle,x,y,size);const p=target&&{...target,charges:old?old.charges:null};const next=p?C.put(s.bag,p,size):s.bag;if(next===s.bag){GameAudio.play('error');GameFeedback.reject(j.querySelector('.exp-bag .board'));placementNotice.textContent='Не помещается. Нажми подсвеченную клетку или поверни предмет.';placementNotice.dataset.tone='error';return}s.bag=next;placedPulse=p.id;GameAudio.play(old?'place':'packed');if(!old){s.log.push('Упаковано: '+pending.name);s.pending=null;GuideUI.mark('packed')}pick=null;if(!update())return;if(!old)GameFeedback.show({title:'Находка в чемодане',icon:itemSrc(p.id),detail:C.get(p.id).name,tone:'positive'})}
+function renderSpecialPrep(){
+ const prep=$('prep');let card=$('special-prep');
+ if(!plannedSpecial){card?.remove();return}
+ if(!card){card=document.createElement('section');card.id='special-prep';card.className='special-prep';$('prep-title').after(card)}
+ const config=SpecialExpedition.conditions[plannedSpecial.condition],region=SpecialExpedition.regions[plannedSpecial.region];card.replaceChildren();
+ const img=document.createElement('img');img.src=itemSrc(region.loot);img.alt='';card.append(img);
+ const info=document.createElement('div'),title=document.createElement('strong'),risk=document.createElement('p'),note=document.createElement('small');
+ title.textContent='Особая экспедиция';risk.textContent=config.text;note.textContent='Одна попытка в день · две точки до тайника';info.append(title,risk,note);card.append(info);
+}
+function drawTrip(){ $('home').hidden=!!trip||preparing;$('prep').hidden=!!trip||!preparing;if(!trip){SceneMotion.clear();GameFeedback.clear();if(!preparing)drawHome();}if(preparing&&!trip){renderSpecialPrep();GameAudio.scene('home');GameAudio.ambient?.('room');GameFeel.screen($('prep'),'prep');$('prep-title').textContent='Сборы · '+Balance.story.regions[plannedRegion].name;$('depart').textContent='Отправиться →';$('region-tip').hidden=false;$('region-tip').textContent=typeof PrepGuide!=='undefined'?PrepGuide.plans[plannedRegion].tip:'';if(typeof refreshPrepGuide==='function')refreshPrepGuide();}$('journey').hidden=!trip;if(!trip){if(preparing)GuideUI.prep($('prep'),placed,selected,C.items.filter(i=>profile.supplies[i.id]!==0&&gearOwned(i.id)).map(i=>i.id));return;}const s=trip,size=s.size||C.defaultSize,j=$('journey'),sceneKey=SceneMotion.key(s),retainedHero=SceneMotion.prepare(j,sceneKey);GameAudio.scene(s.ending?'home':s.region==='temple'?'temple':s.region||'island');GameAudio.ambient?.(JourneyView.ambience(s.node,s.region,s.ending));function add(tag,t,parent=j){const e=document.createElement(tag);e.textContent=t;parent.append(e);return e}function btn(t,fn,parent=j,disabled=false){const b=add('button',t,parent);b.disabled=disabled;b.onclick=fn;return b}function update(){const ok=persistTrip();if(!ok&&typeof SaveManager!=='undefined'){const saved=SaveManager.last(ek);if(saved){trip=saved.trip;pick=null;placedPulse=null}}drawTrip();if(!ok)tripSaveNotice();return ok}function select(id){pick=id;angle=s.bag.find(p=>p.id===id)?.r||0;drawTrip()}let placementNotice;function place(x,y,exact=null){if(s.ending||!pick)return;const old=s.bag.find(p=>p.id===pick);const pending=C.loot.find(i=>i.name===s.pending);if(!old&&pending?.id!==pick)return;const target=exact||C.snap(s.bag,pick,angle,x,y,size);const p=target&&{...target,charges:old?old.charges:null};const next=p?C.put(s.bag,p,size):s.bag;if(next===s.bag){GameAudio.play('error');GameFeedback.reject(j.querySelector('.exp-bag .board'));placementNotice.textContent='Не помещается. Нажми подсвеченную клетку или поверни предмет.';placementNotice.dataset.tone='error';return}s.bag=next;placedPulse=p.id;GameAudio.play(old?'place':'packed');if(!old){s.log.push('Упаковано: '+pending.name);s.pending=null;GuideUI.mark('packed')}pick=null;if(!update())return;if(!old)GameFeedback.show({title:'Находка в чемодане',icon:itemSrc(p.id),detail:C.get(p.id).name,tone:'positive'})}
 const region=Balance.story.regions[s.region||'island']||Balance.story.regions.island;
 function picture(parent,src,alt,cls){const img=add('img','',parent);img.decoding='async';if(cls==='exp-route-art'||parent.className.startsWith('exp-artifact '))img.loading='lazy';if(typeof photoSrc==='function')photoSrc(img,src,cls==='exp-route-art');else img.src=src;img.alt=alt;img.className=cls;return img}
 const situation=JourneyView.situation(s);
@@ -35,6 +44,12 @@ for(const [label,v,type,icon] of [['Здоровье',s.hp,'hp','heart'],['Эн�
 const layout=add('div','',j);layout.className=s.ending?'exp-layout exp-ended':'exp-layout';
 const main=add('div','',layout);main.className='exp-main';
 const side=add('aside','',layout);side.className='exp-side';
+if(!s.ending&&typeof SpecialExpedition!=='undefined'&&SpecialExpedition.active(s)){
+ const config=SpecialExpedition.conditions[s.special.condition],card=add('section','',main);card.className='special-status';
+ picture(card,config.art,'','special-status-art');const copy=add('div','',card);add('strong',config.title,copy);
+ add('p',config.text,copy);add('small',s.encounterSeen?'Тайник обнаружен':'Путь к тайнику: '+SpecialExpedition.progress(s)+'/2',copy);
+}
+
 if(!s.ending&&Exp.modern(s)&&(s.hp<=Balance.survival.warning||s.energy<=Balance.survival.warning)){
  const warning=add('section','',main);warning.className='exp-survival-warning';warning.setAttribute('role','status');
  add('strong',Exp.exhausted(s)?'Энергия исчерпана':s.hp<=Balance.survival.warning?'Здоровье на исходе':'Мало энергии',warning);
@@ -65,14 +80,18 @@ const opportunity=EncounterCore.current(s);
 if(opportunity&&s.encounter.status!=='skipped'&&(s.encounter.status==='resolved'||(!s.pending&&!s.puzzle))){
  const record=s.encounter,card=add('section','',main);card.className='exp-opportunity '+(record.status==='resolved'?'opportunity-resolved':'');
  const visual=add('div','',card);visual.className='opportunity-art';picture(visual,opportunity.art,'','opportunity-picture');
+ if(opportunity.emblem){visual.classList.add('meeting-visual');const emblem=add('span','',visual);emblem.className='meeting-emblem';picture(emblem,itemSrc(opportunity.emblem),'','meeting-emblem-art');}
  const copy=add('div','',card);copy.className='opportunity-copy';
- add('small',record.status==='resolved'?'Решение принято':'Необязательное событие',copy).className='opportunity-kicker';
+ add('small',record.status==='resolved'?'Решение принято':opportunity.emblem?'Особая встреча':'Необязательное событие',copy).className='opportunity-kicker';
  add('h2',opportunity.title,copy);
  add('p',record.status==='resolved'?record.label:opportunity.description,copy);
  function chips(parent,o){
   const line=add('span','',parent);line.className='opportunity-chips';
   for(const [type,value] of [['energy',o.energy],['hp',o.hp]])if(value){const chip=add('span','',line);chip.className='incident-chip '+(value>0?'gain':'loss');picture(chip,'assets/ui/hud/'+(type==='hp'?'heart':'energy')+'.webp','','incident-icon');add('strong',(value>0?'+':'−')+Math.abs(value),chip);add('span',type==='hp'?'здоровья':'энергии',chip)}
   if(o.tool){const chip=add('span','',line);chip.className='opportunity-tool';picture(chip,itemSrc(o.tool),'','opportunity-icon');add('span',C.get(o.tool).name+((o.consumes||o.consumed)?' · −1 заряд':''),chip)}
+  if(o.scout){const chip=add('span','',line);chip.className='opportunity-tool';picture(chip,'assets/ui/hud/energy.webp','','opportunity-icon');add('span','Следующий путь: −5 энергии',chip)}
+  if(o.ward){const chip=add('span','',line);chip.className='opportunity-tool';picture(chip,'assets/ui/hud/heart.webp','','opportunity-icon');add('span','Следующий путь: до −8 урона',chip)}
+  if(o.repairId){const chip=add('span','',line);chip.className='opportunity-tool';picture(chip,itemSrc(o.repairId),'','opportunity-icon');add('span',C.get(o.repairId).name+' · +1 заряд',chip)}
   if(o.loot){const chip=add('span','',line);chip.className='opportunity-loot';picture(chip,itemSrc(o.loot),'','opportunity-icon');add('span',C.get(o.loot).name,chip)}
  }
  if(record.status==='resolved')chips(copy,record);
@@ -102,7 +121,7 @@ if(!s.ending){const choices=add('div','',main);choices.className='choices exp-ch
   const list=add('div','',group);list.className='exp-locked-list';
   for(const route of locked)drawRoute(route,list);
  }
- function drawRoute({index:i,label,tool:id,energy:e,damage:h,reason,art,position,returning,secret},parent){
+ function drawRoute({index:i,label,tool:id,energy:e,damage:h,reason,art,position,returning,secret,variation,ward},parent){
   const button=btn('',()=>{const before=GameFeedback.capture(s);if(Exp.choose(s,i)){GameAudio.play('travel');pick=null;if(!update())return;if(matchMedia('(max-width: 700px)').matches)j.scrollIntoView({block:'start'});GameFeedback.report(before,s,{title:label,icon:id?itemSrc(id):'assets/ui/journal.png'})}},parent,!!reason);
   button.className='exp-choice '+(reason?'exp-route-locked':'exp-route-card')+(secret?' exp-route-secret':'');button.dataset.guide='choice:'+i;
   if(!reason){
@@ -111,7 +130,7 @@ if(!s.ending){const choices=add('div','',main);choices.className='choices exp-ch
    if(id){const token=add('span','',media);token.className='exp-route-token';picture(token,itemSrc(id),'','exp-route-tool-art')}
    const arrow=add('span',returning?'↩':'→',media);arrow.className='exp-route-arrow';arrow.setAttribute('aria-hidden','true');
   }else picture(button,id?itemSrc(id):'assets/ui/hud/lock.webp','','exp-locked-art');
-  const copy=add('span','',button);copy.className='exp-choice-copy';if(secret)add('small','Секретный путь',copy).className='secret-route-label';add('strong',label,copy);
+  const copy=add('span','',button);copy.className='exp-choice-copy';if(secret)add('small','Секретный путь',copy).className='secret-route-label';if(variation)add('small',variation.label,copy).className='route-variation-label';if(ward)add('small','Безопасный проход',copy).className='route-variation-label';add('strong',label,copy);
   if(id||reason){const req=add('small',[id?C.get(id).name:'',reason].filter(Boolean).join(' · '),copy);req.className='exp-route-requirement'}
   const costs=add('span','',button);costs.className='exp-costs';
   const ec=add('span','',costs);ec.className='exp-energy-cost';ec.title='Энергия';picture(ec,'assets/ui/hud/energy.webp','','hud-cost-icon');ec.append(document.createTextNode(e?'−'+e:'0'));
@@ -188,9 +207,21 @@ if(artifacts.length){const slots=add('div','',gallery);slots.className='exp-arti
 if(s.ending){
  const firstSettlement=!profile.paid[tripKey(s)],reward=settle(s),vm=ReceiptView.model(s,reward);
  const receipt=add('section','',main);receipt.className='exp-receipt receipt-polished';receipt.dataset.tone=vm.tone;
+ if(s.special){const tag=add('p','Особая экспедиция · '+SpecialExpedition.conditions[s.special.condition].title,receipt);tag.className='special-kicker'}
  const rewardLine=ReceiptView.render(receipt,vm,{add,picture});
  const gallery=add('section','',side);gallery.className='exp-artifacts receipt-gallery';ReceiptView.renderFinds(gallery,vm,{add,picture,itemSrc});
  if(reward&&typeof GameCelebration!=='undefined')GameCelebration.receipt(receipt,rewardLine,reward,{fresh:firstSettlement,itemSrc,nameOf:id=>C.get(id)?.name||id});
+ if(reward?.mystery?.length&&typeof StoryArc!=='undefined'){
+  const clue=StoryArc.byId[reward.mystery.at(-1)];
+  if(clue){const card=add('section','',receipt);card.className='mystery-clue mystery-found receipt-mystery';
+   const art=add('div','',card);art.className='mystery-art';picture(art,itemSrc(clue.art),'','mystery-receipt-art');
+   const copy=add('div','',card);copy.className='mystery-copy';add('small','Новая улика в досье',copy).className='mystery-state';add('h2',clue.title,copy);add('p',clue.reveal,copy);}
+ }
+ if(reward?.achievements?.length&&typeof Achievements!=='undefined'){
+  const ready=reward.achievements.map(id=>Achievements.byId[id]).filter(Boolean);
+  if(ready.length){const card=add('section','',receipt);card.className='achievement-receipt';picture(card,'assets/ui/hud/trophy.webp','','achievement-receipt-icon');
+   const copy=add('div','',card);add('strong','Новое достижение',copy);for(const d of ready)add('p',d.title,copy);}
+ }
  if(reward&&Collections.summary(profile).ready){const note=add('p','В музее доступно наград за коллекции: '+Collections.summary(profile).ready+'.',gallery);note.className='receipt-collection-notice'}
  if(reward?.unlocked==='caves'&&!reward.storyProgress?.some(x=>x.id==='caves'))add('h2','Древняя карта восстановлена! Открыты Кристальные пещеры.',receipt);
  if(reward?.astralCore&&!reward.storyProgress?.some(x=>x.id==='temple'))add('h2','Астральное ядро привезено! Открыт Храм звёзд.',receipt);
@@ -221,14 +252,19 @@ MobileUI.trip(j,!!s.ending,JourneyView.used(s,C)+'/'+(size.w*size.h));GuideUI.tr
 function departTrip(){
  if(trip)return false;
  if(typeof SaveManager!=='undefined'&&SaveManager.blocked(pk)){GameUI.notice(saveProblem(pk),{title:'Сохранения',danger:true});return false}
+ if(plannedSpecial){
+  profile=currentDailyProfile();
+  if(!SpecialExpedition.same(plannedSpecial,specialOffer())||GuideUI.get?.()?.status==='active'){plannedSpecial=null;preparing=false;drawHome('regions');$('prep').hidden=true;$('home').hidden=false;GameUI.notice('Особая экспедиция больше недоступна.',{title:'Экспедиции'});return false}
+ }
  const next=Exp.start(placed,C,undefined,Object.fromEntries(Object.keys(Balance.upgrades).map(id=>[id,gearCapacity(profile,id)])),activeBag(),plannedRegion,Exp.storyKnown(profile),[...deliveredIds(profile)]);
  if(GuideUI.get?.()?.status==='active'){next.encounterVersion=0;next.eventVersion=0;}
+ else{next.puzzleVersion=61;const trips=completedTrips();if(plannedSpecial)SpecialExpedition.enable(next,plannedSpecial);else{Exp.enableVariety(next,trips);if(trips>=2)next.storyMeetings=1;}}
  if(typeof Extras!=='undefined'){next.extraCharts=Extras.charts(profile);next.extraBoost=Extras.read(profile).boost;next.bagSkin=Extras.style(profile,'bag')}
  next.id=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
  next.bag=next.bag.map(p=>({...p,charges:gearCharge(profile,p.id)})).filter(p=>p.charges!==0);
  next.departureSupplies=next.bag.filter(p=>Object.hasOwn(costs,p.id)).map(p=>p.id);
  if(!persistTrip(next)){tripSaveNotice();return false}
- GuideUI.mark('departed');trip=next;pick=null;drawTrip();return true
+ plannedSpecial=null;GuideUI.mark('departed');trip=next;pick=null;drawTrip();return true
 }
 $('depart').onclick=departTrip;window.addEventListener('keydown',e=>{if(!trip||trip.ending||e.repeat||e.target?.closest?.('input,textarea,select,dialog')||document.querySelector('dialog[open]'))return;if(e.key.toLowerCase()==='r'||e.key.toLowerCase()==='к'){const button=document.querySelector('[data-trip-rotate]');if(button&&!button.disabled){e.preventDefault();button.click()}}});if(typeof SaveManager!=='undefined'&&trip&&!trip.ending&&Object.hasOwn(profile.paid,tripKey(trip))){if(persistTrip(null))trip=null;}
 GuideUI.init(profile,trip);drawTrip();

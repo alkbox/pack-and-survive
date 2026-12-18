@@ -1,7 +1,7 @@
 // Render feedback is transient; it never enters a saved puzzle or changes its rules.
 const puzzleReactions=new WeakMap();
 function drawPuzzle(s,parent,update){
- const p=s.puzzle,d=Puzzles.definitions[p.id],hinted=hasPuzzleHint(s);
+ const p=s.puzzle,d=Puzzles.definition(p),hinted=hasPuzzleHint(s);
  const reaction=puzzleReactions.get(s);puzzleReactions.delete(s);
  const changed=i=>reaction?.id===p.id&&reaction.board[i]!==p.board[i];
  const animate=(el,i)=>{if(changed(i))el.classList.add('puzzle-moved')};
@@ -32,6 +32,27 @@ function drawPuzzle(s,parent,update){
   Puzzles.starGlyphs.forEach((g,i)=>{const b=button('',ev=>move('tap',i,ev),keys,'star-key');b.dataset.puzzleControl='symbol-'+i;add('span',g,b);add('small',Puzzles.starNames[i],b);b.disabled=p.board.length===5||p.board.includes(i);b.setAttribute('aria-label',Puzzles.starNames[i])});
   const actions=add('div','',stage,'star-actions');const undo=button('Убрать последний',ev=>move('undo',undefined,ev),actions);undo.dataset.puzzleControl='undo';undo.disabled=!p.board.length;const verify=button('Проверить порядок',ev=>move('submit',undefined,ev),actions,'puzzle-primary');verify.dataset.puzzleControl='verify';verify.disabled=p.board.length!==5;
   if(p.feedback){const response=add('p',p.feedback,stage,'puzzle-feedback puzzle-response'+(!p.solved?' puzzle-incorrect':''));if(reaction?.action==='submit')response.classList.add('puzzle-response-enter');response.setAttribute('role','status')}
+ }else if(p.type==='slide'){
+  const board=add('div','',stage,'slide-board'),blank=p.board.indexOf(0),allowed=Puzzles.slideNeighbors(blank),hint=hinted?Puzzles.nextSlideMove(p):-1;
+  p.board.forEach((v,i)=>{const b=button('',ev=>move('tap',i,ev),board,'slide-tile'+(!v?' slide-blank':allowed.includes(i)?' slide-ready':''));b.dataset.puzzleControl='slide-'+i;b.disabled=!v||!allowed.includes(i);
+   if(v){b.style.backgroundImage='url('+itemSrc(d.art)+')';b.style.backgroundPosition=((v-1)%3*50)+'% '+(Math.floor((v-1)/3)*100)+'%';add('span',String(v),b,'slide-number');animate(b,i)}
+   else add('span','·',b,'slide-gap');
+   if(i===hint)b.classList.add('puzzle-hint-target');b.setAttribute('aria-label',v?'Плита '+v:'Пустая клетка');
+  });
+  const guide=add('div','',stage,'mosaic-guide');const img=add('img','',guide);img.src=itemSrc(d.art);img.alt='Образец целого рисунка';add('small','Образец рисунка',guide);
+ }else if(p.type==='pipes'){
+  const connected=Puzzles.pipeReach(p.board),hint=hinted?Puzzles.nextPipeMove(p):-1;
+  const legend=add('div','',stage,'pipe-legend');add('span','Вход →',legend);add('span','→ Выход',legend);
+  const board=add('div','',stage,'pipe-board');
+  const directions=[[1,'north'],[2,'east'],[4,'south'],[8,'west']];
+  p.board.forEach((v,i)=>{const lit=connected.indices.includes(i),b=button('',ev=>move('rotate',i,ev),board,'pipe-tile'+(lit?' pipe-lit':'')+(i===0?' pipe-start':i===8?' pipe-end':''));b.dataset.puzzleControl='pipe-'+i;
+   const channel=add('span','',b,'pipe-channel');channel.setAttribute('aria-hidden','true');
+   for(const [bit,dir] of directions)if(v&bit)add('span','',channel,'pipe-arm pipe-'+dir);
+   add('span','',channel,'pipe-joint');add('span',String(i+1),b,'pipe-number');animate(channel,i);
+   if(i===hint)b.classList.add('puzzle-hint-target');b.setAttribute('aria-label','Канал '+(i+1)+': '+directions.filter(([bit])=>v&bit).map(([,dir])=>({north:'Вверх',east:'Вправо',south:'Вниз',west:'Влево'})[dir]).join(' · '));
+  });
+  const progress=add('div','',stage,'puzzle-light-status');add('span','Соединено: '+connected.indices.length+'/9',progress);
+  const meter=add('progress','',progress);meter.max=9;meter.value=connected.indices.length;meter.setAttribute('aria-label','Соединённые каналы');
  }else if(p.type==='lock'){
   add('blockquote',Puzzles.clue(p),stage,'puzzle-clue');
   const board=add('div','',stage,'lock-board');

@@ -1,5 +1,6 @@
 (function(root){
 'use strict';
+const Special=typeof module==='object'?require('./special-routes').SpecialExpedition:root.SpecialExpedition;
 // Optional encounters are separate from the existing automatic weather/hazard rolls.
 const scenes='assets/scenes/',events='assets/events/',backgrounds='assets/backgrounds/';
 const definitions=[
@@ -61,7 +62,37 @@ const preferred={
  cave_spring:['V03','V05','V09'],cave_vein:['V02','V04','V08'],cave_dark:['V04','V06'],cave_dusty:['V02','V05'],
  temple_constellation:['T02','T04'],temple_lens:['T03','T05','T06'],temple_warmth:['T02','T04'],temple_steps:['T04','T05']
 };
-const byId=Object.fromEntries(definitions.map(d=>[d.id,d]));
+// A marked trail leads to a single optional cache instead of a normal encounter.
+const trailDefinitions=[
+ ['island','obsidian_point','knife',scenes+'jungle.webp'],
+ ['city','reliquary','gloves',backgrounds+'lost_city.webp'],
+ ['caves','moonstone','pickaxe',backgrounds+'crystal_caves.webp'],
+ ['temple','celestial_lens','torch',backgrounds+'star_temple.webp']
+].map(([region,loot,tool,art])=>({id:'trail_cache_'+region,region,art,title:'Следы привели к тайнику',description:'Можно забрать находку или разведать обход.',options:[
+ {label:'Извлечь находку',energy:-12,hp:-4,loot},
+ {label:'Воспользоваться снаряжением',energy:-6,tool,loot},
+ {label:'Разведать обход',energy:-2,scout:true}
+]}));
+// Character encounters share the existing one-opportunity budget and use existing item art.
+const meetingDefinitions=[
+ {id:'meeting_island',region:'island',nodes:['I02','I04','I06','I07','I14'],art:scenes+'market.webp',emblem:'compass',title:'Старый проводник',description:'Проводник просит помочь с грузом. Он знает безопасный путь.',options:[
+  {label:'Помочь проводнику',energy:-5,ward:8},
+  {label:'Осмотреть старый груз',energy:-10,hp:-3,loot:'ammonite'}]},
+ {id:'meeting_city',region:'city',nodes:['C02','C03','C04','C05','C07'],art:backgrounds+'lost_city.webp',emblem:'repair_kit',title:'Мастер из руин',description:'Мастер предлагает починить снаряжение или осмотреть архив.',options:[
+  {label:'Починить снаряжение',energy:-8,repair:true},
+  {label:'Осмотреть архив',energy:-10,hp:-2,loot:'bone_flute'}]},
+ {id:'meeting_caves',region:'caves',nodes:['V03'],art:backgrounds+'crystal_caves.webp',emblem:'torch',title:'Заблудившийся исследователь',description:'Исследователь отмечает опасные уступы и показывает минерал.',options:[
+  {label:'Помочь найти выход',energy:-5,ward:8},
+  {label:'Извлечь минерал',energy:-12,hp:-4,loot:'amethyst_geode'}]},
+ {id:'meeting_temple',region:'temple',nodes:['T04'],art:backgrounds+'star_temple.webp',emblem:'star_coin',title:'Хранитель звёзд',description:'Силуэт у алтаря указывает безопасные ступени и скрытую нишу.',options:[
+  {label:'Прислушаться к хранителю',energy:-5,ward:8},
+  {label:'Исследовать нишу',energy:-13,hp:-3,loot:'celestial_lens'}]}
+];
+const specialDefinitions=Object.entries(Special.regions).map(([region,{loot,tool,art}])=>({id:'special_cache_'+region,region,art,emblem:loot,title:'Редкий тайник',description:'Награда за риск — редкая находка. Освободи место в чемодане.',options:[
+ {label:'Извлечь находку',energy:-14,hp:-5,loot},
+ {label:'Воспользоваться снаряжением',energy:-8,tool,loot}
+]}));
+const byId=Object.fromEntries([...definitions,...trailDefinitions,...meetingDefinitions,...specialDefinitions].map(d=>[d.id,d]));
 const excluded=new Set(['I01','I03','I09','I10','C01','C06','V01','V07','T01','T07']);
 function hash(seed,node,salt=0){
  let h=(seed^salt)>>>0;
@@ -69,6 +100,24 @@ function hash(seed,node,salt=0){
  h=Math.imul(h^(h>>>16),0x45d9f3b)>>>0;return (h^(h>>>16))>>>0;
 }
 function offer(s){
+ // A rare expedition has one cache instead of its normal randomized opportunity.
+ if(Special.active(s)){
+  if(s.encounterVersion===2&&Special.cacheReady(s)){
+   s.encounterSeen=true;s.encounter={id:'special_cache_'+s.region,node:s.node,status:'offered'};return s.encounter;
+  }return null;
+ }
+ if(s.variety?.state==='followed'){
+  s.variety.state='arrived';
+  if(s.encounterVersion===2&&!s.encounterSeen&&!s.ending&&s.energy>=12&&s.hp>=12&&!excluded.has(s.node)){
+   const def=byId['trail_cache_'+s.region];
+   if(def){s.encounterSeen=true;s.encounter={id:def.id,node:s.node,status:'offered'};return s.encounter}
+  }
+ }
+ // A special meeting can happen at the first travel stop; it consumes the normal encounter slot.
+ const meeting=byId['meeting_'+s.region];
+ if(s.encounterVersion===2&&s.storyMeetings===1&&!s.encounterSeen&&!s.ending&&s.energy>=12&&s.hp>=12&&(s.explored?.length||0)>=1&&meeting?.nodes.includes(s.node)&&hash(s.seed,s.region,0x59d4e3)%100<24){
+  s.encounterSeen=true;s.encounter={id:meeting.id,node:s.node,status:'offered'};return s.encounter;
+ }
  if(![1,2].includes(s.encounterVersion)||s.encounterSeen||s.ending||excluded.has(s.node)||s.energy<12||s.hp<12||(s.explored?.length||0)<2)return null;
  const odds=s.explored.length>=3?75:55;
  if(hash(s.seed,s.node,0x236f21)%100>=odds)return null;
@@ -84,12 +133,16 @@ function choices(s,api){
  return d.options.map((o,index)=>{
   const energy=Math.max(0,Math.min(100,s.energy+(o.energy||0)))-s.energy,hp=Math.max(1,Math.min(100,s.hp+(o.hp||0)))-s.hp;
   const tool=o.tool&&s.bag.find(p=>p.id===o.tool);
-  const reason=o.tool&&!api.has(s,o.tool)?'Нет предмета или заряда':
+  const repairId=o.repair?api.repairTargets?.(s)?.[0]:null;
+  const ward=o.ward||0;
+  const reason=o.repair&&!repairId?'Нет повреждённого снаряжения':
+   ward&&!api.wardUseful?.(s,energy)?'Нет опасного доступного пути':
+   o.tool&&!api.has(s,o.tool)?'Нет предмета или заряда':
    o.loot&&s.bag.some(p=>p.id===o.loot)?'Уже есть в чемодане':
    (o.energy||0)<0&&s.energy+(o.energy||0)<5?'Недостаточно энергии':
    (o.hp||0)<0&&s.hp+(o.hp||0)<5?'Слишком мало здоровья':
-   !o.loot&&energy<=0&&hp<=0?'Нет пользы сейчас':'';
-  return {...o,index,energy,hp,reason,consumes:!!tool&&tool.charges!==null,lootName:o.loot?api.name(o.loot):null,toolName:o.tool?api.name(o.tool):null};
+   !o.loot&&!o.scout&&!o.ward&&!o.repair&&energy<=0&&hp<=0?'Нет пользы сейчас':'';
+  return {...o,index,energy,hp,reason,repairId,ward,consumes:!!tool&&tool.charges!==null,lootName:o.loot?api.name(o.loot):null,toolName:o.tool?api.name(o.tool):null};
  });
 }
 function resolve(s,index,api){
@@ -100,12 +153,15 @@ function resolve(s,index,api){
  if(!o||o.reason)return false;
  if(o.tool)api.spend(s,o.tool);
  s.energy+=o.energy;s.hp+=o.hp;
- s.encounter={...s.encounter,status:'resolved',label:o.label,energy:o.energy,hp:o.hp,tool:o.tool||null,consumed:o.consumes,loot:o.loot||null};
+ if(o.repairId)api.repair(s,o.repairId);
+ if(o.ward)s.meetingWard={node:s.node,amount:o.ward};
+ s.encounter={...s.encounter,status:'resolved',label:o.label,energy:o.energy,hp:o.hp,tool:o.tool||null,consumed:o.consumes,loot:o.loot||null,scout:!!o.scout,ward:o.ward||0,repairId:o.repairId||null};
  s.log.push(d.title+': '+o.label+(o.energy?' · '+(o.energy>0?'+':'')+o.energy+' энергии':'')+(o.hp?' · '+(o.hp>0?'+':'')+o.hp+' здоровья':''));
+ if(o.scout&&s.variety?.state==='arrived'){s.variety.state='scouted';s.variety.shortcutNode=s.node}
  if(o.loot){s.pending=o.lootName;api.recordFind(s,s.pending);s.log.push('Найдено: '+s.pending)}
  return true;
 }
 function leave(s){if(s.encounter?.status==='offered')s.log.push('Событие пропущено: '+(byId[s.encounter.id]?.title||'неизвестное'));s.encounter=null}
-const EncounterCore={definitions,byId,offer,current,choices,resolve,leave};
+const EncounterCore={definitions,trailDefinitions,meetingDefinitions,specialDefinitions,byId,offer,current,choices,resolve,leave};
 if(typeof module==='object')module.exports={EncounterCore};else root.EncounterCore=EncounterCore;
 })(typeof globalThis!=='undefined'?globalThis:this);

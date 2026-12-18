@@ -4,7 +4,7 @@ const html=read('index.html'),app=read('app.js'),mobile=read('mobile.css'),respo
 const {MobileUI}=require('../mobile.js');
 assert(!html.includes('Самопроверка'));assert(!html.includes('id="test"'));assert(!html.includes('id="results"'));assert(!app.includes("$('test')"));assert(!app.includes("$('results')"));
 assert(!html.match(/<header class="game-topbar">[^]*?<\/header>/)[0].includes('alpha.'));
-assert(html.match(/<dialog id="game-settings"[^]*?<\/dialog>/)[0].includes('0.2.0-alpha.57'));
+assert(html.match(/<dialog id="game-settings"[^]*?<\/dialog>/)[0].includes('0.2.0-alpha.63'));
 assert.equal((html.match(/id="saveinfo"/g)||[]).length,1);assert(html.includes('role="alert" hidden'));
 assert(html.indexOf('diary-polish.css')<html.indexOf('responsive.css'));
 assert(mobile.includes('@media '+MobileUI.compactQuery));assert(responsive.includes('@media '+MobileUI.compactQuery));

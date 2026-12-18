@@ -11,7 +11,7 @@ test('all catalog and story finds, collections, extras and encounters',()=>{
  covered([...L.entries,...L.storyItems].flatMap(x=>[x.name,x.description]));
  covered(C.definitions.flatMap(x=>[x.name,x.region,x.hint]));
  covered(X.catalog.flatMap(x=>[x.name,x.description]));
- covered(E.definitions.flatMap(x=>[x.title,x.description,...x.options.map(o=>o.label)]));
+ covered([...E.definitions,...E.trailDefinitions,...E.meetingDefinitions,...E.specialDefinitions].flatMap(x=>[x.title,x.description,...x.options.map(o=>o.label)]));
 });
 test('puzzle definitions, generated clues and hints preserve game state',()=>{
  covered(Object.values(P.definitions).flatMap(x=>[x.title,x.description]));

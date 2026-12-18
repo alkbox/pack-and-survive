@@ -50,7 +50,7 @@ assert(home.all().some(e=>e.srcset==='assets/cosmetics/museum_jade.webp'));
 vm.runInContext('profile=Extras.select(profile,"home",null);drawHome()',ctx);
 assert(home.all().some(e=>e.src==='assets/backgrounds/home_portrait.webp'));
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8'),css=fs.readFileSync(path.join(root,'theme.css'),'utf8');
-assert(html.includes('0.2.0-alpha.57'));assert(html.indexOf('hud.css')<html.indexOf('theme.css'));assert(html.indexOf('theme.css')<html.indexOf('<main>'));
+assert(html.includes('0.2.0-alpha.63'));assert(html.indexOf('hud.css')<html.indexOf('theme.css'));assert(html.indexOf('theme.css')<html.indexOf('<main>'));
 for(const reference of css.matchAll(/url\(['"]?([^'")]+)['"]?\)/g))assert(fs.existsSync(path.join(root,reference[1])),reference[1]);
 assert.equal([...css.matchAll(/\{/g)].length,[...css.matchAll(/\}/g)].length);
 console.log('PASS: chapter-lock visuals reflect real progression, stylesheet order, asset references and balanced rules');
@@ -68,4 +68,4 @@ assert.equal([...brand.matchAll(/\{/g)].length,[...brand.matchAll(/\}/g)].length
 const mystic=fs.readFileSync(path.join(root,'mystic.css'),'utf8');
 assert(mystic.includes('#journey{\n background:#0b2637e8;'));
 assert(mystic.includes('#journey{padding-inline:7px;padding-top:7px}'));
-assert(html.includes('mystic.css?v=020a575glass'));
+assert(html.includes('mystic.css?v=020a63titles'));

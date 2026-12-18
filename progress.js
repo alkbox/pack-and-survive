@@ -1,4 +1,4 @@
-const pk='alkor.pack.home.v1';const prices=Balance.prices;const costs=Balance.costs;let extrasTab='bag',previewStyle=null,preparing=false,plannedRegion='island',museumRegion='all',museumRarity='all',museumStatus='all',museumTab='exhibits',shopTab='all',journalFilter='all',journalLimit=12;
+const pk='alkor.pack.home.v1';const prices=Balance.prices;const costs=Balance.costs;let extrasTab='bag',previewStyle=null,preparing=false,plannedRegion='island',plannedSpecial=null,museumRegion='all',museumRarity='all',museumStatus='all',museumTab='exhibits',shopTab='all',journalFilter='all',journalLimit=12;
 function fresh(){return {coins:0,xp:0,owned:{},seen:{},delivered:{},collections:{},history:[],paid:{},supplies:{water:2,med:2,battery:1,provisions:0,thermos:0,bandage:0,repair_kit:0},upgrades:{},gear:{},bags:[0],activeBag:0,puzzleHints:{},daily:{count:0,lastDay:null,last:null,reserve:{}},adClaims:{tripCoins:{},shopDays:{}}}}
 function validateProfile(raw){return SaveCore.profile(raw,fresh(),Balance,Core)}
 let profile=fresh();try{if(typeof SaveManager!=='undefined')profile=SaveManager.read(pk,validateProfile)||profile;else{const raw=localStorage.getItem(pk);if(raw){const old=JSON.parse(raw);profile={...fresh(),...old,supplies:{...fresh().supplies,...old.supplies},upgrades:{...old.upgrades}}}}}catch(e){}
@@ -57,8 +57,9 @@ const novel=[...new Set(loot.map(p=>p.id))].filter(id=>!delivered.has(id));
 reward.firstDelivered=novel;
 const rules=Exp.discoveryRules(s);if(rules&&reward.qualified&&novel.length){reward.discovery=Math.min(novel.length,rules.maxDiscovery)*rules.firstDelivery[region];reward.coins+=reward.discovery;reward.newExhibits=novel;}
 if(s.economyPolicy===Balance.economy.policy&&reward.qualified)reward.adCoins=reward.coins-(reward.discovery||0);
-for(const p of loot)delivered.add(p.id);n.delivered=Object.fromEntries([...delivered].map(id=>[id,true]));n.coins+=reward.coins;n.xp+=reward.xp;for(const id of s.discovered||[])if(C.get(id)?.loot)n.seen[id]=true;for(const p of loot){n.owned[p.id]=Balance.story.unique.includes(p.id)?1:(n.owned[p.id]||0)+1;n.seen[p.id]=true}for(const id of Object.keys(costs)){if((s.departureSupplies||placed.map(p=>p.id)).includes(id))n.supplies[id]=s.bag.find(p=>p.id===id)?.charges||0}if(!wasOpen&&Exp.canTravel('city',Exp.storyKnown(n)))reward.unlocked='city';if(!cavesOpen&&Exp.canTravel('caves',Exp.storyKnown(n)))reward.unlocked='caves';if(!profile.owned.astral_core&&n.owned.astral_core)reward.astralCore=true;if(!templeOpen&&Exp.canTravel('temple',Exp.storyKnown(n)))reward.unlocked='temple';if(!profile.owned.star_navigator&&n.owned.star_navigator)reward.starNavigator=true;if(typeof GameCelebration!=='undefined'){const changes=GameCelebration.storyChanges(Exp.storyKnown(profile),Exp.storyKnown(n),Balance.story);if(changes.length)reward.storyProgress=changes}if(typeof Extras!=='undefined')Extras.consume(n,s);n.history.unshift({tripId:id,region,completedDay:typeof Extras!=='undefined'?Extras.day():null,exploredCount:s.explored?.length||0,finalHp:s.hp,finalEnergy:s.energy,ending:s.ending,loot:loot.map(p=>p.id),log:s.log.slice(),reward});n.paid[id]=reward;return store(n)?reward:null}
-function beginPrep(region){if(!Exp.canTravel(region,Exp.storyKnown(profile)))return false;plannedRegion=region;preparing=true;if(typeof GameAudio!=='undefined')GameAudio.play('open');placed=placed.filter(p=>profile.supplies[p.id]!==0);save();render();drawTrip();return true}
+for(const p of loot)delivered.add(p.id);n.delivered=Object.fromEntries([...delivered].map(id=>[id,true]));n.coins+=reward.coins;n.xp+=reward.xp;for(const id of s.discovered||[])if(C.get(id)?.loot)n.seen[id]=true;for(const p of loot){n.owned[p.id]=Balance.story.unique.includes(p.id)?1:(n.owned[p.id]||0)+1;n.seen[p.id]=true}for(const id of Object.keys(costs)){if((s.departureSupplies||placed.map(p=>p.id)).includes(id))n.supplies[id]=s.bag.find(p=>p.id===id)?.charges||0}if(!wasOpen&&Exp.canTravel('city',Exp.storyKnown(n)))reward.unlocked='city';if(!cavesOpen&&Exp.canTravel('caves',Exp.storyKnown(n)))reward.unlocked='caves';if(!profile.owned.astral_core&&n.owned.astral_core)reward.astralCore=true;if(!templeOpen&&Exp.canTravel('temple',Exp.storyKnown(n)))reward.unlocked='temple';if(!profile.owned.star_navigator&&n.owned.star_navigator)reward.starNavigator=true;if(typeof GameCelebration!=='undefined'){const changes=GameCelebration.storyChanges(Exp.storyKnown(profile),Exp.storyKnown(n),Balance.story);if(changes.length)reward.storyProgress=changes}if(typeof StoryArc!=='undefined'){const clues=StoryArc.gained(profile,n);if(clues.length)reward.mystery=clues;}if(typeof Extras!=='undefined')Extras.consume(n,s);n.history.unshift({tripId:id,region,...(s.special?{specialDay:s.special.day,specialCondition:s.special.condition}:{}),completedDay:typeof Extras!=='undefined'?Extras.day():null,exploredCount:s.explored?.length||0,finalHp:s.hp,finalEnergy:s.energy,ending:s.ending,loot:loot.map(p=>p.id),log:s.log.slice(),reward});if(typeof Achievements!=='undefined'){const titles=Achievements.newlyReady(profile,n);if(titles.length)reward.achievements=titles;}n.paid[id]=reward;return store(n)?reward:null}
+function specialOffer(){return typeof SpecialExpedition==='undefined'?null:SpecialExpedition.offer(profile,RewardAds.dayKey(),Object.keys(Balance.story.regions).filter(r=>Exp.canTravel(r,Exp.storyKnown(profile))),completedTrips())}
+function beginPrep(region,special=null){if(!Exp.canTravel(region,Exp.storyKnown(profile)))return false;if(special&&(!SpecialExpedition.same(special,specialOffer())||special.region!==region))return false;plannedSpecial=special;plannedRegion=region;preparing=true;if(typeof GameAudio!=='undefined')GameAudio.play('open');placed=placed.filter(p=>profile.supplies[p.id]!==0);save();render();drawTrip();return true}
 function currentDailyProfile(){try{if(typeof SaveManager!=='undefined')return SaveManager.read(pk,validateProfile)||profile;const raw=localStorage.getItem(pk);if(raw){const old=JSON.parse(raw);return {...fresh(),...old,supplies:{...fresh().supplies,...old.supplies},upgrades:{...old.upgrades}}}}catch(e){}return profile}
 function claimCollection(id){
  const current=currentDailyProfile();profile=current;const next=Collections.claim(current,id);
@@ -94,8 +95,35 @@ function drawHome(view='hub'){
    const tile=add('div','',bar,'home-stat');tile.dataset.stat=id;const medallion=add('div','',tile,'stat-medallion');icon(id,medallion);const desc=add('div','',tile);add('strong',String(v),desc);add('span',label,desc);
   }
  }
+ function achievementEntry(parent){
+  if(typeof Achievements==='undefined')return;
+  const a=Achievements.summary(profile),entry=add('section','',parent,'club-entry achievement-entry');
+  const img=add('img','',entry,'home-icon');img.src=a.active?itemSrc(a.active.art):'assets/ui/hud/trophy.webp';img.alt='';
+  const desc=add('div','',entry,'club-entry-copy');add('h2','Достижения',desc);
+  add('p',a.active?a.active.title:'Титулы: '+a.claimed+'/'+a.total,desc);
+  if(a.ready)add('small','Доступно титулов: '+a.ready,desc,'achievement-ready');
+  button(a.ready?'Получить титулы':'Открыть',()=>{drawHome('achievements');h.scrollIntoView({block:'start'})},entry,false,'daily-entry-button');
+ }
+ function mysteryEntry(parent){
+  if(typeof StoryArc==='undefined')return;
+  const arc=StoryArc.state(profile),entry=add('section','',parent,'club-entry mystery-entry');
+  const img=add('img','',entry,'home-icon');img.src=itemSrc('odd_compass');img.alt='';
+  const desc=add('div','',entry,'club-entry-copy');add('h2','Тайна компаса',desc);
+  add('p',arc.complete?'Тайна раскрыта':(arc.next.title+' · '+arc.count+'/'+arc.total),desc);
+  button('Открыть досье',()=>{drawHome('mystery');h.scrollIntoView({block:'start'})},entry,false,'daily-entry-button');
+ }
  // One directory is shared by the home screen and the expedition picker.
  function regionCards(parent,title,compact=false){
+  const rare=specialOffer();
+  if(rare){
+   const config=SpecialExpedition.conditions[rare.condition],region=SpecialExpedition.regions[rare.region],card=add('section','',parent,'special-offer'+(rare.used?' special-used':''));
+   const art=add('img','',card,'special-scene');art.src=region.art;art.alt='';art.loading='lazy';
+   const copy=add('div','',card,'special-copy');add('small','Особая экспедиция',copy,'special-kicker');
+   add('h2',Balance.story.regions[rare.region].name,copy);add('p',config.title+' · '+config.text,copy);
+   const item=add('div','',copy,'special-prize'),image=add('img','',item);image.src=itemSrc(region.loot);image.alt='';add('span',C.get(region.loot).name,item);
+   add('small',rare.used?'Попытка сегодня использована':'Одна попытка в день · две точки до тайника',copy,'special-note');
+   if(!rare.used)button('Принять вызов',()=>{if(beginPrep(rare.region,rare))$('prep')?.scrollIntoView?.({block:'start'});else drawHome(view)},copy,false,'home-start');
+  }
   const panel=add('section','',parent,'story-panel region-directory'+(compact?' region-picker':''));
   if(title)add('h2',title,panel);
   const known=Exp.storyKnown(profile),cityOpen=Exp.canTravel('city',known);
@@ -137,6 +165,8 @@ function drawHome(view='hub'){
    const b=button('',()=>{if(id==='museum'&&Collections.summary(profile).ready)museumTab='collections';drawHome(id);h.scrollIntoView({block:'start'})},nav,false,'home-nav-button');icon(id,b);add('span',label,b);b.dataset.guide=id;
    if(id==='museum'){const count=Collections.summary(profile).ready;if(count)add('small','Наград: '+count,b,'museum-nav-ready')}
   }
+  mysteryEntry(h);
+  achievementEntry(h);
   if(typeof Extras!=='undefined'){
    const mission=Extras.mission(profile),box=add('section','',h,'club-entry');icon('journal',box);
    const desc=add('div','',box,'club-entry-copy');add('h2','Клуб исследователей',desc);add('p',mission.claimed?'Сегодняшнее задание выполнено':mission.name+' · '+mission.count+'/'+mission.target,desc);
@@ -156,6 +186,52 @@ function drawHome(view='hub'){
   add('p',daily.available?'День '+(daily.index+1)+' · '+daily.base+' монет ждут тебя':daily.canDouble&&RewardAds.available()?'Награда получена · доступно удвоение':daily.back?'Проверь дату устройства':'Сегодня награда получена',desc);
   button(daily.available?'Получить':'Календарь',()=>{drawHome('daily');h.scrollIntoView({block:'start'})},entry,false,'daily-entry-button');
   regionCards(h,'Экспедиции');
+  return;
+ }
+ if(view==='mystery'&&typeof StoryArc!=='undefined'){
+  const arc=StoryArc.state(profile),head=add('header','',h,'mystery-header');
+  button('← Дом',()=>{drawHome();h.scrollIntoView({block:'start'})},head,false,'museum-back');
+  add('h1','Тайна компаса',head);
+  const intro=add('div','',head,'mystery-intro');const emblem=add('img','',intro);emblem.src=itemSrc('odd_compass');emblem.alt='';
+  const text=add('div','',intro);add('h2',arc.complete?'Тайна раскрыта':'Досье путешественника',text);
+  add('p',arc.complete?'Компас — часть звёздного навигатора. Неизвестный сигнал за границей карты ждёт новой экспедиции.':'Доставляй улики домой, чтобы разгадать назначение компаса.',text);
+  const meter=add('progress','',text,'mystery-meter');meter.max=arc.total;meter.value=arc.count;meter.setAttribute('aria-label','Улики');add('strong',arc.count+'/'+arc.total,text);
+  const list=add('section','',h,'mystery-list');
+  for(const d of arc.rows){
+   const active=d.id===arc.next?.id,card=add('article','',list,'mystery-clue'+(d.done?' mystery-found':active?' mystery-active':' mystery-locked'));
+   const art=add('div','',card,'mystery-art'),img=add('img','',art);img.src=d.done||active?itemSrc(d.art):'assets/ui/hud/lock.webp';img.alt='';img.loading='lazy';
+   const copy=add('div','',card,'mystery-copy');
+   add('small',d.done?'Улика подтверждена':active?'Следующая цель':'Нужна новая улика',copy,'mystery-state');
+   add('h2',d.title,copy);
+   if(d.done)add('p',d.reveal,copy);
+   else if(active){add('p',d.hint,copy);if(d.total>1)add('strong',d.count+'/'+d.total,copy,'mystery-count');
+    const known=Exp.storyKnown(profile);
+    if(Exp.canTravel(d.region,known))button('Отправиться за уликой',()=>{if(beginPrep(d.region))$('prep')?.scrollIntoView?.({block:'start'})},copy,false,'home-start');
+    if(d.museum)button('Посмотреть находки',()=>{museumTab='story';drawHome('museum');h.querySelector('[data-story="'+d.museum+'"]')?.scrollIntoView({block:'start'})},copy,false,'mystery-secondary');
+   }else if(d.count)add('p',d.count+'/'+d.total,copy);
+  }
+  return;
+ }
+ if(view==='achievements'&&typeof Achievements!=='undefined'){
+  profile=currentDailyProfile();const a=Achievements.summary(profile);
+  const head=add('header','',h,'achievement-header');button('← Дом',()=>{drawHome();h.scrollIntoView({block:'start'})},head,false,'museum-back');
+  add('h1','Достижения',head);
+  const info=add('div','',head,'achievement-overview');icon('trophy',info);const count=add('div','',info);
+  add('strong','Титулы: '+a.claimed+'/'+a.total,count);const meter=add('progress','',count);meter.max=a.total;meter.value=a.claimed;meter.setAttribute('aria-label','Полученные титулы');
+  add('p',a.active?a.active.title:'Выбери титул после получения.',count);
+  const grid=add('section','',h,'achievement-grid');
+  function act(id,claim){const current=currentDailyProfile(),next=claim?Achievements.claim(current,id):Achievements.equip(current,id);if(next&&store(next)){const scroll=window.scrollY;drawHome('achievements');window.scrollTo?.(0,scroll)}}
+  const cards=[...a.list].sort((x,y)=>Number(y.ready)-Number(x.ready)||Number(y.active)-Number(x.active)||Number(x.claimed)-Number(y.claimed));
+  for(const d of cards){
+   const card=add('article','',grid,'achievement-card'+(d.ready?' achievement-claimable':d.claimed?' achievement-earned':' achievement-locked'));card.dataset.grade=d.grade;
+   const crest=add('div','',card,'achievement-crest'),img=add('img','',crest);img.src=itemSrc(d.art);img.alt='';img.loading='lazy';
+   const copy=add('div','',card,'achievement-copy');add('small',d.active?'Титул выбран':d.claimed?'Титул получен':d.ready?'Титул доступен':'Титул не открыт',copy,'achievement-state');
+   add('h2',d.title,copy);add('p',d.goal,copy);
+   const line=add('div','',copy,'achievement-progress');const bar=add('progress','',line);bar.max=d.target;bar.value=d.count;bar.setAttribute('aria-label',d.goal);add('strong',d.count+'/'+d.target,line);
+   if(d.ready)button('Получить титул',()=>act(d.id,true),copy,false,'home-start');
+   else if(d.active)button('Снять титул',()=>act(null,false),copy,false,'achievement-secondary');
+   else if(d.claimed)button('Выбрать титул',()=>act(d.id,false),copy,false,'home-start');
+  }
   return;
  }
  if(view==='mastery'&&typeof Mastery!=='undefined'){
@@ -359,7 +435,7 @@ function drawHome(view='hub'){
   if(mapOpen){const art=add('img','',mapPanel,'story-seal');art.loading='lazy';art.decoding='async';art.src=itemSrc('map_complete');art.alt='Собранная карта';button('В Кристальные пещеры →',()=>beginPrep('caves'),mapPanel,false,'home-start')}
   if(mapOpen){const core=add('section','',gallery,'story-panel museum-story-card');core.dataset.story='core';add('h2','Астральный механизм',core);const got=known.includes('astral_core');add('p',got?'Астральное ядро найдено. Странный компас указал путь к Храму звёзд.':'Найди зал механизма в пещерах. Зажги девять кристаллов и привези ядро домой.',core);if(got){const img=add('img','',core,'story-seal');img.src=itemSrc('astral_core');img.alt='Астральное ядро';if(Exp.canTravel('temple',known))button('В Храм звёзд →',()=>beginPrep('temple'),core,false,'home-start')}}
   if(!mapOpen){const lockedCore=add('section','',gallery,'story-panel museum-story-card');lockedCore.dataset.story='core';add('h2','Астральный механизм',lockedCore);add('p','Сначала восстанови карту и открой Кристальные пещеры.',lockedCore);icon('lock',lockedCore)}
-  if(Exp.canTravel('temple',known)){const temple=add('section','',gallery,'story-panel museum-story-card');temple.dataset.story='navigator';add('h2','Небесный навигатор',temple);const got=known.includes('star_navigator');add('p',got?'Навигатор показал неизвестное созвездие. Компас ожил. История продолжится.':'Восстанови порядок созвездий в центральном святилище и привези навигатор домой.',temple);if(got){const art=add('img','',temple,'story-seal');art.loading='lazy';art.decoding='async';art.src=itemSrc('star_navigator');art.alt='Звёздный навигатор'}}
+  if(Exp.canTravel('temple',known)){const temple=add('section','',gallery,'story-panel museum-story-card');temple.dataset.story='navigator';add('h2','Небесный навигатор',temple);const got=known.includes('star_navigator');add('p',got?'Навигатор показал неизвестное созвездие. Сопоставь улики в досье компаса.':'Восстанови порядок созвездий в центральном святилище и привези навигатор домой.',temple);if(got){const art=add('img','',temple,'story-seal');art.loading='lazy';art.decoding='async';art.src=itemSrc('star_navigator');art.alt='Звёздный навигатор'}}
   return;
   }
   const filters=add('div','',gallery,'museum-filters');
@@ -515,6 +591,8 @@ function drawHome(view='hub'){
   for(const [label,value,art] of [['Поездок',profile.history.length,'journal'],['Результативных',completedTrips(),'trophy'],['Заработано в поездках',profile.history.reduce((sum,t)=>sum+tripCoins(t),0),'coins']]){
    const tile=add('div','',overview,'journal-stat');icon(art,tile);add('strong',String(value),tile);add('small',label,tile);
   }
+  mysteryEntry(h);
+  achievementEntry(h);
   const panel=add('section','',h,'journal-panel');
   if(!profile.history.length){const empty=add('div','',panel,'journal-empty');icon('journal',empty);add('h2','Первая экспедиция впереди',empty);add('p','Отправься на остров, чтобы начать историю путешествий.',empty);button('Собрать чемодан →',()=>beginPrep('island'),empty,false,'home-start');return}
   const filters=add('nav','',panel,'journal-filters');filters.setAttribute('aria-label','Результаты поездок');
@@ -530,7 +608,7 @@ function drawHome(view='hub'){
    const card=add('details','',gallery,'journal-trip');card.dataset.tripStatus=qualified?'qualified':t.ending==='Экспедиция провалена'?'failed':'other';
    const summary=add('summary','',card,'journal-trip-summary');
    const scene=add('img','',summary,'journal-trip-art');bg(scene,artByRegion[t.region]||'assets/ui/journal.png',true);scene.alt='';scene.loading='lazy';scene.decoding='async';
-   const copy=add('div','',summary,'journal-trip-copy');add('small','Поездка №'+index+' · '+(Balance.story.regions[t.region]?.name||'Регион не указан'),copy,'journal-trip-region');
+   const copy=add('div','',summary,'journal-trip-copy');add('small','Поездка №'+index+' · '+(Balance.story.regions[t.region]?.name||'Регион не указан')+(t.specialDay?' · Особая экспедиция':''),copy,'journal-trip-region');
    add('strong',t.ending||'Завершённая поездка',copy,'journal-trip-result');
    const chips=add('div','',copy,'journal-trip-chips');
    const money=add('span','',chips,'journal-chip');icon('coins',money);add('b',String(tripCoins(t)),money);
