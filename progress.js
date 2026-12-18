@@ -77,7 +77,7 @@ function redeemDaily(id){const current=currentDailyProfile();profile=current;con
 function drawHome(view='hub'){
  const h=$('home');h.replaceChildren();h.dataset.view=view;if(typeof Extras!=='undefined'){h.dataset.homeSkin=Extras.style(profile,'home');h.dataset.museumSkin=Extras.style(profile,'museum')}if(typeof GuideUI!=='undefined')GuideUI.home(h,view);if(typeof GameAudio!=='undefined'){GameAudio.scene('home');GameAudio.ambient?.('room');GameFeel.screen(h,'home:'+view)}
  function add(tag,t='',parent=h,cls=''){const e=document.createElement(tag);e.textContent=t;if(cls)e.className=cls;parent.append(e);return e}
- function button(t,fn,parent=h,disabled=false,cls=''){const b=add('button',t,parent,cls);b.type='button';b.onclick=fn;b.disabled=disabled;if(t==='← Дом'||t==='← Назад')b.dataset.guide='back';return b}
+ function button(t,fn,parent=h,disabled=false,cls=''){const b=add('button',t==='← Дом'?'Дом':t,parent,cls);b.type='button';b.onclick=fn;b.disabled=disabled;if(t==='← Дом'||t==='← Назад')b.dataset.guide='back';if(t==='← Дом')b.dataset.homeReturn='true';return b}
  function icon(id,parent){const img=add('img','',parent,'home-icon');img.src=['coins','trophy','lock'].includes(id)?'assets/ui/hud/'+id+'.webp':'assets/ui/'+id+'.png';img.alt='';img.draggable=false;return img}
  function change(fn){const n=JSON.parse(JSON.stringify(profile));fn(n);if(store(n))drawHome(view)}
  function bg(img,src,thumb=false){if(typeof photoSrc==='function')photoSrc(img,src,thumb);else img.src=src}

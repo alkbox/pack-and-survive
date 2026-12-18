@@ -17,6 +17,10 @@ for(const file of fs.readdirSync(path.join(root,'assets/backgrounds')).filter(f=
  }
  const small=src.replace('backgrounds/','backgrounds/optimized/').replace('.webp','-480.webp');assert(fs.statSync(path.join(root,small)).size<fs.statSync(path.join(root,src)).size);
 }
+// Fixed illustrated chrome uses its own responsive CSS sources, not scene srcset.
+const mystic=read('mystic.css'),desktop='mystic_jungle.webp',mobile='mystic_jungle_mobile.webp';
+assert(mystic.includes(desktop)&&mystic.includes(mobile));
+assert(fs.statSync(path.join(root,mobile)).size<fs.statSync(path.join(root,desktop)).size);
 const img={};visual.img=img;run("photoSrc(img,'assets/backgrounds/home_landscape.webp',true)");assert(img.srcset.includes('-480.webp'));assert(!img.srcset.includes('1672w'));assert.equal(img.src,'assets/backgrounds/home_landscape.webp');
 let callbacks=new Map(),seq=0,paint=[];visual.request=fn=>{callbacks.set(++seq,fn);return seq};visual.cancel=id=>callbacks.delete(id);visual.paint=v=>paint.push(v);run('var gate=frameGate(paint,request,cancel)');
 for(let i=0;i<100;i++)run('gate.push('+i+')');assert.equal(callbacks.size,1);for(const [id,f] of callbacks){callbacks.delete(id);f()}assert.deepEqual(paint,[99]);

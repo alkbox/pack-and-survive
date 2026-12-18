@@ -58,7 +58,7 @@ console.log('PASS: chapter-lock visuals reflect real progression, stylesheet ord
 const brand=fs.readFileSync(path.join(root,'brand-polish.css'),'utf8');
 assert(html.includes('assets/ui/pack_survive_logo.webp'));
 assert(fs.existsSync(path.join(root,'assets/ui/pack_survive_logo.webp')));
-assert(html.includes('class="studio-mark"'));
+assert(!html.includes('class="studio-mark"'));assert(html.includes('data-home-return="true"'));assert(brand.includes('home_return.webp'));assert(fs.existsSync(path.join(root,'home_return.webp')));
 assert.equal((html.match(/class="setting-card"/g)||[]).length,3);
 assert(brand.includes('grid-template-columns:38px minmax(0,1fr)'));
 assert(brand.includes('max-width:calc(100% - 24px)'));

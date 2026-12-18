@@ -15,11 +15,11 @@ body{min-height:100vh;background:#102637;color:var(--parchment)}
 /* Fixed decorative artwork, separate from game controls and existing location illustrations. */
 body::before{
  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
- background:#102637 url('assets/backgrounds/ui/mystic_jungle.webp') center center/cover no-repeat;
+ background:#102637 url('mystic_jungle.webp') center center/cover no-repeat;
 }
 main{position:relative;z-index:1}
 @media(max-width:650px){
- body::before{background-image:url('assets/backgrounds/ui/mystic_jungle_mobile.webp');background-position:center center}
+ body::before{background-image:url('mystic_jungle_mobile.webp');background-position:center center}
 }
 .game-topbar .game-brand{color:#fff0c7;text-shadow:0 2px 6px #041321,0 0 18px #65d8c966}
 .game-topbar small{color:#b6d6d5}
