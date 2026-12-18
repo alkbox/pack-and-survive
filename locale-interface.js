@@ -181,5 +181,10 @@ root.I18n.add(`
 Повторная находка|Repeat find|Erneuter Fund|Trouvaille déjà connue|Hallazgo repetido|Achado repetido|Reperto già noto|Tekrar bulunan
 Потерянные находки|Lost finds|Verlorene Funde|Trouvailles perdues|Hallazgos perdidos|Achados perdidos|Reperti perduti|Kaybedilen buluntular
 В музее доступно наград за коллекции:|Museum collection rewards ready:|Sammlungsbelohnungen im Museum bereit:|Récompenses de collection au musée :|Recompensas de colección disponibles en el museo:|Recompensas de coleção disponíveis no museu:|Premi collezione disponibili nel museo:|Müzede hazır koleksiyon ödülleri:
+Глава I · Таинственный остров|Chapter I · Mysterious Island|Kapitel I · Geheimnisvolle Insel|Chapitre I · Île mystérieuse|Capítulo I · Isla misteriosa|Capítulo I · Ilha misteriosa|Capitolo I · Isola misteriosa|Bölüm I · Gizemli Ada
+Путь открыт · первая экспедиция|Route open · first expedition|Route offen · erste Expedition|Route ouverte · première expédition|Ruta abierta · primera expedición|Rota aberta · primeira expedição|Percorso aperto · prima spedizione|Rota açık · ilk sefer
+Выбери локацию|Choose a destination|Wähle ein Reiseziel|Choisis une destination|Elige un destino|Escolha um destino|Scegli una destinazione|Bir hedef seç
+Выбери Таинственный остров|Choose Mysterious Island|Wähle die geheimnisvolle Insel|Choisis l’île mystérieuse|Elige la isla misteriosa|Escolha a Ilha Misteriosa|Scegli l’isola misteriosa|Gizemli Ada'yı seç
+Начни с первой локации.|Start with the first destination.|Beginne mit dem ersten Reiseziel.|Commence par la première destination.|Empieza por el primer destino.|Comece pelo primeiro destino.|Inizia dalla prima destinazione.|İlk hedefle başla.
 `);
 })(typeof module==='object'?require('./localization.js'):window);

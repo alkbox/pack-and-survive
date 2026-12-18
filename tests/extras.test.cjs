@@ -20,6 +20,26 @@ let saved=JSON.stringify(initial);const home=new El('section');
 const ctx=vm.createContext({C,Balance:B,Exp,Extras:X,document:{createElement:t=>new El(t)},localStorage:{getItem:()=>saved,setItem:(k,v)=>saved=v},$:()=>home,alert(){},placed:[],itemSrc:id=>'assets/items/'+id+'.webp',save(){},render(){},drawTrip(){}});
 vm.runInContext(fs.readFileSync(require.resolve('../progress.js'),'utf8'),ctx);const run=code=>vm.runInContext(code,ctx);
 run('drawHome("club")');const buy=home.all().find(e=>e.tag==='button'&&e.textContent==='Купить · 3000');assert(buy&&!buy.disabled);buy.onclick();assert.equal(JSON.parse(saved).coins,197000);assert.equal(run('Extras.style(profile,"bag")'),'olive');
+// Preview is non-mutating and exposes the exact art bought by the player.
+run('extrasTab="home";drawHome("club")');
+const card=home.all().find(e=>e.dataset.product==='home_fern');
+assert(card.all().some(e=>e.src===X.cosmeticArt('home','fern')));
+const beforePreview=saved;
+card.all().find(e=>e.textContent==='Предпросмотр').onclick();
+assert.equal(home.dataset.view,'style-preview');assert.equal(saved,beforePreview);
+assert(home.all().some(e=>e.src===X.cosmeticArt('home','fern')));
+home.all().find(e=>e.textContent==='Купить · 3500').onclick();
+assert.equal(JSON.parse(saved).coins,193500);assert.equal(run('Extras.style(profile,"home")'),'fern');
+assert(home.all().find(e=>e.textContent==='Используется').disabled);
+home.all().find(e=>e.textContent==='← Назад').onclick();assert.equal(home.dataset.view,'club');
+home.all().find(e=>e.textContent==='Стандартное оформление').onclick();
+assert.equal(run('Extras.style(profile,"home")'),'');assert.equal(JSON.parse(saved).coins,193500);
+home.all().find(e=>e.dataset.product==='home_fern').all().find(e=>e.textContent==='Применить').onclick();
+assert.equal(run('Extras.style(profile,"home")'),'fern');assert.equal(JSON.parse(saved).coins,193500);
+for(const d of X.catalog.filter(d=>['home','museum','bag'].includes(d.kind))){
+ assert(X.cosmeticArt(d.kind,d.value));assert(fs.existsSync(require('node:path').join(__dirname,'..',X.cosmeticArt(d.kind,d.value))));
+}
+assert.equal(X.cosmeticArt('home','unknown'),null);
 run('extrasTab="chart";drawHome("club")');assert.equal(home.all().filter(e=>e.textContent==='Сначала открой регион'&&e.disabled).length,3);
 run('extrasTab="boost";drawHome("club")');home.all().find(e=>e.textContent==='Купить · 90').onclick();assert.equal(JSON.parse(saved).extras.boost,'boost_energy');
 const trip=Exp.start([],C,7);trip.id='boost-test';trip.extraBoost='boost_energy';trip.energy=30;X.activate(trip);Exp.finish(trip,true);ctx.s=trip;run('settle(s)');assert.equal(JSON.parse(saved).extras.boost,null);assert.equal(JSON.parse(saved).history[0].completedDay,X.day());

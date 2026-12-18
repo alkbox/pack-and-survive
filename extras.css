@@ -5,19 +5,9 @@
 .club-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.club-tabs button{min-width:0;font:700 13px/1.2 system-ui}
 .club-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:10px}.club-card{min-width:0;display:flex;flex-direction:column;gap:7px;padding:9px;border:1px solid #a68652;border-radius:12px;background:radial-gradient(ellipse at 50% 20%,#645035,#30241a 75%)}.club-card h3{margin:0;text-align:center;font:700 17px/1.2 Georgia,serif;color:#ffe4b2}.club-card p{color:#e4caa1;font-size:12px;margin:0;text-align:center;line-height:1.4}.club-card button{margin-top:auto;width:100%;font-size:13px;min-height:44px}
 .club-art{border-radius:8px;display:grid;place-items:center;aspect-ratio:1.65;overflow:hidden;background:radial-gradient(#9b733b55,#2b2117);border:1px solid #ba9a5d60}.club-art img{width:100%;height:100%;max-height:150px;object-fit:contain}.club-art[data-kind="home"] img,.club-art[data-kind="museum"] img{object-fit:cover}
-.club-art[data-variant="olive"] img,.club-art[data-variant="jade"] img,.club-art[data-variant="fern"] img{filter:hue-rotate(42deg) saturate(.85)}.club-art[data-variant="ocean"] img,.club-art[data-variant="night"] img,.club-art[data-variant="stars"] img{filter:hue-rotate(170deg) saturate(.8)}.club-art[data-variant="royal"] img,.club-art[data-variant="amber"] img,.club-art[data-variant="brass"] img{filter:sepia(.4) saturate(1.4) brightness(1.12)}
-#home[data-home-skin="fern"] .home-scene img,#home[data-museum-skin="jade"] .museum-hero:not(.shop-hero) .museum-scene img{filter:hue-rotate(35deg) saturate(.85)}
-#home[data-home-skin="stars"] .home-scene img,#home[data-museum-skin="night"] .museum-hero:not(.shop-hero) .museum-scene img{filter:hue-rotate(160deg) brightness(.8)}
-#home[data-home-skin="brass"] .home-scene img,#home[data-museum-skin="amber"] .museum-hero:not(.shop-hero) .museum-scene img{filter:sepia(.4) saturate(1.4)}
-.suitcase-frame[data-skin="olive"]{box-shadow:0 0 0 3px #899458,inset 0 0 0 5px #8e9b6740;border-radius:12px}.suitcase-frame[data-skin="ocean"]{box-shadow:0 0 0 3px #78a5bd,inset 0 0 0 5px #77a6b940;border-radius:12px}.suitcase-frame[data-skin="royal"]{box-shadow:0 0 0 4px #d5ad5d,inset 0 0 0 6px #e4c37855;border-radius:12px}
 .club-shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0;padding:10px;background:#392a1b;border:1px solid #aa8955;border-radius:12px}.club-shelf h3{grid-column:1/-1;margin:0;color:#eed5a3}.club-souvenir{text-align:center}.club-souvenir img{width:100%;height:55px;object-fit:contain}.club-souvenir small{display:block;color:#f4deaf;font-size:11px}
 .club-shop-link{width:100%;margin-bottom:9px}
 @media(max-width:380px){.club-entry{grid-template-columns:38px minmax(0,1fr)}.club-entry button{grid-column:1/-1;width:100%}.club-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.suitcase-frame[data-skin]:not([data-skin=""])::before{content:"";position:absolute;inset:0;border-radius:inherit;background:inherit;pointer-events:none;z-index:0}
-.suitcase-frame[data-skin]:not([data-skin=""]) .board{z-index:1}
-.suitcase-frame[data-skin="olive"]::before{filter:hue-rotate(35deg) saturate(.8)}
-.suitcase-frame[data-skin="ocean"]::before{filter:hue-rotate(165deg) saturate(.85)}
-.suitcase-frame[data-skin="royal"]::before{filter:sepia(.4) saturate(1.35) brightness(1.08)}
 
 /* Expedition atlas: compact cards, no new downloads or geometry changes. */
 .mastery-entry{border-color:#d6b36a;background:linear-gradient(125deg,#4d3b20,#29251a)}
@@ -41,3 +31,27 @@
 .mastery-champion{display:flex;gap:10px;align-items:center;color:#ffdd91;background:#594624;padding:10px;border-radius:9px}
 .mastery-champion img{width:44px;height:44px;object-fit:contain}
 @media(max-width:550px){.mastery-grid{grid-template-columns:1fr}}
+/* Full illustrations for collectibles; no hue or color filters. */
+.club-art[data-kind="home"],.club-art[data-kind="museum"]{aspect-ratio:16/9}
+.club-art[data-kind="home"] img,.club-art[data-kind="museum"] img{max-height:none;object-fit:cover}
+.club-art[data-kind="bag"]{aspect-ratio:1.2}
+.club-art[data-kind="bag"] img{max-height:230px;padding:4px;box-sizing:border-box}
+.club-card .club-preview-button{margin-top:auto}
+.club-card .club-preview-button+.shop-buy{margin-top:0}
+.style-preview-panel{max-width:1000px;margin:12px auto}
+.style-preview-panel .style-preview-art{width:100%;height:auto;max-height:65dvh;object-fit:contain;background:#241a12;border-radius:10px}
+.style-preview-panel[data-kind="bag"] .style-preview-art{max-height:54dvh}
+.style-preview-panel p{margin:0;color:#f1ddba}
+.style-preview-panel .style-preview-note{font-size:13px;color:#cbb990}
+.style-preview-panel .shop-buy{min-height:44px;width:100%}
+/* The starter case uses the artwork registered to the existing 4x5 grid.
+   Larger bags use nine-slice borders, preserving an arbitrary board size. */
+.suitcase-frame[data-skin="olive"]:not(.expanded-bag){background-image:url('assets/cosmetics/bag_olive.webp')}
+.suitcase-frame[data-skin="ocean"]:not(.expanded-bag){background-image:url('assets/cosmetics/bag_ocean.webp')}
+.suitcase-frame[data-skin="royal"]:not(.expanded-bag){background-image:url('assets/cosmetics/bag_royal.webp')}
+.suitcase-frame.expanded-bag[data-skin="olive"],
+.suitcase-frame.expanded-bag[data-skin="ocean"],
+.suitcase-frame.expanded-bag[data-skin="royal"]{border:18px solid transparent;padding:3px;border-image-slice:16% 17% 17% 17%;border-image-repeat:stretch;box-shadow:none;background:#191615;border-radius:0}
+.suitcase-frame.expanded-bag[data-skin="olive"]{border-image-source:url('assets/cosmetics/bag_olive-frame.webp')}
+.suitcase-frame.expanded-bag[data-skin="ocean"]{border-image-source:url('assets/cosmetics/bag_ocean-frame.webp')}
+.suitcase-frame.expanded-bag[data-skin="royal"]{border-image-source:url('assets/cosmetics/bag_royal-frame.webp')}

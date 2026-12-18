@@ -3,6 +3,8 @@ function itemSrc(id){return 'assets/items/'+id+'.webp?v='+assetVersion}
 // Keep original high resolution art; select smaller variants only for compact displays.
 const backgroundWidths={home_landscape:1672,home_portrait:1086,museum_landscape:1672,museum_portrait:941,shop_landscape:1672,shop_portrait:941,lost_city:1671,crystal_caves:959,star_temple:1200};
 function backgroundSet(src,compact=false){
+ const cosmetic=src.match(/^assets\/cosmetics\/((?:home|museum)_[a-z]+)\.webp$/);
+ if(cosmetic)return 'assets/cosmetics/'+cosmetic[1]+'-800.webp 800w, '+src+' 1672w';
  const match=src.match(/^assets\/backgrounds\/([a-z_]+)\.webp(?:\?.*)?$/);if(!match||!backgroundWidths[match[1]])return null;
  const id=match[1],base='assets/backgrounds/optimized/'+id;
  if(id==='crystal_caves')return base+'-480.webp 480w, '+src+' '+backgroundWidths[id]+'w';

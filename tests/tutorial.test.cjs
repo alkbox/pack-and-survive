@@ -6,6 +6,7 @@ assert.equal(T.read(storage,{history:[{}]},null).status,'skipped');assert.equal(
 assert.equal(T.read(storage,{paid:{a:{}}},null).status,'skipped');
 const step=c=>T.step(state,c);
 assert.equal(step({screen:'home',view:'hub'}).target,'start');
+assert.equal(step({screen:'home',view:'regions'}).target,'region:island');
 assert.equal(step({screen:'prep',placed:[]}).target,'stock:shovel');
 assert.equal(step({screen:'prep',placed:[],selected:'shovel'}).target,'rotate');
 state=T.reduce(state,'rotated');assert.equal(step({screen:'prep',placed:[],selected:'shovel'}).target,'cell');

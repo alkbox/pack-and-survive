@@ -32,6 +32,12 @@ test('language switch restores original text and translates new nodes',()=>{
 test('settings contain all locale options and load dictionaries before init',()=>{
  const html=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
  for(const [lang] of I18n.languages)assert(html.includes('<option value="'+lang+'">'));
- assert(html.includes('0.2.0-alpha.55'));
+ assert(html.includes('0.2.0-alpha.57'));
  assert(html.indexOf('locale-content.js')<html.indexOf('locale-init.js'));
 });
+
+require('../locale-interface.js');
+test('region directory and tutorial translated in all supported languages',()=>{for(const [lang] of I18n.languages.slice(1))for(const label of ['Глава I · Таинственный остров','Путь открыт · первая экспедиция','Выбери локацию','Выбери Таинственный остров','Начни с первой локации.'])assert.doesNotMatch(I18n.translate(label,lang),/[А-Яа-яЁё]/);});
+
+require('../locale-collections.js');
+test('all cosmetic names, descriptions and preview text translated',()=>{const {Extras}=require('../extras.js');for(const [lang] of I18n.languages.slice(1))for(const s of [...Extras.catalog.filter(d=>['home','museum','bag'].includes(d.kind)).flatMap(d=>[d.name,d.description]),'Предпросмотр','← Назад','Только внешний вид · без влияния на характеристики'])assert.doesNotMatch(I18n.translate(s,lang),/[А-Яа-яЁё]/,lang+': '+s);});
