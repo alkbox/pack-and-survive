@@ -1,0 +1,87 @@
+/* Mystic expedition skin — decorative surfaces only; artwork, controls and bag geometry stay intact. */
+:root{
+ --parchment:#f5f5e8;
+ --brass-edge:#c9ae72;
+ --panel-bg:linear-gradient(145deg,#173b40 0%,#122b35 48%,#101d2f 100%);
+ --card-bg:radial-gradient(ellipse at 50% 0%,#5fcbc023 0%,transparent 68%),linear-gradient(145deg,#225254,#162c39 80%);
+ --panel-shadow:inset 0 1px 0 #b5efe72a,0 6px 16px #04101965;
+ --mystic-edge:#508d8e;
+ --mystic-subtle:#285663;
+ --mystic-deep:#0b1c2a;
+ --mystic-glow:#92e7d6;
+}
+html{background:#071521}
+body{
+ min-height:100vh;
+ background:
+ radial-gradient(ellipse at 17% 12%,#2b8a8052 0%,transparent 40%),
+ radial-gradient(ellipse at 93% 36%,#51488e38 0%,transparent 44%),
+ radial-gradient(ellipse at 50% 93%,#146d6957 0%,transparent 50%),
+ linear-gradient(160deg,#102d37 0%,#0a1a2a 52%,#10273a 100%);
+ background-repeat:no-repeat;
+ color:var(--parchment);
+}
+main{position:relative}
+.game-topbar .game-brand{color:#f9e3ad;text-shadow:0 0 18px #65d8c944}
+.game-topbar small{color:#b6d6d5}
+.game-topbar button{background:linear-gradient(#25535a,#15313f);border-color:#709e99;color:#e0f3e8}
+#home[data-view],#home[data-view="hub"]{
+ background:linear-gradient(160deg,#16383f,#102432 55%,#111f31);
+ border-color:#81aaa070;
+ box-shadow:inset 0 0 0 1px #8cdccc18,0 12px 30px #030e1e80,0 0 28px #46c5b51a;
+}
+#home .home-stat{background:linear-gradient(140deg,#214d50ed,#132b39ec);border-color:#bbab73}
+#home .home-nav{background:linear-gradient(120deg,#1d4449,#142c3d);border-top-color:#547e82}
+main #home button.home-nav-button{
+ background:radial-gradient(ellipse at 50% 0%,#a4edd725,transparent 70%),linear-gradient(#28575b,#183340);
+ border-color:#79a69e;color:#f5f4e3;
+}
+#home .home-hero::after{background:linear-gradient(180deg,#071d2de6 0%,#0d293770 21%,transparent 42%,transparent 62%,#122c37ab 84%,#102734f0 100%)}
+#home .museum-hero::after{background:linear-gradient(180deg,#091c2be6,#102c3c5c 46%,transparent 72%,#142a3ab3 100%)}
+#home .home-action{background:none}
+#home :is(.story-panel,.daily-entry,.club-entry,.club-panel,.club-goal,.club-shelf,.mastery-week,.mastery-panel,.daily-panel,.daily-claim,.journal-trip,.journal-stat,.journal-more,.journal-reward>div,.daily-wallet){
+ background:var(--panel-bg);border-color:var(--mystic-edge);box-shadow:var(--panel-shadow);
+}
+#home :is(.region-card,.club-card,.mastery-card,.journal-loot-card,.journal-trip-body,.daily-day:not(.daily-active,.daily-done,.daily-final)){
+ background:var(--card-bg);border-color:#5e9694;
+}
+#home :is(.story-panel h2,.club-panel h2,.mastery-panel h2,.daily-panel h2){color:#e4f6db}
+#home :is(.region-copy p,.club-card p,.club-entry-copy p,.mastery-hint,.mastery-date){color:#c6e1d9}
+#home .club-art{background:radial-gradient(ellipse,#366c6a,#142937);border-color:#528587}
+#home .style-preview-panel .style-preview-art{background:#0e2230}
+#home[data-view="shop"] :is(.shop-panel,.shop-section,.shop-tabs),
+#home[data-view="museum"] :is(.museum-gallery,.museum-filters,.museum-story-card){
+ background:var(--panel-bg);border-color:var(--mystic-edge);
+}
+#home[data-view="shop"] .shop-card:not([data-state="active"],[data-state="locked"]),
+#home[data-view="museum"] .museum-card:not(.is-locked),
+#home[data-view="museum"] :is(.museum-overview-tile,.collection-card,.collection-card-head,.collection-footer){
+ background:var(--card-bg);border-color:#5d908f;
+}
+#home[data-view="shop"] .shop-product-art,
+#home[data-view="museum"] .museum-case{background:radial-gradient(ellipse at 50% 35%,#427b7770,#1b3444 75%);border-color:#56858b}
+#home[data-view="shop"] .shop-card[data-state="locked"],
+#home[data-view="museum"] .is-locked{background:linear-gradient(145deg,#263a43,#162630);border-color:#53656a}
+#home :is(.museum-filter,.museum-tab,.shop-tab):not(.active):not(:disabled){background:linear-gradient(#285258,#19343e);border-color:#67958f;color:#e1f0e2}
+#home :is(.museum-filter,.museum-tab,.shop-tab).active:not(:disabled){border-color:#cfe9b6}
+#prep,#prep .layout>section,#prep #region-tip{
+ background:var(--panel-bg);border-color:var(--mystic-edge);box-shadow:var(--panel-shadow);
+}
+#prep .stock button:not(.selected):not(:disabled){background:var(--card-bg);border-color:#65918e}
+#prep .stock button:disabled{background:linear-gradient(#293d41,#1b2b35);border-color:#50686a}
+#prep :is(.prep-guide,.prep-guide-card:not([data-state="packed"]),.packing-toolbar:not(.has-selection)){
+ background:var(--panel-bg);border-color:var(--mystic-edge);
+}
+#journey :is(.exp-desc,.exp-bag,.exp-supplies,.exp-artifacts,.exp-receipt,.exp-journal,.exp-locked-routes,.exp-opportunity){
+ background:var(--panel-bg);border-color:var(--mystic-edge);
+}
+main #journey button.exp-route-card:not(:disabled){background:var(--card-bg);border-color:#609b97}
+#journey .exp-route-card .exp-route-media{border-bottom-color:#72a7a5}
+#journey :is(.exp-artifact,.exp-supply){background:var(--card-bg);border-color:#5d9393}
+#journey .exp-event:not([data-tone="danger"]){background:linear-gradient(145deg,#275354,#1c3c4a);border-color:#8fbcb0}
+#journey .exp-find:not(.rarity-rare,.rarity-epic,.rarity-legendary,.rarity-story){background:radial-gradient(ellipse at 50% 36%,#357f78,#173442 75%)}
+#journey .exp-hero::after{background:linear-gradient(180deg,#071b2938,transparent 48%,#081d2be0 100%)}
+.game-settings,.game-modal,.reward-dialog,.guide-panel{
+ background:var(--panel-bg);border-color:#9bb4a2;box-shadow:var(--panel-shadow);
+}
+.game-settings::backdrop,.game-modal::backdrop,.reward-dialog::backdrop{background:#07131dd9}
