@@ -91,7 +91,7 @@ function drawHome(view='hub'){
  }
  function stats(parent){const bar=add('div','',parent,'home-stats');
   for(const [id,label,v] of [['coins','Монеты',profile.coins],['trophy','Опыт',profile.xp],['bag','Поездки',profile.history.length]]){
-   const tile=add('div','',bar,'home-stat');icon(id,tile);const desc=add('div','',tile);add('strong',String(v),desc);add('span',label,desc);
+   const tile=add('div','',bar,'home-stat');tile.dataset.stat=id;const medallion=add('div','',tile,'stat-medallion');icon(id,medallion);const desc=add('div','',tile);add('strong',String(v),desc);add('span',label,desc);
   }
  }
  // One directory is shared by the home screen and the expedition picker.

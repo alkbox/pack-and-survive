@@ -54,3 +54,13 @@ assert(html.includes('0.2.0-alpha.57'));assert(html.indexOf('hud.css')<html.inde
 for(const reference of css.matchAll(/url\(['"]?([^'")]+)['"]?\)/g))assert(fs.existsSync(path.join(root,reference[1])),reference[1]);
 assert.equal([...css.matchAll(/\{/g)].length,[...css.matchAll(/\}/g)].length);
 console.log('PASS: chapter-lock visuals reflect real progression, stylesheet order, asset references and balanced rules');
+
+const brand=fs.readFileSync(path.join(root,'brand-polish.css'),'utf8');
+assert(html.includes('assets/ui/pack_survive_logo.webp'));
+assert(fs.existsSync(path.join(root,'assets/ui/pack_survive_logo.webp')));
+assert(html.includes('class="studio-mark"'));
+assert.equal((html.match(/class="setting-card"/g)||[]).length,3);
+assert(brand.includes('grid-template-columns:38px minmax(0,1fr)'));
+assert(brand.includes('max-width:calc(100% - 24px)'));
+assert(brand.includes('.settings-toggle input[type="checkbox"]:checked'));
+assert.equal([...brand.matchAll(/\{/g)].length,[...brand.matchAll(/\}/g)].length);

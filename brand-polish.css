@@ -1,0 +1,106 @@
+/* Alpha 57.3: original title mark and jewel-brass HUD. No gameplay changes. */
+.game-topbar{
+ position:relative;display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:12px;
+ margin:0 0 12px;padding:8px 10px 12px;align-items:center;
+ border-bottom:1px solid #82c9bf63;
+}
+.game-topbar .game-brand{
+ min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px;
+}
+.game-topbar .studio-mark{
+ display:flex;align-items:baseline;gap:7px;letter-spacing:.24em;
+ color:#f6dfa5;font:800 13px/1.1 Georgia,serif;text-shadow:0 2px 6px #041625;
+}
+.game-topbar .studio-mark small{font:600 9px/1.1 system-ui;letter-spacing:.17em;color:#d4ede4}
+.game-topbar .game-wordmark{display:block;width:min(100%,390px);height:auto;max-height:102px;object-fit:contain;object-position:left center;filter:drop-shadow(0 3px 4px #04121cc0)}
+main .game-topbar #settings-open:not(:disabled){
+ display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;
+ padding:8px 15px;max-width:none;white-space:normal;
+ color:#f8eaca;background:linear-gradient(145deg,#2c7779,#1a4554 55%,#112b3d);
+ border:1px solid #d6bd82;border-radius:14px;
+ box-shadow:inset 0 0 0 2px #0e32475e,inset 0 1px 0 #d9ffed60,0 3px 0 #0a2634,0 4px 12px #071a2bb0;
+ font:700 14px/1.2 system-ui;
+}
+.settings-gear{font-size:23px;line-height:1;color:#ffdea0;text-shadow:0 0 8px #f4df9980}
+.settings-label{overflow-wrap:anywhere;min-width:0}
+.game-settings{
+ width:min(460px,calc(100% - 24px));padding:20px;border:1px solid #d9bd80;border-radius:20px;
+ background:radial-gradient(ellipse at 50% 0%,#2b6970,#142f42 41%,#0d202f 100%);
+ box-shadow:inset 0 0 0 3px #0c202a,inset 0 0 0 4px #82c4b744,0 20px 70px #000b;
+ color:#f2f5e5;
+}
+.game-settings .settings-head{padding-bottom:13px;border-bottom:1px solid #92d8c84a;margin-bottom:10px}
+.game-settings .settings-head h2{color:#ffe7b0;font-size:clamp(23px,6vw,29px)}
+.game-settings #settings-close:not(:disabled),.game-settings .settings-actions button:not(:disabled){
+ border-color:#81a99b;background:linear-gradient(145deg,#2c6668,#163949);color:#eaf3e4;
+ box-shadow:inset 0 1px 0 #bbebdd40,0 3px 0 #0b2433,0 5px 9px #07192166;
+}
+.game-settings .setting-card,.game-settings .language-setting,.game-settings .settings-toggle:has(#setting-motion){
+ background:linear-gradient(145deg,#25515aab,#142d3ac9);border:1px solid #70b1aa66;border-radius:13px;
+ padding:11px 12px;margin:9px 0;
+}
+.game-settings .setting-card .settings-toggle{padding:0 0 9px}
+.game-settings .settings-volume{color:#b9d7d1;font-size:12px}
+.game-settings .settings-volume input{margin:5px 0 1px;accent-color:#69d8c9}
+.game-settings .settings-volume output{color:#ffe6a5;font-weight:700}
+.game-settings .settings-toggle input[type="checkbox"]{
+ appearance:none;-webkit-appearance:none;position:relative;width:45px;height:26px;margin:0;
+ background:#102431;border:1px solid #6f9c9b;border-radius:30px;flex-shrink:0;cursor:pointer;
+}
+.game-settings .settings-toggle input[type="checkbox"]::after{
+ content:"";position:absolute;inset:3px auto auto 3px;width:18px;height:18px;border-radius:50%;
+ background:#b9c9c7;box-shadow:0 1px 4px #05131e;
+}
+.game-settings .settings-toggle input[type="checkbox"]:checked{background:#327e76;border-color:#a6e2bb}
+.game-settings .settings-toggle input[type="checkbox"]:checked::after{left:22px;background:#ffe4a8}
+.game-settings .settings-toggle input[type="checkbox"]:focus-visible{outline:2px solid #ffe4a8;outline-offset:3px}
+.game-settings #game-language{color:#f5efd2;background:#143846;border:1px solid #82aca4;border-radius:8px;padding:8px}
+.game-settings .settings-actions #settings-guide{grid-column:1/-1}
+.game-settings .settings-version{color:#b4d2cc}
+#home .home-stats{width:100%;max-width:780px;gap:clamp(6px,1.3vw,12px)}
+#home .home-stat{
+ position:relative;display:flex;align-items:center;justify-content:flex-start;gap:clamp(5px,1.5vw,13px);
+ min-width:0;min-height:68px;padding:9px 12px;
+ border:1px solid #bdc39d;border-radius:15px;
+ background:radial-gradient(ellipse at 12% 0%,#6acdcf44,transparent 65%),linear-gradient(145deg,#285560ed,#133344f5);
+ box-shadow:inset 0 0 0 2px #102f41a0,inset 0 1px 0 #daf8dc65,0 4px 0 #0b2936,0 6px 12px #07172991;
+}
+#home .home-stat[data-stat="coins"]{--stat-accent:#f5cf73;--stat-glow:#d6a64f50}
+#home .home-stat[data-stat="trophy"]{--stat-accent:#ffd78a;--stat-glow:#e3c36c50}
+#home .home-stat[data-stat="bag"]{--stat-accent:#90e1d4;--stat-glow:#68bfc360}
+#home .home-stat .stat-medallion{
+ display:grid;place-items:center;flex:none;width:clamp(33px,5vw,52px);height:clamp(33px,5vw,52px);
+ border:1px solid var(--stat-accent,#d6c499);border-radius:50%;
+ background:radial-gradient(ellipse,var(--stat-glow,#8ae4e540),#102d40 78%);
+ box-shadow:inset 0 0 0 2px #091c2c66,0 1px 5px #051825a0;
+}
+#home .home-stat .home-icon{width:82%;height:82%;object-fit:contain;filter:drop-shadow(0 2px 3px #03131e)}
+#home .home-stat strong{font:800 clamp(18px,3vw,27px)/1.07 system-ui;color:var(--stat-accent,#ffdf94);text-shadow:0 2px 3px #061622}
+#home .home-stat span{font:600 11px/1.25 system-ui;color:#dbece3;margin-top:3px;white-space:normal}
+#home .club-entry{
+ width:auto;max-width:calc(100% - 24px);margin:12px 12px;padding:12px;
+ grid-template-columns:46px minmax(0,1fr) minmax(0,max-content);gap:10px;
+ background:linear-gradient(140deg,#286268de,#122e43f2);
+ border-color:#91b4a1;border-radius:15px;
+ box-shadow:inset 0 0 0 2px #112c3d66,0 5px 14px #06141f66;
+}
+#home .club-entry-copy{min-width:0;overflow-wrap:anywhere}
+#home .club-entry-copy h2{font-size:clamp(16px,2.4vw,23px)}
+#home .club-entry-copy p{color:#c6e7dc}
+#home .club-entry .daily-entry-button{max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:650px){
+ .game-topbar{gap:7px;padding:5px 4px 8px;margin-bottom:8px}
+ .game-topbar .game-wordmark{width:min(100%,290px);max-height:72px}
+ .game-topbar .studio-mark{font-size:11px}
+ main .game-topbar #settings-open:not(:disabled){padding:8px 10px;gap:5px;font-size:12px;max-width:136px}
+ #home .home-stat{padding:7px 5px;min-height:72px;justify-content:center;gap:4px;flex-direction:column;text-align:center}
+ #home .home-stat .stat-medallion{width:30px;height:30px}
+ #home .club-entry{max-width:calc(100% - 16px);margin:8px;grid-template-columns:38px minmax(0,1fr);gap:7px;padding:10px}
+ #home .club-entry .home-icon{width:36px;height:36px}
+ #home .club-entry .daily-entry-button{grid-column:1/-1;width:100%}
+}
+@media(max-width:380px){
+ main .game-topbar #settings-open:not(:disabled){max-width:104px;gap:4px;padding:8px;font-size:11px}
+ .settings-gear{font-size:19px}
+ #home .home-stat strong{font-size:17px}
+}
