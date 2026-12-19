@@ -2,6 +2,7 @@
 'use strict';
 const LC=typeof module==='object'?require('./loot-catalog.js').LootCatalog:root.LootCatalog;
 const C=typeof module==='object'?require('./inventory.js').Core:root.Core;
+const Arc=typeof module==='object'?require('./story-arc.js').StoryArc:root.StoryArc;
 const Collections=typeof module==='object'?require('./collections.js').Collections:root.Collections;
 // Career rewards are cosmetics, never another source of coin inflation.
 const definitions=[
@@ -14,7 +15,8 @@ const definitions=[
  ['storm','Покоритель стихии','Результативные особые экспедиции',5,'special','star_ruler','gold'],
  ['curator','Куратор музея','Награды за разные коллекции',5,'collections','gold_bird','silver'],
  ['worlds','Путешественник четырёх земель','Разные регионы с результативной поездкой',4,'regions','odd_compass','gold'],
- ['tracker','Следопыт','Результативные поездки с четырьмя исследованными точками и находкой',10,'long','ship_bell','silver']
+ ['tracker','Следопыт','Результативные поездки с четырьмя исследованными точками и находкой',10,'long','ship_bell','silver'],
+ ['guardian','Хранитель четырёх земель','Испытания Большого путешествия',4,'tour','star_navigator','gold']
 ].map(([id,title,goal,target,metric,art,grade])=>({id,title,goal,target,metric,art,grade}));
 const byId=Object.fromEntries(definitions.map(d=>[d.id,d])),success=new Set(['Успешное возвращение','Секретное возвращение']),regions=['island','city','caves','temple'];
 const clone=p=>JSON.parse(JSON.stringify(p));
@@ -34,7 +36,7 @@ function delivered(p){
 }
 function metrics(p){
  const trips=rows(p),finds=delivered(p);
- return {trips:trips.length,relics:finds.length,rare:finds.filter(id=>['rare','epic','legendary'].includes(LC.tier(id))).length,
+ return {tour:Arc.grandTour(p).count,trips:trips.length,relics:finds.length,rare:finds.filter(id=>['rare','epic','legendary'].includes(LC.tier(id))).length,
  legendary:finds.filter(id=>LC.tier(id)==='legendary').length,special:new Set(trips.filter(t=>/^\d{4}-\d{2}-\d{2}$/.test(t.specialDay||'')).map(t=>t.specialDay)).size,
  collections:Collections.definitions.filter(d=>p.collections?.[d.id]?.claimed===true).length,regions:new Set(trips.map(t=>t.region).filter(r=>regions.includes(r))).size,
  long:trips.filter(t=>Number.isSafeInteger(t.exploredCount)&&t.exploredCount>=4&&Array.isArray(t.loot)&&t.loot.some(id=>C.get(id)?.loot)).length};

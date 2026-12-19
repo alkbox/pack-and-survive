@@ -78,11 +78,11 @@ if(event){
 }
 const opportunity=EncounterCore.current(s);
 if(opportunity&&s.encounter.status!=='skipped'&&(s.encounter.status==='resolved'||(!s.pending&&!s.puzzle))){
- const record=s.encounter,card=add('section','',main);card.className='exp-opportunity '+(record.status==='resolved'?'opportunity-resolved':'');
+ const record=s.encounter,card=add('section','',main);card.className='exp-opportunity '+(record.status==='resolved'?'opportunity-resolved':'')+(opportunity.rare?' opportunity-rare':'');
  const visual=add('div','',card);visual.className='opportunity-art';picture(visual,opportunity.art,'','opportunity-picture');
  if(opportunity.emblem){visual.classList.add('meeting-visual');const emblem=add('span','',visual);emblem.className='meeting-emblem';picture(emblem,itemSrc(opportunity.emblem),'','meeting-emblem-art');}
  const copy=add('div','',card);copy.className='opportunity-copy';
- add('small',record.status==='resolved'?'Решение принято':opportunity.emblem?'Особая встреча':'Необязательное событие',copy).className='opportunity-kicker';
+ add('small',record.status==='resolved'?'Решение принято':opportunity.rare?'Редкая возможность':opportunity.emblem?'Особая встреча':'Необязательное событие',copy).className='opportunity-kicker';
  add('h2',opportunity.title,copy);
  add('p',record.status==='resolved'?record.label:opportunity.description,copy);
  function chips(parent,o){
@@ -93,6 +93,10 @@ if(opportunity&&s.encounter.status!=='skipped'&&(s.encounter.status==='resolved'
   if(o.ward){const chip=add('span','',line);chip.className='opportunity-tool';picture(chip,'assets/ui/hud/heart.webp','','opportunity-icon');add('span','Следующий путь: до −8 урона',chip)}
   if(o.repairId){const chip=add('span','',line);chip.className='opportunity-tool';picture(chip,itemSrc(o.repairId),'','opportunity-icon');add('span',C.get(o.repairId).name+' · +1 заряд',chip)}
   if(o.loot){const chip=add('span','',line);chip.className='opportunity-loot';picture(chip,itemSrc(o.loot),'','opportunity-icon');add('span',C.get(o.loot).name,chip)}
+ }
+ if(opportunity.rare&&record.status==='offered'){
+  const rareKey=(s.id||s.seed)+':rare-offer:'+record.id+':'+record.node;
+  if(!presented.has(rareKey)){presented.add(rareKey);GameFeel.pulse?.(card,'release-rare-reveal')}
  }
  if(record.status==='resolved')chips(copy,record);
  else{
@@ -113,6 +117,8 @@ if(!s.ending){const choices=add('div','',main);choices.className='choices exp-ch
   const grid=add('div','',choices);grid.className='exp-route-grid';
   if(ready.length===1)grid.classList.add('exp-single-route');
   for(const route of ready)drawRoute(route,grid);
+  const routeRevealKey=(s.id||s.seed)+':routes:'+sceneKey;
+  if(!presented.has(routeRevealKey)){presented.add(routeRevealKey);GameFeel.pulse?.(grid,'release-route-reveal')}
  }
  if(locked.length){
   const group=add('details','',choices);group.className='exp-locked-routes';group.open=!ready.length;
@@ -121,21 +127,21 @@ if(!s.ending){const choices=add('div','',main);choices.className='choices exp-ch
   const list=add('div','',group);list.className='exp-locked-list';
   for(const route of locked)drawRoute(route,list);
  }
- function drawRoute({index:i,label,tool:id,energy:e,damage:h,reason,art,position,returning,secret,variation,ward},parent){
+ function drawRoute({index:i,label,tool:id,charges,energy:e,damage:h,reason,art,position,returning,secret,variation,ward},parent){
   const button=btn('',()=>{const before=GameFeedback.capture(s);if(Exp.choose(s,i)){pick=null;if(!update(()=>GameAudio.play('travel')))return;if(MobileUI.narrow())MobileUI.jump(j);GameFeedback.report(before,s,{title:label,icon:id?itemSrc(id):'assets/ui/journal.png'})}},parent,!!reason);
-  button.className='exp-choice '+(reason?'exp-route-locked':'exp-route-card')+(secret?' exp-route-secret':'');button.dataset.guide='choice:'+i;
+  button.className='exp-choice '+(reason?'exp-route-locked':'exp-route-card')+(secret?' exp-route-secret':'');button.dataset.guide='choice:'+i;button.dataset.routeKind=secret?'secret':returning?'return':'normal';button.dataset.routeRisk=h>0?'damage':'safe';
   if(!reason){
    const media=add('span','',button);media.className='exp-route-media';
    const image=picture(media,art+'?v=020a24ux','','exp-route-art');image.style.objectPosition=position;image.draggable=false;
-   if(id){const token=add('span','',media);token.className='exp-route-token';picture(token,itemSrc(id),'','exp-route-tool-art')}
+   if(id){const token=add('span','',media);token.className='exp-route-token';picture(token,itemSrc(id),'','exp-route-tool-art');if(charges!==null){const badge=add('span',String(charges),token);badge.className='exp-route-charge';badge.setAttribute('aria-hidden','true')}}
    const arrow=add('span',returning?'↩':'→',media);arrow.className='exp-route-arrow';arrow.setAttribute('aria-hidden','true');
   }else picture(button,id?itemSrc(id):'assets/ui/hud/lock.webp','','exp-locked-art');
   const copy=add('span','',button);copy.className='exp-choice-copy';if(secret)add('small','Секретный путь',copy).className='secret-route-label';if(variation)add('small',variation.label,copy).className='route-variation-label';if(ward)add('small','Безопасный проход',copy).className='route-variation-label';add('strong',label,copy);
-  if(id||reason){const req=add('small',[id?C.get(id).name:'',reason].filter(Boolean).join(' · '),copy);req.className='exp-route-requirement'}
+  if(id||reason){const req=add('small',[id?C.get(id).name:'',reason||(!reason&&charges!==null?'−1 заряд':'')].filter(Boolean).join(' · '),copy);req.className='exp-route-requirement'}
   const costs=add('span','',button);costs.className='exp-costs';
   const ec=add('span','',costs);ec.className='exp-energy-cost';ec.title='Энергия';picture(ec,'assets/ui/hud/energy.webp','','hud-cost-icon');ec.append(document.createTextNode(e?'−'+e:'0'));
   if(h){const hc=add('span','',costs);hc.className='exp-hp-cost';hc.title='Здоровье';picture(hc,'assets/ui/hud/heart.webp','','hud-cost-icon');hc.append(document.createTextNode('−'+h))}
-  button.setAttribute('aria-label',label+', энергия '+e+(h?', здоровье '+h:'')+(id?', '+C.get(id).name:'')+(reason?', '+reason:''));
+  button.setAttribute('aria-label',label+', энергия '+e+(h?', здоровье '+h:'')+(id?', '+C.get(id).name:'')+(!reason&&charges!==null?', −1 заряд':'')+(reason?', '+reason:''));
  }
  }
  const controls=add('section','',side);controls.className='exp-supplies';
@@ -218,6 +224,11 @@ if(s.ending){
    const art=add('div','',card);art.className='mystery-art';picture(art,itemSrc(clue.art),'','mystery-receipt-art');
    const copy=add('div','',card);copy.className='mystery-copy';add('small','Новая улика в досье',copy).className='mystery-state';add('h2',clue.title,copy);add('p',clue.reveal,copy);}
  }
+ if(reward?.storyFinale&&typeof StoryArc!=='undefined'){
+  const card=add('section','',receipt);card.className='story-finale-receipt';
+  picture(card,'assets/backgrounds/star_temple.webp','','story-finale-scene');
+  const copy=add('div','',card);add('h2','История завершена!',copy);add('p',StoryArc.finale,copy);add('p','Открыто Большое путешествие.',copy);if(firstSettlement)GameFeel.pulse?.(card,'release-finale-reveal');
+ }
  if(reward?.achievements?.length&&typeof Achievements!=='undefined'){
   const ready=reward.achievements.map(id=>Achievements.byId[id]).filter(Boolean);
   if(ready.length){const card=add('section','',receipt);card.className='achievement-receipt';picture(card,'assets/ui/hud/trophy.webp','','achievement-receipt-icon');
@@ -245,7 +256,8 @@ if(s.ending){
    },box);b.className='reward-button'
   }
  }
- if(!amount&&reward?.qualified!==false&&RewardAds.available()&&RewardAds.tripBonusCount(profile)>=RewardAds.dailyTripLimit&&reward?.coins>0)add('p','Сегодня использованы все три удвоения награды за экспедицию.',actions);
+ if(!amount&&reward?.qualified!==false&&RewardAds.available()&&reward?.coins>0&&RewardAds.dayBlocked(profile,RewardAds.dayKey(),'tripDays'))add('p','Проверь дату устройства',actions);
+ else if(!amount&&reward?.qualified!==false&&RewardAds.available()&&RewardAds.tripBonusCount(profile)>=RewardAds.dailyTripLimit&&reward?.coins>0)add('p','Сегодня использованы все три удвоения награды за экспедицию.',actions);
  if(reward){const back=btn('Вернуться домой',()=>returnHome(s),actions);back.className='home-start receipt-return';back.dataset.guide='return'}else{const retry=btn('Повторить сохранение',()=>drawTrip(),actions);retry.className='home-start receipt-return'}
 }
 const journal=add('details','',j);journal.className='exp-journal';add('summary','Журнал решений · '+s.log.length,journal);for(const l of s.log)add('p',l,journal);
@@ -260,7 +272,7 @@ function departTrip(){
  if(typeof commitPacking==='function'&&!save()){GameUI.notice(saveProblem(key),{title:'Ошибка сохранения',danger:true});return false}
  const next=Exp.start(placed,C,undefined,Object.fromEntries(Object.keys(Balance.upgrades).map(id=>[id,gearCapacity(profile,id)])),activeBag(),plannedRegion,Exp.storyKnown(profile),[...deliveredIds(profile)]);
  if(GuideUI.get?.()?.status==='active'){next.encounterVersion=0;next.eventVersion=0;}
- else{next.puzzleVersion=61;const trips=completedTrips();if(plannedSpecial)SpecialExpedition.enable(next,plannedSpecial);else{Exp.enableVariety(next,trips);if(trips>=2)next.storyMeetings=1;}}
+ else{next.puzzleVersion=61;const trips=completedTrips();if(plannedSpecial)SpecialExpedition.enable(next,plannedSpecial);else{Exp.enableVariety(next,trips);if(trips>=2){next.storyMeetings=1;next.rareEncounters=70;}}}
  if(typeof Extras!=='undefined'){next.extraCharts=Extras.charts(profile);next.extraBoost=Extras.read(profile).boost;next.bagSkin=Extras.style(profile,'bag')}
  next.id=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
  next.bag=next.bag.map(p=>({...p,charges:gearCharge(profile,p.id)})).filter(p=>p.charges!==0);

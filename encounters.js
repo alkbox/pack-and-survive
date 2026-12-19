@@ -88,11 +88,23 @@ const meetingDefinitions=[
   {label:'Прислушаться к хранителю',energy:-5,ward:8},
   {label:'Исследовать нишу',energy:-13,hp:-3,loot:'celestial_lens'}]}
 ];
+// Rare ordinary opportunities replace a regular opportunity, never add a second roll/reward.
+const rareDefinitions=[
+ {id:'rare_island_chest',region:'island',nodes:['I06','I07','I15','I17'],art:scenes+'shore.webp',emblem:'scroll',rare:true,title:'Сундук под обшивкой',description:'Внутри старый свиток. Достать его труднее, чем лежащий рядом акулий зуб.',options:[{label:'Забрать ближайшую находку',energy:-5,loot:'shark_tooth'},{label:'Извлечь редкую находку',tool:'knife',energy:-13,loot:'scroll'}]},
+ {id:'rare_island_reef',region:'island',nodes:['I02','I04','I05','I08','I12','I13'],art:scenes+'jungle.webp',emblem:'red_coral',rare:true,title:'Отпечаток древнего рифа',description:'В обломках породы виден красный коралл. Рядом лежит аммонит.',options:[{label:'Забрать ближайшую находку',energy:-7,loot:'ammonite'},{label:'Рискнуть ради редкой находки',energy:-20,hp:-7,loot:'red_coral'}]},
+ {id:'rare_city_vault',region:'city',nodes:['C02','C03','C05','C07'],art:backgrounds+'lost_city.webp',emblem:'emerald',rare:true,title:'Расколотый пьедестал',description:'Среди бронзовых деталей мерцает изумруд в треснувшем основании.',options:[{label:'Забрать ближайшую находку',energy:-5,loot:'bronze_medal'},{label:'Извлечь редкую находку',tool:'pickaxe',energy:-15,loot:'emerald'}]},
+ {id:'rare_city_clock',region:'city',nodes:['C04','C05','C08','C03'],art:scenes+'shrine.webp',emblem:'sundial',rare:true,title:'Часы под завалом',description:'Каменные солнечные часы зажаты плитой. Рядом видна табличка.',options:[{label:'Забрать ближайшую находку',energy:-7,loot:'glyph_tablet'},{label:'Рискнуть ради редкой находки',energy:-22,hp:-8,loot:'sundial'}]},
+ {id:'rare_caves_fern',region:'caves',nodes:['V02','V04','V05','V08'],art:backgrounds+'crystal_caves.webp',emblem:'fern_fossil',rare:true,title:'Стена древнего леса',description:'В породе сохранился отпечаток папоротника. У основания лежит лунный камень.',options:[{label:'Забрать ближайшую находку',energy:-6,loot:'moonstone'},{label:'Извлечь редкую находку',tool:'pickaxe',energy:-17,loot:'fern_fossil'}]},
+ {id:'rare_caves_amber',region:'caves',nodes:['V03','V04','V06','V09'],art:scenes+'cave.webp',emblem:'amber_insect',rare:true,title:'Золотая капля в разломе',description:'В глубине разлома блестит янтарь с насекомым. Жеоду достать легче.',options:[{label:'Забрать ближайшую находку',energy:-10,loot:'amethyst_geode'},{label:'Рискнуть ради редкой находки',energy:-26,hp:-10,loot:'amber_insect'}]},
+ {id:'rare_temple_ruler',region:'temple',nodes:['T02','T03','T05','T08'],art:backgrounds+'star_temple.webp',emblem:'star_ruler',rare:true,title:'Забытая звёздная шкала',description:'Под обломками прибора скрыта линейка звездочёта, а рядом лежит жетон.',options:[{label:'Забрать ближайшую находку',energy:-7,loot:'star_coin'},{label:'Извлечь редкую находку',tool:'gloves',energy:-18,loot:'star_ruler'}]},
+ {id:'rare_temple_wand',region:'temple',nodes:['T04','T05','T06','T09'],art:backgrounds+'star_temple.webp',emblem:'star_wand',rare:true,title:'Подношение у алтаря',description:'В трещине алтаря виден жезл созвездий. Небесная линза лежит ближе.',options:[{label:'Забрать ближайшую находку',energy:-10,loot:'celestial_lens'},{label:'Рискнуть ради редкой находки',energy:-30,hp:-12,loot:'star_wand'}]}
+];
+const rareChance=14;
 const specialDefinitions=Object.entries(Special.regions).map(([region,{loot,tool,art}])=>({id:'special_cache_'+region,region,art,emblem:loot,title:'Редкий тайник',description:'Награда за риск — редкая находка. Освободи место в чемодане.',options:[
  {label:'Извлечь находку',energy:-14,hp:-5,loot},
  {label:'Воспользоваться снаряжением',energy:-8,tool,loot}
 ]}));
-const byId=Object.fromEntries([...definitions,...trailDefinitions,...meetingDefinitions,...specialDefinitions].map(d=>[d.id,d]));
+const byId=Object.fromEntries([...definitions,...trailDefinitions,...meetingDefinitions,...specialDefinitions,...rareDefinitions].map(d=>[d.id,d]));
 const excluded=new Set(['I01','I03','I09','I10','C01','C06','V01','V07','T01','T07']);
 function hash(seed,node,salt=0){
  let h=(seed^salt)>>>0;
@@ -124,7 +136,9 @@ function offer(s){
  const eligible=definitions.filter(d=>d.region===s.region&&(!d.nodes||(s.encounterVersion===2&&d.nodes.includes(s.node))));
  const pool=s.encounterVersion===2?eligible.flatMap(d=>(d.nodes||preferred[d.id]||[]).includes(s.node)?[d,d,d]:[d]):eligible;
  if(!pool.length)return null;
- const def=pool[hash(s.seed,s.node,0x62a19f)%pool.length];
+ const rarePool=s.rareEncounters===70&&s.encounterVersion===2?rareDefinitions.filter(d=>d.region===s.region&&d.nodes.includes(s.node)&&!s.bag.some(p=>p.id===d.emblem)):[];
+ const rare=rarePool.length&&hash(s.seed,s.node,0x0270ab)%100<rareChance;
+ const def=rare?rarePool[hash(s.seed,s.node,0x8270c1)%rarePool.length]:pool[hash(s.seed,s.node,0x62a19f)%pool.length];
  s.encounterSeen=true;s.encounter={id:def.id,node:s.node,status:'offered'};return s.encounter;
 }
 function current(s){const e=s.encounter;return !s.ending&&e?.node===s.node?byId[e.id]||null:null}
@@ -162,6 +176,6 @@ function resolve(s,index,api){
  return true;
 }
 function leave(s){if(s.encounter?.status==='offered')s.log.push('Событие пропущено: '+(byId[s.encounter.id]?.title||'неизвестное'));s.encounter=null}
-const EncounterCore={definitions,trailDefinitions,meetingDefinitions,specialDefinitions,byId,offer,current,choices,resolve,leave};
+const EncounterCore={definitions,trailDefinitions,meetingDefinitions,specialDefinitions,rareDefinitions,rareChance,byId,offer,current,choices,resolve,leave};
 if(typeof module==='object')module.exports={EncounterCore};else root.EncounterCore=EncounterCore;
 })(typeof globalThis!=='undefined'?globalThis:this);

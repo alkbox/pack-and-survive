@@ -21,3 +21,9 @@ main #journey button.opportunity-skip{min-height:44px;background:transparent;box
 .opportunity-resolved .opportunity-kicker{color:#cae2a1}
 .opportunity-resolved .opportunity-art{height:83px}
 @media(min-width:850px){.exp-opportunity:not(.opportunity-resolved){display:grid;grid-template-columns:minmax(105px,30%) minmax(0,1fr)}.exp-opportunity:not(.opportunity-resolved) .opportunity-art{height:100%;min-height:180px}}
+
+/* Rare opportunity: recognisable jewel-coloured frame, no additional animation or overlays. */
+#journey .exp-opportunity.opportunity-rare:not(.opportunity-resolved){border-color:#d6bbec;background:linear-gradient(135deg,#3b3261,#172d42 78%);box-shadow:0 3px 14px #131c4466}
+#journey .opportunity-rare:not(.opportunity-resolved) .opportunity-kicker{color:#ead5ff}
+#journey .opportunity-rare .meeting-emblem{border-color:#e1c0ff;background:radial-gradient(ellipse,#614982,#1c294a)}
+#journey .opportunity-rare .opportunity-loot{border-color:#ab92d4;background:#302a49;color:#f1ddff}

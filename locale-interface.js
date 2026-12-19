@@ -1,6 +1,15 @@
 (function(root){
 'use strict';
 root.I18n.add(`
+Открыть Затерянный город|Unlock the Lost City|Die verlorene Stadt freischalten|Débloquer la cité perdue|Desbloquear la ciudad perdida|Desbloquear a cidade perdida|Sblocca la città perduta|Kayıp Şehir'i aç
+Открыть Кристальные пещеры|Unlock Crystal Caves|Kristallhöhlen freischalten|Débloquer les grottes de cristal|Desbloquear las cuevas de cristal|Desbloquear as cavernas de cristal|Sblocca le grotte di cristallo|Kristal Mağaraları'nı aç
+Открыть Храм звёзд|Unlock the Star Temple|Den Sternentempel freischalten|Débloquer le temple des étoiles|Desbloquear el templo de las estrellas|Desbloquear o templo das estrelas|Sblocca il tempio delle stelle|Yıldız Tapınağı'nı aç
+Завершить звёздное путешествие|Complete the stellar journey|Die Sternenreise abschließen|Terminer le voyage stellaire|Completar el viaje estelar|Completar a viagem estelar|Completa il viaggio stellare|Yıldız yolculuğunu tamamla
+Раскрыть тайну компаса|Unravel the compass mystery|Das Kompassrätsel lösen|Résoudre le mystère de la boussole|Resolver el misterio de la brújula|Resolver o mistério da bússola|Svela il mistero della bussola|Pusulanın gizemini çöz
+Собери чемодан и вернись с находкой.|Pack your suitcase and return with a find.|Pack deinen Koffer und bring einen Fund zurück.|Prépare ta valise et rapporte une trouvaille.|Prepara tu maleta y vuelve con un hallazgo.|Prepare a mala e volte com um achado.|Prepara la valigia e torna con un ritrovamento.|Valizini hazırla ve bir buluntuyla dön.
+Коллекция собрана. Забери награду в музее.|Collection complete. Claim your reward at the museum.|Sammlung komplett. Hol deine Belohnung im Museum ab.|Collection complète. Récupère ta récompense au musée.|Colección completa. Recoge tu recompensa en el museo.|Coleção completa. Resgate sua recompensa no museu.|Collezione completa. Ritira il premio al museo.|Koleksiyon tamamlandı. Müzedeki ödülünü al.
+Завтра:|Tomorrow:|Morgen:|Demain :|Mañana:|Amanhã:|Domani:|Yarın:
+
 Быстрые действия|Quick actions|Schnellaktionen|Actions rapides|Acciones rápidas|Ações rápidas|Azioni rapide|Hızlı işlemler
 Показать|Show|Anzeigen|Afficher|Mostrar|Mostrar|Mostra|Göster
 Первые шаги|First steps|Erste Schritte|Premiers pas|Primeros pasos|Primeiros passos|Primi passi|İlk adımlar

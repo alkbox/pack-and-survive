@@ -110,5 +110,7 @@ root.I18n.add(`
 Снять титул|Remove title|Titel ablegen|Retirer le titre|Quitar título|Remover título|Rimuovi il titolo|Unvanı kaldır
 Выбрать титул|Select title|Titel auswählen|Sélectionner le titre|Seleccionar título|Selecionar título|Seleziona il titolo|Unvanı seç
 Новое достижение|New achievement|Neuer Erfolg|Nouveau succès|Nuevo logro|Nova conquista|Nuovo obiettivo|Yeni başarı
+Хранитель четырёх земель|Guardian of the Four Lands|Hüter der vier Länder|Gardien des quatre terres|Guardián de las cuatro tierras|Guardião das quatro terras|Custode delle quattro terre|Dört Diyarın Muhafızı
+Испытания Большого путешествия|Grand Tour trials|Prüfungen der großen Reise|Épreuves du grand voyage|Pruebas del gran viaje|Desafios da grande viagem|Prove del grande viaggio|Büyük yolculuk sınavları
 `);
 })(typeof module==='object'?require('./localization.js'):window);

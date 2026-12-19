@@ -22,11 +22,14 @@ const clone=x=>JSON.parse(JSON.stringify(x));
 const dayKey=(date=new Date())=>[date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
 function claims(p){p.adClaims??={};p.adClaims.tripCoins??={};p.adClaims.shopDays??={};return p.adClaims}
 const dailyTripLimit=3;
+// Claims follow the latest recorded local day within each reward category.
+function validDay(day){return typeof day==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(day)&&Number.isFinite(Date.parse(day))&&new Date(day).toISOString().slice(0,10)===day}
+function dayBlocked(p,day,kind){return !validDay(day)||Object.keys(p.adClaims?.[kind]||{}).some(key=>validDay(key)&&key>day)}
 function tripBonusCount(p,day=dayKey()){return p.adClaims?.tripDays?.[day]||0}
 function bonusAmount(p,s,id,day=dayKey()){
  if(!s||!['Успешное возвращение','Секретное возвращение'].includes(s.ending)||!p.history.some(t=>t.tripId===id))return 0;
  if(p.paid[id]?.qualified===false)return 0;
- if(!bonusClaimed(p,id)&&tripBonusCount(p,day)>=dailyTripLimit)return 0;
+ if(!bonusClaimed(p,id)&&(dayBlocked(p,day,'tripDays')||tripBonusCount(p,day)>=dailyTripLimit))return 0;
  const v=p.adClaims?.tripCoins?.[id]??p.paid[id]?.adCoins??p.paid[id]?.coins;return Number.isSafeInteger(v)&&v>0?v:0
 }
 function bonusClaimed(p,id){return !!p.adClaims?.tripCoins?.[id]}
@@ -37,7 +40,7 @@ function grantBonus(p,s,id,day=dayKey()){
 }
 function shopClaimed(p,day){return !!p.adClaims?.shopDays?.[day]}
 function grantSupply(p,id,max,day){
- if(!['water','med','battery'].includes(id)||shopClaimed(p,day)||!Number.isSafeInteger(max)||max<1||!Number.isSafeInteger(p.supplies[id])||p.supplies[id]<0||p.supplies[id]>=max)return null;
+ if(!['water','med','battery'].includes(id)||dayBlocked(p,day,'shopDays')||shopClaimed(p,day)||!Number.isSafeInteger(max)||max<1||!Number.isSafeInteger(p.supplies[id])||p.supplies[id]<0||p.supplies[id]>=max)return null;
  const n=clone(p);n.supplies[id]=max;claims(n).shopDays[day]=id;return n
 }
 const support={energy:{threshold:45,amount:20,label:'Энергия'},hp:{threshold:65,amount:15,label:'Здоровье'}};
@@ -65,5 +68,5 @@ function testProvider(placement){
 }
 const adapter=createAdapter();
 if(typeof window!=='undefined'&&new URLSearchParams(location.search).get('rewardTest')==='1'&&typeof HTMLDialogElement!=='undefined')adapter.configure(testProvider,{testMode:true});
-root.RewardAds=Object.assign(adapter,{createAdapter,dayKey,dailyTripLimit,tripBonusCount,bonusAmount,bonusClaimed,grantBonus,shopClaimed,grantSupply,support,canSupport,grantSupport,messages});
+root.RewardAds=Object.assign(adapter,{createAdapter,dayKey,dayBlocked,dailyTripLimit,tripBonusCount,bonusAmount,bonusClaimed,grantBonus,shopClaimed,grantSupply,support,canSupport,grantSupport,messages});
 })(typeof module==='object'?module.exports:window);

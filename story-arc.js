@@ -22,6 +22,22 @@ function gained(before,after){
  const was=new Set(state(before).rows.filter(d=>d.done).map(d=>d.id));
  return state(after).rows.filter(d=>d.done&&!was.has(d.id)).map(d=>d.id);
 }
-const StoryArc={stages,byId,evidence,state,gained};
+// Epilogue and mastery trials are derived from real receipts, including legacy history.
+const LC=typeof module==='object'?require('./loot-catalog.js').LootCatalog:root.LootCatalog;
+const tourRegions=['island','city','caves','temple'];
+const tourRule='Вернись с редкой или более ценной находкой региона, сохранив не менее 60 здоровья и 10 энергии.';
+const finale='Компас оказался указателем звёздной сети. Печать открыла город, карта привела к ядру, а навигатор восстановил координаты. Тайна четырёх земель раскрыта.';
+function grandTour(p={}){
+ const unlocked=state(p).complete,done=new Set(),seen=new Set();
+ if(unlocked)for(const t of p.history||[]){
+  if(t?.tripId){if(seen.has(t.tripId))continue;seen.add(t.tripId)}
+  if(!['Успешное возвращение','Секретное возвращение'].includes(t?.ending)||t.reward?.qualified!==true||!tourRegions.includes(t.region))continue;
+  if(!Number.isSafeInteger(t.finalHp)||t.finalHp<60||t.finalHp>100||!Number.isSafeInteger(t.finalEnergy)||t.finalEnergy<10||t.finalEnergy>100)continue;
+  if(Array.isArray(t.loot)&&t.loot.some(id=>LC.byId[id]?.region===t.region&&['rare','epic','legendary'].includes(LC.tier(id))))done.add(t.region);
+ }
+ const rows=tourRegions.map(region=>({region,done:done.has(region)}));
+ return {unlocked,rows,count:done.size,total:rows.length,complete:unlocked&&done.size===rows.length,next:rows.find(x=>!x.done)||null};
+}
+const StoryArc={stages,byId,evidence,state,gained,grandTour,tourRule,finale};
 if(typeof module==='object')module.exports={StoryArc};else root.StoryArc=StoryArc;
 })(typeof globalThis!=='undefined'?globalThis:this);

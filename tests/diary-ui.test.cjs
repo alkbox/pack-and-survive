@@ -12,7 +12,7 @@ let day='2026-12-17',saved=JSON.stringify({coins:100,xp:4,history:[
  {ending:'Успешное возвращение',reward:{coins:20,xp:5},log:['Старая запись']}
 ],supplies:{water:2,med:2,battery:1},owned:{},seen:{},paid:{}}),delayed=null;
 const home=new El('section'),feedback=[];
-const adapter={shopClaimed:()=>false,dayKey:()=>day,available:()=>true,isTest:()=>false,busy:()=>false,messages:{granted:'Получено'},request:async(id,fn)=>{if(delayed)await delayed;return fn()?'granted':'ineligible'}};
+const adapter={dayBlocked:require('../rewarded.js').RewardAds.dayBlocked,shopClaimed:()=>false,dayKey:()=>day,available:()=>true,isTest:()=>false,busy:()=>false,messages:{granted:'Получено'},request:async(id,fn)=>{if(delayed)await delayed;return fn()?'granted':'ineligible'}};
 const ctx=vm.createContext({C,Balance,Exp,Daily,Collections,LootCatalog,RewardAds:adapter,GameFeedback:{show:o=>feedback.push(o)},document:{createElement:t=>new El(t)},localStorage:{getItem:()=>saved,setItem:(k,v)=>saved=v},$:()=>home,alert:()=>{},placed:[],itemSrc:id=>'assets/items/'+id+'.png',save:()=>{},render:()=>{},drawTrip:()=>{}});
 vm.runInContext(fs.readFileSync(require.resolve('../progress.js'),'utf8'),ctx);
 const run=s=>vm.runInContext(s,ctx),nodes=()=>home.all(),find=(cls)=>nodes().find(e=>e.className===cls);

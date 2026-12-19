@@ -1,0 +1,41 @@
+/* A single actionable recommendation, visually subordinate to the home hero. */
+#home .next-goal{
+ display:grid;grid-template-columns:94px minmax(0,1fr) minmax(132px,auto);align-items:center;gap:14px;
+ margin:14px 0;padding:14px;border:1px solid #c6ae6e;border-radius:16px;
+ background:linear-gradient(115deg,#22494df5,#102a37f5 70%);box-shadow:0 4px 12px #06141c66;
+}
+#home .next-goal-art{display:grid;place-items:center;aspect-ratio:1;border:1px solid #b5a16b88;border-radius:13px;background:radial-gradient(ellipse,#476b6b,#14313b 75%);overflow:hidden}
+#home .next-goal-art img{width:90%;height:90%;object-fit:contain;filter:drop-shadow(0 4px 5px #071721b0)}
+#home .next-goal-copy{min-width:0}
+#home .next-goal h2{color:#e6c77e;font:700 .78rem/1.3 system-ui,sans-serif;margin:0 0 4px;letter-spacing:.045em;text-transform:uppercase}
+#home .next-goal h3{margin:0 0 4px;line-height:1.2;color:#fff4d5;font-size:clamp(1rem,2.2vw,1.35rem);overflow-wrap:anywhere}
+#home .next-goal p{margin:0;color:#ccdfdf;font-size:.88rem;line-height:1.4;overflow-wrap:anywhere}
+#home .next-goal-progress{display:flex;align-items:center;gap:9px;margin-top:8px;color:#ffe29d;font-variant-numeric:tabular-nums}
+#home .next-goal-progress progress{flex:1;min-width:0;width:100%;height:9px;accent-color:#e6b959;border:0;border-radius:8px;overflow:hidden;background:#102732}
+#home .next-goal-progress progress::-webkit-progress-bar{background:#102732}
+#home .next-goal-progress progress::-webkit-progress-value{background:linear-gradient(90deg,#ac7928,#ffe3a7);border-radius:8px}
+#home .next-goal-progress progress::-moz-progress-bar{background:#dbb35f;border-radius:8px}
+#home .next-goal .next-goal-action{width:100%;max-width:230px;min-width:0;white-space:normal;overflow-wrap:anywhere;margin:0;padding:12px 16px;font-size:.9rem;line-height:1.3}
+#home .daily-tomorrow{display:block;color:#e4c985;line-height:1.4;margin-top:3px}
+@media(max-width:650px){
+ #home .next-goal{grid-template-columns:64px minmax(0,1fr);gap:10px;padding:12px;margin:10px 0}
+ #home .next-goal .next-goal-action{grid-column:1/-1;max-width:none;min-height:44px}
+}
+
+/* Finale artwork, followed by four actionable regional trials. */
+#home .grand-tour,.story-finale-receipt{overflow:hidden;border:1px solid #d5bd79;border-radius:16px;background:linear-gradient(130deg,#173b4c,#1c2945);margin:14px 0;box-shadow:0 4px 12px #07152180}
+#home .grand-tour-scene{height:clamp(125px,25vw,245px);overflow:hidden}
+#home .grand-tour-scene img,.story-finale-scene{width:100%;height:100%;object-fit:cover;display:block}
+#home .grand-tour-copy,.story-finale-receipt>div{padding:14px;color:#e5ebe5;min-width:0}
+#home .grand-tour-copy h2,.story-finale-receipt h2{color:#ffe1a0;margin:0 0 8px;line-height:1.2}
+#home .grand-tour-copy p,.story-finale-receipt p{margin:0 0 8px;line-height:1.45}
+#home .grand-tour-copy>progress{width:calc(100% - 48px);accent-color:#e4bd70;vertical-align:middle;margin-right:8px}
+#home .grand-tour-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+#home .grand-tour-region{display:grid;grid-template-columns:34px minmax(0,1fr);align-items:center;gap:8px;background:#102a38;border:1px solid #678a91;border-radius:11px;padding:10px;overflow-wrap:anywhere}
+#home .grand-tour-region img{width:34px;height:34px;object-fit:contain}
+#home .grand-tour-region :is(button,span){grid-column:1/-1;min-width:0;white-space:normal;overflow-wrap:anywhere}
+#home .grand-tour-region[data-done="true"]{border-color:#9cbe91}
+#home .grand-tour-region span{color:#acdfb6;font-size:.85rem}
+#home .grand-tour-region button{margin:0;width:100%;font-size:.88rem}
+.story-finale-receipt .story-finale-scene{height:clamp(120px,24vw,200px)}
+@media(max-width:500px){#home .grand-tour-grid{grid-template-columns:minmax(0,1fr)}}
